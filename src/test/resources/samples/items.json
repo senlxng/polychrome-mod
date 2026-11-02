@@ -1,0 +1,10 @@
+{"success":true,"lastUpdated":1793311327754,"items":[
+ {"material":"IRON_SWORD","item_model":"hypixel_skyblock:item/uncategorized/hyperion","name":"Hyperion","category":"SWORD","tier":"LEGENDARY","stats":{"DAMAGE":260},"upgrade_costs":[[{"type":"ESSENCE","amount":150}]],"id":"HYPERION"},
+ {"material":"DIAMOND","name":"Enchanted Diamond","glowing":true,"tier":"UNCOMMON","npc_sell_price":1280,"id":"ENCHANTED_DIAMOND"},
+ {"material":"SKULL_ITEM","durability":3,"skin":{"value":"ZXlKMFpYaDBkWEpsY3lJNmV5SlRTMGxPSWpwN2ZYMTk=","signature":"abc"},"name":"Divan's Helmet","category":"HELMET","tier":"LEGENDARY","id":"DIVAN_HELMET"},
+ {"material":"LEATHER_BOOTS","color":"0,0,0","name":"Bat Person Boots","category":"BOOTS","tier":"LEGENDARY","id":"BAT_PERSON_BOOTS"},
+ {"material":"INK_SACK","durability":4,"name":"Lapis Lazuli","tier":"COMMON","id":"INK_SACK:4"},
+ {"material":"PAPER","name":"Aspect of the Dragons","category":"SWORD","tier":"VERY_SPECIAL","id":"WEIRD_SWORD"},
+ {"material":"STONE","name":"No Id"},
+ {"material":"STONE","id":"NO_NAME"}
+]}

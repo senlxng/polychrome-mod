@@ -1,0 +1,19 @@
+{
+	"required": true,
+	"package": "dev.senlxng.skyblockmod.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"CameraMixin",
+		"ClientPacketListenerMixin",
+		"LightmapExtractorMixin",
+		"LivingEntityRendererMixin",
+		"LivingEntitySwingMixin",
+		"MouseHandlerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

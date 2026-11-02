@@ -1,0 +1,10 @@
+{"success":true,"lastUpdated":1793525622807,"products":{
+ "ENCHANTED_DIAMOND":{"product_id":"ENCHANTED_DIAMOND",
+   "sell_summary":[{"amount":640,"pricePerUnit":1300.1,"orders":2}],
+   "buy_summary":[{"amount":64,"pricePerUnit":1317.7,"orders":1}],
+   "quick_status":{"productId":"ENCHANTED_DIAMOND","sellPrice":1300.1,"sellVolume":100000,"sellMovingWeek":1,"sellOrders":5,"buyPrice":1317.7,"buyVolume":200,"buyMovingWeek":1,"buyOrders":3}},
+ "ENCHANTMENT_ULTIMATE_WISE_5":{"product_id":"ENCHANTMENT_ULTIMATE_WISE_5","sell_summary":[],"buy_summary":[],
+   "quick_status":{"productId":"ENCHANTMENT_ULTIMATE_WISE_5","sellPrice":2450000.0,"buyPrice":2600000.0}},
+ "DEAD_ITEM":{"product_id":"DEAD_ITEM","sell_summary":[],"buy_summary":[],
+   "quick_status":{"productId":"DEAD_ITEM","sellPrice":0,"buyPrice":0}}
+}}

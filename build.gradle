@@ -1,0 +1,94 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = "${project.mod_version}+${project.minecraft_version}"
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	mavenCentral()
+	// Modrinth's Maven, only used for the optional compatibility test mods below
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = "Modrinth"
+				url = "https://api.modrinth.com/maven"
+			}
+		}
+		filter {
+			includeGroup "maven.modrinth"
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Compatibility testing: ./gradlew runSmokeTest -Pcompat starts the dev game together with
+	// Sodium, Lithium, ImmediatelyFast and Iris. Dev game only; never shipped in the jar.
+	if (project.hasProperty("compat")) {
+		localRuntime "maven.modrinth:sodium:mc26.2-0.9.2-fabric"
+		localRuntime "maven.modrinth:lithium:mc26.2-0.25.3-fabric"
+		localRuntime "maven.modrinth:immediatelyfast:1.16.5+26.2-fabric"
+		localRuntime "maven.modrinth:iris:1.11.4+26.2-fabric"
+	}
+
+	// Unit tests for the text parsers (they don't need a running game)
+	testImplementation platform("org.junit:junit-bom:${project.junit_version}")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+loom {
+	runs {
+		client {
+			// Keep the dev game's files out of the project root
+			runDir = "run"
+		}
+		// Opens every menu view, screenshots it to run/screenshots, then quits.
+		smokeTest {
+			inherit client
+			name = "Smoke Test"
+			vmArg "-Dpolychrome.smoketest=true"
+			runDir = "run"
+		}
+	}
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = "UTF-8"
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+test {
+	useJUnitPlatform()
+}
+
+jar {
+	def projectName = project.name
+	inputs.property "projectName", projectName
+
+	from("LICENSE") {
+		rename { "${it}_$projectName" }
+	}
+}

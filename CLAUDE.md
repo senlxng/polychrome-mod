@@ -1,0 +1,182 @@
+# Polychrome — context for new chats
+
+Client-side Fabric mod for **Hypixel SkyBlock**, Minecraft **26.2**. Mod id `polychrome`,
+package `dev.senlxng.skyblockmod`, authors senlxng, MIT. The original spec was
+`$HOME/Downloads/skyblock-mod-prompt.md` (read only if needed).
+
+**Status (2026-11-02):** milestones 1–26 done (see `docs/PLAN.md`). Round 4 = the user's big
+backlog in phases: M25 (Ice Walkers cyan, skill ETA to next ×10), M26 (Phase 1 core systems) and
+M27 (Phase 2 Garden), M28 (Phase 3 Mining), M29 (Phase 4 Combat/Slayer), M30 (Phase 5 Dungeons), M31 (Phase 6 Fishing), M32 (Phase 7 Foraging), M33 (Phase 8 Enchanting), M34 (Phase 9 Alchemy/Pets/Carpentry/Runes) done; M35 menu groups + smart search, M36 (Phase 10 Economy), M37 (Phase 11 Rift/Kuudra/Events)
+done; M38 Slayer Health Ring (3D gauge around the boss), M39 Reduce Motion, M40 (Phase 12 General QoL) done: the whole
+backlog is built; waiting for live-testing feedback. Also open: real-Hypixel testing by the user. Details of each feature are in
+`README.md`; the look is in `docs/STYLE.md`. Don't re-read those whole unless the task needs it.
+
+## The user
+- A beginner ("vibe coding"). Explain in plain words, keep the build green, give exact test steps.
+- Wants to give feedback after each chunk of work before moving on.
+- In-game testing uses **their own account** via Horizon, **never offline mode**.
+- They only trust Polychrome: the Horizon instance **"Polychrome"** (id `polychrome`) holds only
+  `polychrome-0.1.0+26.2.jar` + `fabric-api-0.161.0+26.2.jar` (from Modrinth). Never add other
+  mods there without asking. The old "hypixel-skyblock" instance was deleted on request.
+- Horizon's CLI can't launch a Java instance with an account (`--account` rejected; keychain
+  prompt). Ask the user to press **Play** in Horizon. Never type passwords for them.
+
+## Hard rules (from the spec)
+- Hypixel: no automation, **no mob/player/NPC visible through walls** (entities depth-tested; NPC
+  markers also gated by a raycast). Exception the user asked for (M26): fixed *places*
+  (waypoints, via `WorldShapes.lines(true)`) may show through blocks, with a setting.
+  Only client-received data + public APIs. Sending chat/commands only on a key press or command.
+- Performance first: no allocations in tick/render hot paths, network off-thread, cache
+  everything, throttle scans. Disabled modules have no listeners.
+- Prefer Fabric API events. 6 mixins: lightmap + living entity renderer (End Visuals,
+  Fullbright), camera FOV + mouse (Zoom), ClientPacketListener.handleParticleEvent TAIL (Diana
+  spade trail; one boolean check when not listening), LivingEntity.getCurrentSwingDuration (Reduce
+  Motion slow swing). Add more only when Fabric has no event.
+- Adding a module = one class in `module/impl` + one line in `module/Modules.java`.
+- Parsers fail quietly (`QuietLog.warnOnce`), never crash the game.
+
+## Build / test (macOS, zsh)
+Java 25 isn't installed system-wide; use Horizon's runtime:
+```
+export JAVA_HOME="$HOME/Library/Application Support/horizon-launcher/minecraft/runtime/java-runtime-epsilon/mac-os-arm64/java-runtime-epsilon/jre.bundle/Contents/Home"
+./gradlew build            # compile + 225 unit tests + jar -> build/libs/polychrome-0.1.0+26.2.jar
+./gradlew runSmokeTest     # ~2 min, real game: checks every feature, screenshots run/screenshots/
+./gradlew runSmokeTest -Pcompat   # same + Sodium/Lithium/ImmediatelyFast/Iris (dev only, localRuntime)
+```
+- Read smoke results with: `grep -E "\[smoketest\]" <log>`; every line should say PASS, plus a
+  `cost (...)` line with per-module µs.
+- Smoke test = `DevSmokeTest.java` (steps 0–146, one per 40 ticks; enabled by
+  `-Dpolychrome.smoketest=true`). It creates `run/saves/New World` each run: delete it by its
+  exact path (a glob `rm -rf run/saves/*` is blocked by a safety check). It restores the
+  settings it changes.
+- Shader test: `run/shaderpacks/ComplementaryReimagined_r5.9.3.zip`; turn on by setting
+  `shaderPack=ComplementaryReimagined_r5.9.3.zip` in `run/config/iris.properties` (currently
+  empty = off), then run with `-Pcompat`.
+- Install for the user: copy the jar to
+  `~/Library/Application Support/horizon/instances/polychrome/mods/` (overwrite same name).
+- Long runs: redirect output to a log in the scratchpad and grep it (don't stream the game log).
+
+## Versions
+MC 26.2 (unobfuscated, Mojang names, no Yarn), Fabric Loader 0.20.1, Fabric API 0.161.0+26.2,
+Loom 1.19-SNAPSHOT (`net.fabricmc.fabric-loom`, plain `implementation`/`localRuntime`, no `mod*`
+configurations), Gradle 9.8.2, Java 25, mixin compatibility `JAVA_25`, MixinExtras available.
+
+## 26.2 API gotchas (verified with javap; check the jar before guessing)
+Minecraft jar: `.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-a8e9c7b123/26.2/*.jar`
+(use `$JAVA_HOME/bin/javap -cp <jar> -public <class>`; Fabric jars are in `~/.gradle/caches`).
+- GUI: `GuiGraphicsExtractor` (`fill`, `outline`, `text`, `centeredText`, `fillGradient`, `item`,
+  `itemDecorations`, `setTooltipForNextFrame`, `pose()` = Matrix3x2fStack). Screens use
+  `extractRenderState` / `extractBackground`; input via `MouseButtonEvent`/`KeyEvent`/`CharacterEvent`.
+- `mc.gui.screen()` / `mc.gui.setScreen()`, `mc.gameRenderer.mainCamera()`, `Identifier`.
+- ItemStacks can't be created before a world is loaded ("Components not bound").
+- Fabric per-screen events are reset on every screen init → register in `ScreenEvents.AFTER_INIT`.
+- Container position: `leftPos`/`imageWidth` are protected; read via VarHandle (`ItemListOverlay`).
+- World drawing: `LevelRenderEvents.COLLECT_SUBMITS` → `SubmitNodeCollector.submitCustomGeometry`
+  with `RenderTypes.lines()`, text with `Font.DisplayMode.NORMAL` (never SEE_THROUGH).
+- Lightmap: `LightmapRenderStateExtractor.extract` fills `LightmapRenderState` (mixin target).
+- Entity glow: Fabric `LivingEntityRenderLayerRegistrationCallback` + `RenderTypes.eyes(white)`.
+- Client commands: `ClientCommandRegistrationCallback`, `ClientCommands.literal/argument`.
+  `/pc` is Hypixel party chat, so ours is `/polychrome`.
+
+## Code map (`src/main/java/dev/senlxng/skyblockmod/`)
+- `PolychromeClient` entrypoint: registers keys, ONE Fabric listener per event forwarding to
+  `module/ModuleManager` (arrays rebuilt on toggle; per-module timing when profiling; a module
+  that throws is turned off). Listener interfaces in `module/listener/` (Tick, Hud, Message,
+  Tooltip, Location, Screen, WorldRender).
+- `module/Module` base (settings, `addHud`, `saveData/loadData`), `module/setting/*`
+  (Boolean, Number, Choice, Color, Key). `config/ConfigManager` → `config/polychrome.json`
+  (v2, debounced async save, atomic write); `ConfigMigrations` (v1→v2 moved Debug Overlay corner).
+- `skyblock/`: `SkyblockContext` (sidebar every 10 ticks, tab every 20; island enum, zone,
+  purse, bits, server, profile, skills, objective, slayer), pure parsers `ScoreboardParser`,
+  `TabListParser`, `ActionBarParser`, `TextUtil`; skills: `Skill` (XP tables), `SkillTracker`, `XpRate`.
+- `hud/`: `HudElement` (fractional position + scale, saved per module), `TextBoxElement`,
+  `SkillHudElement`. `ui/HudEditScreen` (drag/snap/scale/reset), `ui/MenuScreen` (Right Shift
+  menu, cards, settings, dropdown + colour picker popups; grouped scrolling sidebar; `ui/MenuSearch`
+  scored search over names/settings/commands), `ui/Theme`, `ui/Hsv`.
+- Modules (`module/impl/`): DebugOverlay + Capture (General), SkillTracker + Scoreboard + BossBar (HUD), ItemInfo + ItemPrices +
+  ItemList + BazaarOrders (Items), NpcHighlight + QuestTracker (Quests), EndVisuals (Visuals), SlayerTracker (Slayer), DungeonMap + DungeonSecrets (off by default) + RunProfit (Dungeons), Fullbright + Zoom +
+  CommandHotkeys (Utilities). `UpcomingFeatures.LIST` is empty, so the Upcoming tab is hidden;
+  sidebar is grouped (Category.group) and scrolls; Category.usefulOn(island) marks tabs.
+- `price/`: `PriceService` (bazaar api.hypixel.net 60 s, lowest BIN hysky.de 60 s, average
+  sky.coflnet.com/api/prices/neu 10 min; disk cache `config/polychrome/cache/`), `PriceKeys`
+  (per-source names for pets/books/runes), `ItemKeyReader` (custom_data), `PriceParsers`.
+- `dungeon/` (`DungeonMap` pure map reader, `DungeonMapElement`, `DungeonMapSample` for tests,
+  `RoomPrint` + `SecretStore` (learned secrets, pure), `DungeonRun` (shared run state),
+  `DungeonState` (in dungeon, layout), `RewardChest`). Secrets are learned, never copied.
+- `slayer/` (`SlayerType` tables, `SlayerTracker` pure). `PolychromeCommand` also has `slayer reset [all]`.
+- `bazaar/BazaarOrders` (menu + chat parsing, pure). `ItemDb.byName` for name -> id.
+- `debug/`: `Capture` + `CaptureLog` (/polychrome capture, Capture module), `Seen` (/polychrome status).
+  When the user sends a capture file: turn its lines into samples + tests, then fix parsers.
+- `scoreboard/SidebarFormatter`, `bossbar/` (`BossTag`, `BossBarElement`). Vanilla sidebar /
+  boss bar replaced via `HudElementRegistry.replaceElement` in the module constructors.
+- `ChatFormatting` in 26.2 has no colour/char getters (only `toString()` = "§x"); use
+  `skyblock/LegacyText` for Component -> "§" strings.
+- `iteminfo/`: `ItemInfo` (stats/type/enchants, pure), `EnchantData` (`resources/polychrome/item_info.json`,
+  overridable in config). `itemlist/` also has `LegacyText` (§ codes -> runs).
+- `itemlist/`: `ItemRepository` (Hypixel /v2/resources/skyblock/items daily, gzipped cache;
+  NEU repo item JSON per click), `LegacyMaterials` (1.8 names → modern ids), `ItemSearch`
+  (`@rarity`/`@category`), `ItemStacks` (lazy, cached), `ItemListOverlay` (panel), `NeuItem`/`Recipe`.
+- `npc/`: `NpcNames` (UUID v2 = NPC, label rules), `NpcLocations` (learned spots + waypoints,
+  saved in module data). `PolychromeCommand` = `/polychrome npcs|waypoint|menu|hud`.
+- Round 4 shared systems: `highlight/` (`MobGlow` table drawn by `visuals/GlowLayer`, `MobRules`),
+  `render/WorldShapes` (lines/boxes/beams/labels, through-walls style for places), `waypoint/`
+  (`WaypointService` temporary waypoints any feature can add, `SharedCoords`), `chat/`
+  (`ChatRules`, `BuiltInFilters`; modules implement `ChatFilterListener`, messages enter via
+  Fabric ALLOW_GAME so readers see hidden lines), `ui/ContainerAccess` (menu VarHandles),
+  `itemfind/ItemQuery`, `dungeon/PartyFinder`. Modules: MobHighlight (Visuals), Waypoints +
+  Safeguards (Utilities), Chat (General), ItemFinder (Items), PartyFinder (Dungeons).
+- Garden (M27): `garden/` pure readers + `GardenState` (shared tab/pest/XP state; modules call
+  `GardenState.tick()`/`onChat`), `SkyblockContext.tabLine/tabIndented` (setTabForTest pins a
+  fake tab), `price/ItemValue`, `hud/BarBoxElement`, `ui/Alerts`. Modules in Category.GARDEN:
+  FarmingTracker, Pests, Visitors, Composter, Jacob, FarmingFortune.
+- Mining (M28): `mining/` pure readers + `MiningState`, `ZoneMap` (learned zone centres),
+  `skyblock/TabWidget`, `ui/Direction`. Modules in Category.MINING: Commissions, Powder,
+  MiningEvents, CrystalHollows (`/polychrome ch add|clear`), Fossil, Gemstones, Pickaxe.
+- Combat (M29): `combat/` pure readers, `bossbar/SlayerBoss.current()` (shared cached boss
+  search). Slayer Tracker has the RNG meter; BossFight (Slayer), Dps, DropLog
+  (`/polychrome drops`), Bestiary in Category.COMBAT. SlayerRing (M38, `combat/HealthRing`,
+  debugQuads depth-tested) in Category.SLAYER.
+- Dungeons (M30): `dungeon/DungeonText`, `DungeonSplits`, `Catacombs`, `PlayerStats`,
+  `ProfileService` (Hypixel API with the user's key, `/polychrome apikey`), `MobGlow.setExtra`.
+  Modules: DungeonSplits, Teammates, Puzzles, Croesus; PartyFinder shows stats.
+- Fishing (M31): `fishing/` (SeaCreature, TrophyFish, FishingStats.SHARED). Modules in
+  Category.FISHING: SeaCreatures, TrophyFish, Bobber, Hotspots; `/polychrome fishing|trophy|hotspots|note`.
+- Foraging (M32): `foraging/` (ForagingText, RegrowTimes, ChopWatcher shared chop detection).
+  Modules in Category.FORAGING: ForagingTracker, TreeTimers.
+- Enchanting (M33): `enchanting/Experiments`; Experiments + EnchantValue in Category.ENCHANTING.
+- QoL (M40): `qol/` (Cooldowns, StorageStore, Session, TabLayout); modules Cooldowns, Storage
+  (`ui/StorageScreen`, `/polychrome storage [words]`), Session (`/polychrome session`), TabList
+  (replaces PLAYER_LIST); Item Finder follows `ItemListOverlay.query()`.
+- Events (M37, Category.EVENTS): `events/` (SkyblockCalendar, EventText, Election + ElectionService,
+  DianaGuess + DianaState, EggSpots). Modules: Rift, Kuudra, EventCalendar (`/polychrome events|mayor`),
+  Diana (particle mixin), EggHunt.
+- Economy (M36, Category.ECONOMY): `economy/` (CraftFlips, Snipes, NetWorth, Minions, TradeText),
+  `price/StackValue`, `ui/SideBox`. Modules: CraftFlip (`/polychrome flips`), Snipes (`/polychrome
+  snipe ...`, notify only), NetWorth (`/polychrome networth`), Minion, Trade (lowball box).
+- Skills (M34, Category.SKILLS): `alchemy/` (BrewTimers, EffectText), `pets/` (PetLevels XP table,
+  PetText, PetProgress, PetScore, PetState = active pet's held item), `carpentry/CarpentryXp`
+  (learned per craft, never guessed), `runes/RuneText`. Modules: Brewing, Effects (tab footer via
+  VarHandle), PetTracker, PetScore ("Pet Helper"), Carpentry (`/polychrome carpentry`), Runes;
+  `/polychrome pets`. `ItemValue.rune`, `SkyblockContext.tabRaw`.
+- `quest/QuestTracker`. `visuals/`: `EndVisuals` (shared state, Iris check cached 1 s),
+  `GlowLayer`, `ColorMath`. `utilities/`: `Fullbright`, `Zoom`, `ReduceMotion` (state the mixins read).
+  `mixin/`: `LightmapExtractorMixin`, `LivingEntityRendererMixin`, `CameraMixin`, `MouseHandlerMixin`,
+  `ClientPacketListenerMixin`, `LivingEntitySwingMixin`.
+- In-menu mouse: `MouseHandler.isLeftPressed()` is only updated with NO screen open; never
+  use it inside screens (broke the item list drag). Use Fabric drag/release events.
+- Tests in `src/test/java/...` with samples in `src/test/resources/samples/`.
+
+## Known unknowns (verify on live Hypixel)
+Test samples were written from known formats, not captured live: scoreboard/tab widgets,
+action bar skill text, chat lines "OBJECTIVE COMPLETE" / "SLAYER QUEST …". Garden (M27) formats are also unverified: tab widgets (Pests/Composter/Visitors/Jacob's/Stats),
+pest spawn chat, visitor "Accept Offer" lore, milestone/Garden level lore, contest sidebar lines,
+tool counter keys "mined_crops"/"farmed_cultivating". Mining (M28) too: Commissions/Powders widgets,
+event lines, pickaxe ability chat, drill lore, Fossil Excavator names, some gem glass colours.
+Skills (M34): brewing stand menu timer on Hypixel, tab footer / effect widget lines, /effects
+"Remaining:" lore, Pet widget lines + name colours, summon/Autopet chat, pet score rules, "Craft Item"
+result slot 23. Economy (M36): minion menu lore/slots/produce, trade window layout + coin items,
+"Bank:" tab line, storage menu titles. QoL (M40): ability lore, cooldown chat, tab player-name indentation.
+Events (M37): Rift timer line, Kuudra chat/chest, calendar
+epoch + event dates, spade particle type, burrow/egg chat. Also unverified live:
+reading `custom_data` from real Hypixel items, NPC detection on real NPCs. When the user sends
+screenshots of real lines, add them as samples + tests, then fix the parser.

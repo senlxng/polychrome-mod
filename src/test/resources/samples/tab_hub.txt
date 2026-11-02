@@ -1,0 +1,13 @@
+§a§lPlayers §f(24)
+§b[MVP§c+§b] SomePlayer §6[234]
+§b§lInfo
+§r§b§lArea: §r§7Hub
+ Server: §8mini45CD
+ Gems: §a0
+§e§lAccount Info
+ Profile: §aApple ♲
+ SB Level: §8[§b234§8] §f12§7/§b100 XP
+ Bank: §6123M
+§e§lSkills: §aFarming 55: §r§345.2%
+ Mining XL: MAX
+ Combat 49: §r§30.5%
