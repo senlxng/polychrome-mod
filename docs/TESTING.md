@@ -218,10 +218,17 @@ Turn on the Commissions and Powders tab widgets (`/tab` → Widgets) if they're 
 - [ ] **Teammate alerts**: when someone is low or dies, a title.
 - [ ] **Three Weirdos**: after they talk, chat says whose chest to open; a green beam there.
 - [ ] **Blaze puzzle**: the next blaze glows green, the one after yellow.
+- [ ] **Quiz** (Oruo): after the question and options, chat says "Quiz: ⓑ ..." (check it's
+      right; if a question gets no answer, send a screenshot of the question).
+- [ ] **Tic-Tac-Toe**: a green outline on one square of the board; after each move it moves.
+      If the outline is on a bad square, try "Your mark" = X or O in Puzzle Solvers settings.
+- [ ] **Ice Fill**: standing next to the ice, a light-blue line covers every ice block once.
+- [ ] **Creeper Beams**: sea lanterns in matching colours with a line through the creeper.
+- [ ] **Teleport Maze**: pads you used turn red; after a teleport or two one pad turns green.
 - [ ] **Chest Profit**: after the boss / at Croesus, hover the chests: Value · Cost · Profit;
       the best is outlined green; "Key worth" above the menu.
 - [ ] (Optional) `/polychrome apikey <your key>`, then hover a Party Finder party: members'
-      Catacombs level and secrets.
+      Catacombs level and secrets, and a grey line with weapon + armour (or "gear hidden").
 - [ ] **Party Finder**: open the Party Finder and hover a party: "Missing: ..." at the bottom.
 - [ ] **Dungeon Map** (top left): rooms in colour, doors, ✔ on cleared rooms, player arrows
       with names, "Secrets / Crypts / Rooms" underneath.

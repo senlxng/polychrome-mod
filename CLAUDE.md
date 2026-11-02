@@ -7,8 +7,8 @@ package `dev.senlxng.skyblockmod`, authors senlxng, MIT. The original spec was
 **Status (2026-11-02):** milestones 1–26 done (see `docs/PLAN.md`). Round 4 = the user's big
 backlog in phases: M25 (Ice Walkers cyan, skill ETA to next ×10), M26 (Phase 1 core systems) and
 M27 (Phase 2 Garden), M28 (Phase 3 Mining), M29 (Phase 4 Combat/Slayer), M30 (Phase 5 Dungeons), M31 (Phase 6 Fishing), M32 (Phase 7 Foraging), M33 (Phase 8 Enchanting), M34 (Phase 9 Alchemy/Pets/Carpentry/Runes) done; M35 menu groups + smart search, M36 (Phase 10 Economy), M37 (Phase 11 Rift/Kuudra/Events)
-done; M38 Slayer Health Ring (3D gauge around the boss), M39 Reduce Motion, M40 (Phase 12 General QoL) done: the whole
-backlog is built; waiting for live-testing feedback. Also open: real-Hypixel testing by the user. Details of each feature are in
+done; M38 Slayer Health Ring (3D gauge around the boss), M39 Reduce Motion, M40 (Phase 12 General QoL) done; M41 leftovers (git repo, Puzzle
+Solvers, Party Finder gear) done: the whole backlog is built; waiting for live-testing feedback. Also open: real-Hypixel testing by the user. Details of each feature are in
 `README.md`; the look is in `docs/STYLE.md`. Don't re-read those whole unless the task needs it.
 
 ## The user
@@ -35,17 +35,22 @@ backlog is built; waiting for live-testing feedback. Also open: real-Hypixel tes
 - Adding a module = one class in `module/impl` + one line in `module/Modules.java`.
 - Parsers fail quietly (`QuietLog.warnOnce`), never crash the game.
 
+## Git
+Repo on branch `main` (private GitHub `polychrome`, account senlxng). `.gitignore` keeps out
+`build/`, `.gradle/`, `run/` (configs, saves, third-party shader zip) and `logs/`. The user's API
+key lives in `run/config` / the Horizon instance config only, never in `src`.
+
 ## Build / test (macOS, zsh)
 Java 25 isn't installed system-wide; use Horizon's runtime:
 ```
 export JAVA_HOME="$HOME/Library/Application Support/horizon-launcher/minecraft/runtime/java-runtime-epsilon/mac-os-arm64/java-runtime-epsilon/jre.bundle/Contents/Home"
-./gradlew build            # compile + 225 unit tests + jar -> build/libs/polychrome-0.1.0+26.2.jar
+./gradlew build            # compile + 241 unit tests + jar -> build/libs/polychrome-0.1.0+26.2.jar
 ./gradlew runSmokeTest     # ~2 min, real game: checks every feature, screenshots run/screenshots/
 ./gradlew runSmokeTest -Pcompat   # same + Sodium/Lithium/ImmediatelyFast/Iris (dev only, localRuntime)
 ```
 - Read smoke results with: `grep -E "\[smoketest\]" <log>`; every line should say PASS, plus a
   `cost (...)` line with per-module µs.
-- Smoke test = `DevSmokeTest.java` (steps 0–146, one per 40 ticks; enabled by
+- Smoke test = `DevSmokeTest.java` (steps 0–150, one per 40 ticks; enabled by
   `-Dpolychrome.smoketest=true`). It creates `run/saves/New World` each run: delete it by its
   exact path (a glob `rm -rf run/saves/*` is blocked by a safety check). It restores the
   settings it changes.
@@ -138,7 +143,10 @@ Minecraft jar: `.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged
   debugQuads depth-tested) in Category.SLAYER.
 - Dungeons (M30): `dungeon/DungeonText`, `DungeonSplits`, `Catacombs`, `PlayerStats`,
   `ProfileService` (Hypixel API with the user's key, `/polychrome apikey`), `MobGlow.setExtra`.
-  Modules: DungeonSplits, Teammates, Puzzles, Croesus; PartyFinder shows stats.
+  Modules: DungeonSplits, Teammates, Puzzles, Croesus; PartyFinder shows stats + gear
+  (`dungeon/Gear`, NBT from the profile API). M41: `dungeon/puzzle/` (Quiz, TicTacToe,
+  CreeperBeams, IceFill, TeleportMaze) + PuzzleSolversModule. No Water Board/Boulder (needs
+  per-layout tables).
 - Fishing (M31): `fishing/` (SeaCreature, TrophyFish, FishingStats.SHARED). Modules in
   Category.FISHING: SeaCreatures, TrophyFish, Bobber, Hotspots; `/polychrome fishing|trophy|hotspots|note`.
 - Foraging (M32): `foraging/` (ForagingText, RegrowTimes, ChopWatcher shared chop detection).
@@ -176,6 +184,8 @@ Skills (M34): brewing stand menu timer on Hypixel, tab footer / effect widget li
 "Remaining:" lore, Pet widget lines + name colours, summon/Autopet chat, pet score rules, "Craft Item"
 result slot 23. Economy (M36): minion menu lore/slots/produce, trade window layout + coin items,
 "Bank:" tab line, storage menu titles. QoL (M40): ability lore, cooldown chat, tab player-name indentation.
+Puzzles/gear (M41): quiz questions + ⓐⓑⓒ lines + answers, tic-tac-toe map pixels/first
+mover, ice/creeper/teleport room layouts, teleport facing the exit, profile `inventory.*.data`.
 Events (M37): Rift timer line, Kuudra chat/chest, calendar
 epoch + event dates, spade particle type, burrow/egg chat. Also unverified live:
 reading `custom_data` from real Hypixel items, NPC detection on real NPCs. When the user sends

@@ -53,6 +53,7 @@ import dev.senlxng.skyblockmod.module.impl.DropLogModule;
 import dev.senlxng.skyblockmod.module.impl.BestiaryModule;
 import dev.senlxng.skyblockmod.module.impl.DungeonSplitsModule;
 import dev.senlxng.skyblockmod.module.impl.TeammatesModule;
+import dev.senlxng.skyblockmod.module.impl.PuzzleSolversModule;
 import dev.senlxng.skyblockmod.module.impl.PuzzlesModule;
 import dev.senlxng.skyblockmod.module.impl.CroesusModule;
 import dev.senlxng.skyblockmod.module.impl.SeaCreaturesModule;
@@ -150,6 +151,7 @@ public final class Modules {
 		ModuleManager.register(new DungeonSplitsModule());
 		ModuleManager.register(new TeammatesModule());
 		ModuleManager.register(new PuzzlesModule());
+		ModuleManager.register(new PuzzleSolversModule());
 		ModuleManager.register(new CroesusModule());
 		ModuleManager.register(new FullbrightModule());
 		ModuleManager.register(new ZoomModule());

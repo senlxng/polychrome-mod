@@ -54,8 +54,9 @@ By senlxng.
 | ✅ | Dungeon Splits: blood open/done, to boss, boss, total, with bests per floor; run summary |
 | ✅ | Teammate Alerts: title when a dungeon teammate is low or dies |
 | ✅ | Puzzle Helper: Three Weirdos answer, Blaze puzzle order (you solve it) |
+| ✅ | Puzzle Solvers: Quiz answer, Tic-Tac-Toe best square, Ice Fill path, Creeper Beams pairs, Teleport Maze used pads + likely exit (you solve it) |
 | ✅ | Chest Profit: reward chest value/cost/profit, best chest marked, Dungeon Chest Key worth |
-| ✅ | Party Finder: also Catacombs level and secrets of members and joiners (with your API key) |
+| ✅ | Party Finder: also Catacombs level, secrets and gear (weapon + armour) of members and joiners (with your API key) |
 | ✅ | Sea Creatures: catches, catches/time since a rare one, rare alert, sea creature cap counter |
 | ✅ | Trophy Fish: checklist (72 fish × tier) with rarity and how to catch each |
 | ✅ | Bobber Timer: time in the water/lava and a "!!!" title + ping when a fish bites |
@@ -461,13 +462,31 @@ For the Horizon "Polychrome" instance that folder is:
   - **Puzzle Helper** (answers only, you do the puzzle): Three Weirdos: chat and the box say
     whose chest to open, with a beam there. Blaze: the next blaze glows green, the one after
     yellow (lowest health first; switch to highest first in settings).
+  - **Puzzle Solvers** (answers only, you do every click and step; each puzzle has its own
+    switch in settings):
+    - **Quiz**: chat and the box say which option is right ("Quiz: ⓑ Pat"), from a built-in
+      answer list. A question it doesn't know gets no answer, never a guess.
+    - **Tic-Tac-Toe**: reads the board from the map frames and outlines the best square in
+      green. "Your mark" setting: Auto (the side with fewer marks) or X / O.
+    - **Ice Fill**: a light-blue line over the ice that walks every block once; the end
+      block has a green outline. Recalculated as you walk.
+    - **Creeper Beams**: sea lanterns that belong together get the same colour and a line
+      through the creeper.
+    - **Teleport Maze**: pads you've used turn red; after a teleport, the pad you're turned
+      to face (the likely exit) turns green.
+    - Not included: **Water Board** and **Boulder**. Their solutions come from tables made
+      per room layout, which can't be worked out from what the game shows, so Polychrome
+      leaves them out rather than guess.
+    - Everything is drawn on blocks (pads, lanterns, ice, the board) and walls hide it.
   - **Chest Profit**: reward chest items (end of run and at Croesus) get "Value · Cost ·
     Profit" in the tooltip; the most profitable chest is outlined green and a line above the
     menu says what a Dungeon Chest Key is worth there (second-best chest minus the key price).
   - **Party Finder stats**: with your own Hypixel API key (`/polychrome apikey <key>`, get one
     at developer.hypixel.net; it stays in your config on this computer), listed parties show
     each member's Catacombs level and secrets, and people who join your group get a chat line
-    with theirs. Gear isn't shown (that would mean reading whole inventories from the API).
+    with theirs, plus their **gear**: first weapon in their hotbar and their armour set
+    ("Hyperion · Necron's armor"). Gear only shows if that player turned on inventory API
+    access in their SkyBlock settings; otherwise it says "gear hidden".
     `/polychrome apikey clear` removes the key.
 - **Fishing** (Fishing tab, all on by default):
   - **Sea Creatures**: while you hold a rod (or caught something in the last 5 minutes): total
@@ -637,15 +656,15 @@ are plain field reads. The parsers live in `skyblock/` and have tests in `src/te
    - Open the link it prints and search for `dev.senlxng` to see Polychrome's share.
    - `/sparkc tickmonitor` shows tick spikes live.
 
-### Compatibility (tested 2026-11-01, all 17 milestones)
+### Compatibility (tested 2026-11-02, milestones 1–41)
 
 Every smoke-test check passes in all three setups:
 
 | Setup | Result |
 |---|---|
-| Polychrome + Fabric API only | all 30 checks pass |
-| + Sodium 0.9.2, Lithium 0.25.3, ImmediatelyFast 1.16.5, Iris 1.11.4 (shaders off) | all 30 pass; all four mixins apply, zoom, fullbright, markers and glow behave the same |
-| + the same with Iris + Complementary Reimagined r5.9.3 | all pass (the dungeon secret test needed a timing fix at the lower frame rate); NPC and secret markers draw depth-tested; End Visuals keeps the pink mobs and skips darkening; Fullbright says once that it has no visible effect |
+| Polychrome + Fabric API only | all 67 checks pass |
+| + Sodium 0.9.2, Lithium 0.25.3, ImmediatelyFast 1.16.5, Iris 1.11.4 (shaders off) | all 67 pass; all six mixins apply (incl. the Diana particle and Reduce Motion swing mixins added in M37/M39), zoom, fullbright, markers, glow and puzzle outlines behave the same |
+| + the same with Iris + Complementary Reimagined r5.9.3 (last run 2026-11-01, 30 checks) | all pass (the dungeon secret test needed a timing fix at the lower frame rate); NPC and secret markers draw depth-tested; End Visuals keeps the pink mobs and skips darkening; Fullbright says once that it has no visible effect |
 
 ### What it costs
 

@@ -665,8 +665,26 @@ how to test" and waits for the user's feedback.
 - Unverified live: ability lore format, cooldown chat, storage menu titles/buttons, Hypixel tab
   list indentation of player names and widget titles.
 
+### M41 — Leftovers: puzzles, Party Finder gear, git ✅ (2026-11-02)
+- Project on git (`main`), private GitHub repo `polychrome`.
+- Pure (unit-tested) in `dungeon/puzzle/`: `Quiz` (built-in answers, year from
+  `SkyblockCalendar`), `TicTacToe` (minimax), `CreeperBeams` (lantern pairs whose segment
+  passes the creeper), `IceFill` (Hamiltonian path, Warnsdorff order + dead-end pruning, step
+  limit), `TeleportMaze` (used pads; exit = pad closest to the facing rays after teleports).
+- Module Puzzle Solvers (`PuzzleSolversModule`, Dungeons): one switch per puzzle; board from
+  map item frames (X = ink in the map centre, O = ring) + buttons on the same wall; all
+  shapes on blocks, depth-tested; no mob highlighted.
+- Not built: Water Board and Boulder (need per-layout solution tables that can't be derived
+  client-side; not guessed).
+- Party Finder gear: `dungeon/Gear` (tiny NBT reader for `inventory.inv_armor/inv_contents`
+  base64+gzip; first SWORD/LONGSWORD/BOW in the hotbar; armour set = words all pieces share).
+  "gear hidden" when the player's inventory API is off.
+- Unverified live: quiz wording/answers and ⓐⓑⓒ option lines, tic-tac-toe map pixels and who
+  moves first, ice floor height, creeper/lantern layout, teleport yaw pointing to the exit,
+  v2 profile `inventory.*.data` shape.
+
 ### Backlog status
-All phases of the 2026-11-01 list are built (M25–M40), plus user requests M35 (menu), M38
+All phases of the 2026-11-01 list are built (M25–M41), plus user requests M35 (menu), M38
 (slayer ring) and M39 (reduce motion). Next: live testing on Hypixel and fixing parsers from
 the user's captures/screenshots.
 

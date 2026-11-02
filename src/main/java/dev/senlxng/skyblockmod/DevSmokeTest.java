@@ -57,6 +57,7 @@ import dev.senlxng.skyblockmod.module.impl.SeaCreaturesModule;
 import dev.senlxng.skyblockmod.module.impl.TrophyFishModule;
 import dev.senlxng.skyblockmod.module.impl.CroesusModule;
 import dev.senlxng.skyblockmod.module.impl.DungeonSplitsModule;
+import dev.senlxng.skyblockmod.module.impl.PuzzleSolversModule;
 import dev.senlxng.skyblockmod.module.impl.PuzzlesModule;
 import dev.senlxng.skyblockmod.module.impl.TeammatesModule;
 import dev.senlxng.skyblockmod.module.impl.BestiaryModule;
@@ -1704,6 +1705,81 @@ final class DevSmokeTest {
 				dev.senlxng.skyblockmod.config.ConfigManager.markDirty();
 			}
 			case 146 -> {
+				// M41 puzzles: a quiz in chat, a tic-tac-toe wall, an ice floor, a creeper with sea lanterns
+				PuzzleSolversModule ps = (PuzzleSolversModule) ModuleManager.byId("puzzle_solvers");
+				ps.setTestMode(true);
+				BlockPos p = mc.player.blockPosition();
+				puzX = p.getX();
+				puzY = p.getY();
+				puzZ = p.getZ();
+				int x = puzX;
+				int y = puzY;
+				int z = puzZ;
+				// A clean flat floor to build on
+				mc.player.connection.sendCommand("fill " + (x - 25) + " " + (y - 1) + " " + (z - 8) + " " + (x + 8) + " " + (y - 1) + " " + (z + 17) + " stone");
+				mc.player.connection.sendCommand("fill " + (x - 25) + " " + y + " " + (z - 8) + " " + (x + 8) + " " + (y + 6) + " " + (z + 17) + " air");
+				// Tic-tac-toe: wall, 8 buttons, one map frame (top-left) that counts as an O
+				mc.player.connection.sendCommand("fill " + (x - 1) + " " + y + " " + (z - 7) + " " + (x + 1) + " " + (y + 2) + " " + (z - 7) + " stone");
+				for (int dx = -1; dx <= 1; dx++) {
+					for (int dy = 0; dy <= 2; dy++) {
+						if (dx != -1 || dy != 2) {
+							mc.player.connection.sendCommand("setblock " + (x + dx) + " " + (y + dy) + " " + (z - 6)
+									+ " stone_button[face=wall,facing=south]");
+						}
+					}
+				}
+				mc.player.connection.sendCommand("summon item_frame " + (x - 0.5) + " " + (y + 2.5) + " " + (z - 5.5)
+						+ " {Facing:3b,Fixed:1b,Invulnerable:1b,Tags:[\"pcpuzzle\"],Item:{id:\"minecraft:filled_map\",count:1}}");
+				// Ice Fill: a 3x3 ice floor whose corner is next to you
+				mc.player.connection.sendCommand("fill " + (x + 2) + " " + (y - 1) + " " + z + " " + (x + 4) + " " + (y - 1) + " " + (z + 2) + " ice");
+				// Creeper Beams: a still creeper with two lantern pairs through it
+				mc.player.connection.sendCommand("summon creeper " + (x + 0.5) + " " + (y + 3) + " " + (z + 10.5)
+						+ " {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Invulnerable:1b,Tags:[\"pcpuzzle\"]}");
+				for (int[] l : new int[][] {{-6, 0}, {6, 0}, {0, -6}, {0, 6}}) {
+					mc.player.connection.sendCommand("setblock " + (x + l[0]) + " " + (y + 3) + " " + (z + 10 + l[1]) + " sea_lantern");
+				}
+				// Quiz
+				ModuleManager.allowGameMessage(Component.literal("§e[STATUE] Oruo the Omniscient§r§f: I am Oruo the Omniscient."), false);
+				ModuleManager.allowGameMessage(Component.literal("§f                What is the name of Rick's brother?"), false);
+				ModuleManager.allowGameMessage(Component.literal("§6     ⓐ §aRick"), false);
+				ModuleManager.allowGameMessage(Component.literal("§6     ⓑ §aPat"), false);
+				ModuleManager.allowGameMessage(Component.literal("§6     ⓒ §aMarco"), false);
+			}
+			case 147 -> {
+				PuzzleSolversModule ps = (PuzzleSolversModule) ModuleManager.byId("puzzle_solvers");
+				BlockPos best = ps.tttBestForTest();
+				boolean quizOk = "ⓑ Pat".equals(ps.quizForTest());
+				boolean tttOk = best != null && best.equals(new BlockPos(puzX, puzY + 1, puzZ - 6)); // the centre
+				boolean iceOk = ps.icePathForTest() == 9;
+				boolean beamsOk = ps.beamPairsForTest() == 2;
+				puzResult = "quiz=" + ps.quizForTest() + " ttt=" + best + " ice=" + ps.icePathForTest() + " beams=" + ps.beamPairsForTest();
+				puzResult = (quizOk && tttOk && iceOk && beamsOk ? "ok " : "BAD ") + puzResult;
+				shoot(mc, "puzzle-solvers");
+				// Teleport Maze: four pads; stand on the first
+				int x = puzX;
+				int y = puzY;
+				int z = puzZ;
+				for (int[] pad : new int[][] {{-12, 0}, {-22, 0}, {-12, 10}, {-22, 10}}) {
+					mc.player.connection.sendCommand("setblock " + (x + pad[0]) + " " + (y - 1) + " " + (z + pad[1]) + " end_portal_frame");
+				}
+				mc.player.connection.sendCommand("tp @s " + (x - 11.5) + " " + y + " " + (z + 0.5) + " 90 20");
+			}
+			case 148 -> mc.player.connection.sendCommand("tp @s " + (puzX - 21.5) + " " + puzY + " " + (puzZ + 0.5) + " 0 20");
+			case 149 -> {
+				PuzzleSolversModule ps = (PuzzleSolversModule) ModuleManager.byId("puzzle_solvers");
+				int exit = ps.mazeExitForTest();
+				double[] pad = exit >= 0 ? ps.mazePadForTest(exit) : null;
+				boolean mazeOk = pad != null && pad[0] == puzX - 21.5 && pad[1] == puzZ + 10.5 && ps.mazeUsedForTest() == 2;
+				shoot(mc, "teleport-maze");
+				boolean ok = puzResult.startsWith("ok ") && mazeOk;
+				Polychrome.LOGGER.info("[smoketest] puzzles {}: {} maze exit={} used={}", ok ? "PASS" : "FAIL", puzResult,
+						pad == null ? "none" : pad[0] + "," + pad[1], ps.mazeUsedForTest());
+				logCosts(mc, "puzzles");
+				mc.player.connection.sendCommand("kill @e[tag=pcpuzzle]");
+				mc.player.connection.sendCommand("tp @s " + (puzX + 0.5) + " " + puzY + " " + (puzZ + 0.5));
+				ps.setTestMode(false);
+			}
+			case 150 -> {
 				mc.gui.setScreen(null);
 				// Put back every setting the test changed, so runs don't affect each other
 				NpcHighlightModule npc = (NpcHighlightModule) ModuleManager.byId("npc_highlight");
@@ -2041,6 +2117,10 @@ final class DevSmokeTest {
 	private static int qolFinder;
 	private static int qolTab;
 	private static String qolCooldown = "";
+	private static int puzX;
+	private static int puzY;
+	private static int puzZ;
+	private static String puzResult = "";
 	private static boolean motionBobBefore;
 	private static Double motionTiltBefore;
 	private static double dianaY;

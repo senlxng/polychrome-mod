@@ -28,6 +28,8 @@ public final class PartyFinderModule extends Module implements TooltipListener,
 			"missing_classes", "Missing classes", "Show which classes a party still needs", true));
 	private final BooleanSetting stats = add(new BooleanSetting(
 			"stats", "Player stats", "Catacombs level and secrets of members and joiners (needs /polychrome apikey)", true));
+	private final BooleanSetting gear = add(new BooleanSetting(
+			"gear", "Player gear", "Members' weapon and armour (needs /polychrome apikey; hidden if their inventory API is off)", true));
 	private String apiKey = "";
 	/** People who just joined: shown in chat once their stats arrive. */
 	private final java.util.Map<String, Long> waiting = new java.util.LinkedHashMap<>();
@@ -37,7 +39,7 @@ public final class PartyFinderModule extends Module implements TooltipListener,
 	private final List<String> lore = new ArrayList<>();
 
 	public PartyFinderModule() {
-		super("party_finder", "Party Finder", "Missing classes, and members' Catacombs level and secrets", Category.DUNGEONS);
+		super("party_finder", "Party Finder", "Missing classes, and members' Catacombs level, secrets and gear", Category.DUNGEONS);
 	}
 
 	@Override
@@ -71,6 +73,10 @@ public final class PartyFinderModule extends Module implements TooltipListener,
 			for (var m : dev.senlxng.skyblockmod.dungeon.PartyFinder.members(lore)) {
 				var st = dev.senlxng.skyblockmod.dungeon.ProfileService.get(m.name());
 				lines.add(Component.literal(m.name() + ": " + statsText(st)).withStyle(ChatFormatting.GRAY));
+				String g = gear.get() ? gearText(st) : "";
+				if (!g.isEmpty()) {
+					lines.add(Component.literal("  " + g).withStyle(ChatFormatting.DARK_GRAY));
+				}
 			}
 		}
 	}
@@ -82,6 +88,18 @@ public final class PartyFinderModule extends Module implements TooltipListener,
 		}
 		return (Double.isNaN(st.cataLevel) ? "Cata ?" : "Cata " + String.format(java.util.Locale.ROOT, "%.1f", st.cataLevel))
 				+ " · " + (st.secrets < 0 ? "? secrets" : TextUtil.formatCompact(st.secrets) + " secrets");
+	}
+
+	/** "Hyperion · Necron's armor", "gear hidden (API off)", or "" while unknown. */
+	public static String gearText(dev.senlxng.skyblockmod.dungeon.PlayerStats st) {
+		if (st == null || st.gear == null) {
+			return "";
+		}
+		if (st.gear.hidden) {
+			return "gear hidden (inventory API off)";
+		}
+		String w = st.gear.weapon.isEmpty() ? "no weapon found" : st.gear.weapon;
+		return st.gear.armor.isEmpty() ? w : w + " · " + st.gear.armor;
 	}
 
 	public void setApiKey(String key) {
@@ -123,7 +141,9 @@ public final class PartyFinderModule extends Module implements TooltipListener,
 			var e = it.next();
 			var st = dev.senlxng.skyblockmod.dungeon.ProfileService.get(e.getKey());
 			if (st != null) {
-				dev.senlxng.skyblockmod.ui.Alerts.chat(e.getKey() + ": " + statsText(st), ChatFormatting.AQUA);
+				String g = gear.get() ? gearText(st) : "";
+				dev.senlxng.skyblockmod.ui.Alerts.chat(e.getKey() + ": " + statsText(st) + (g.isEmpty() ? "" : " · " + g),
+						ChatFormatting.AQUA);
 				it.remove();
 			} else if (System.currentTimeMillis() - e.getValue() > 20_000) {
 				it.remove(); // lookup failed or too slow: stay quiet

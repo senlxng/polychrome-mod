@@ -11,6 +11,8 @@ import com.google.gson.JsonParser;
 public final class PlayerStats {
 	public double cataLevel = Double.NaN;
 	public long secrets = -1;
+	/** Weapon and armour; null until a profile was read. */
+	public Gear gear;
 
 	private PlayerStats() {
 	}
@@ -37,6 +39,7 @@ public final class PlayerStats {
 							continue;
 						}
 						JsonObject member = prof.getAsJsonObject("members").getAsJsonObject(uuid);
+						s.gear = Gear.parse(member);
 						JsonObject cata = member.getAsJsonObject("dungeons").getAsJsonObject("dungeon_types")
 								.getAsJsonObject("catacombs");
 						s.cataLevel = Catacombs.level(cata.get("experience").getAsDouble());
