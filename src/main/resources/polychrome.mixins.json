@@ -5,6 +5,7 @@
 	"client": [
 		"CameraMixin",
 		"ClientPacketListenerMixin",
+		"GameRendererMixin",
 		"LightmapExtractorMixin",
 		"LivingEntityRendererMixin",
 		"LivingEntitySwingMixin",

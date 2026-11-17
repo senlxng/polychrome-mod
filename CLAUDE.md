@@ -8,18 +8,22 @@ package `dev.senlxng.skyblockmod`, authors senlxng, MIT. The original spec was
 backlog in phases: M25 (Ice Walkers cyan, skill ETA to next ×10), M26 (Phase 1 core systems) and
 M27 (Phase 2 Garden), M28 (Phase 3 Mining), M29 (Phase 4 Combat/Slayer), M30 (Phase 5 Dungeons), M31 (Phase 6 Fishing), M32 (Phase 7 Foraging), M33 (Phase 8 Enchanting), M34 (Phase 9 Alchemy/Pets/Carpentry/Runes) done; M35 menu groups + smart search, M36 (Phase 10 Economy), M37 (Phase 11 Rift/Kuudra/Events)
 done; M38 Slayer Health Ring (3D gauge around the boss), M39 Reduce Motion, M40 (Phase 12 General QoL) done; M41 leftovers (git repo, Puzzle
-Solvers, Party Finder gear) done: the whole backlog is built; waiting for live-testing feedback. Also open: real-Hypixel testing by the user. Details of each feature are in
+Solvers, Party Finder gear) done; M42 (2026-11-09/10) Modrinth move, performance mods,
+Focus Mode, Glossy Look (built then reverted on request: Polychrome Sky, modern + cozy menu
+sketches, the Monet look, Mouse Tweaks, Seasonal Colours, the brush-stroke menu; the user wants a
+clean, glossy, slightly reflective look): the whole backlog is built; waiting for live-testing feedback. Also open: real-Hypixel testing by the user. Details of each feature are in
 `README.md`; the look is in `docs/STYLE.md`. Don't re-read those whole unless the task needs it.
 
 ## The user
 - A beginner ("vibe coding"). Explain in plain words, keep the build green, give exact test steps.
 - Wants to give feedback after each chunk of work before moving on.
-- In-game testing uses **their own account** via Horizon, **never offline mode**.
-- They only trust Polychrome: the Horizon instance **"Polychrome"** (id `polychrome`) holds only
-  `polychrome-0.1.0+26.2.jar` + `fabric-api-0.161.0+26.2.jar` (from Modrinth). Never add other
-  mods there without asking. The old "hypixel-skyblock" instance was deleted on request.
-- Horizon's CLI can't launch a Java instance with an account (`--account` rejected; keychain
-  prompt). Ask the user to press **Play** in Horizon. Never type passwords for them.
+- **Since 2026-11-09 the project plays in the Modrinth App, not Horizon.** Profile "Polychrome" at
+  `~/Library/Application Support/ModrinthApp/profiles/Polychrome/` (Fabric 0.20.1, MC 26.2).
+- In-game testing uses **their own account** in the Modrinth App, **never offline mode**. Ask the
+  user to press **Play** there. Never type passwords for them.
+- Mods in that profile (user-approved, all from Modrinth): Polychrome, Fabric API, and the
+  performance mods Sodium, Lithium, ImmediatelyFast, FerriteCore, Entity Culling, Dynamic FPS
+  (the same versions `-Pcompat` tests). Never add other mods there without asking.
 
 ## Hard rules (from the spec)
 - Hypixel: no automation, **no mob/player/NPC visible through walls** (entities depth-tested; NPC
@@ -28,20 +32,22 @@ Solvers, Party Finder gear) done: the whole backlog is built; waiting for live-t
   Only client-received data + public APIs. Sending chat/commands only on a key press or command.
 - Performance first: no allocations in tick/render hot paths, network off-thread, cache
   everything, throttle scans. Disabled modules have no listeners.
-- Prefer Fabric API events. 6 mixins: lightmap + living entity renderer (End Visuals,
+- Prefer Fabric API events. 7 mixins: lightmap + living entity renderer (End Visuals,
   Fullbright), camera FOV + mouse (Zoom), ClientPacketListener.handleParticleEvent TAIL (Diana
   spade trail; one boolean check when not listening), LivingEntity.getCurrentSwingDuration (Reduce
-  Motion slow swing). Add more only when Fabric has no event.
+  Motion slow swing), GameRenderer.renderLevel before the hand's depth clear (Glossy Look's
+  depth-reading effect; 26.x depth is reversed). Focus Mode reuses the lightmap + entity mixins
+  and Minecraft's post-effect slot (`visuals/ScreenEffect`). Add more only when Fabric has no event.
 - Adding a module = one class in `module/impl` + one line in `module/Modules.java`.
 - Parsers fail quietly (`QuietLog.warnOnce`), never crash the game.
 
 ## Git
 Repo on branch `main` (private GitHub `polychrome`, account senlxng). `.gitignore` keeps out
 `build/`, `.gradle/`, `run/` (configs, saves, third-party shader zip) and `logs/`. The user's API
-key lives in `run/config` / the Horizon instance config only, never in `src`.
+key lives in `run/config` / the Modrinth profile config only, never in `src`.
 
 ## Build / test (macOS, zsh)
-Java 25 isn't installed system-wide; use Horizon's runtime:
+Java 25 isn't installed system-wide; use the JDK left in Horizon's folder (just a Java location):
 ```
 export JAVA_HOME="$HOME/Library/Application Support/horizon-launcher/minecraft/runtime/java-runtime-epsilon/mac-os-arm64/java-runtime-epsilon/jre.bundle/Contents/Home"
 ./gradlew build            # compile + 241 unit tests + jar -> build/libs/polychrome-0.1.0+26.2.jar
@@ -58,7 +64,7 @@ export JAVA_HOME="$HOME/Library/Application Support/horizon-launcher/minecraft/r
   `shaderPack=ComplementaryReimagined_r5.9.3.zip` in `run/config/iris.properties` (currently
   empty = off), then run with `-Pcompat`.
 - Install for the user: copy the jar to
-  `~/Library/Application Support/horizon/instances/polychrome/mods/` (overwrite same name).
+  `~/Library/Application Support/ModrinthApp/profiles/Polychrome/mods/` (overwrite same name).
 - Long runs: redirect output to a log in the scratchpad and grep it (don't stream the game log).
 
 ## Versions

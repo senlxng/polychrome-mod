@@ -683,6 +683,26 @@ how to test" and waits for the user's feedback.
   moves first, ice floor height, creeper/lantern layout, teleport yaw pointing to the exit,
   v2 profile `inventory.*.data` shape.
 
+### M42 — Modrinth, performance mods, Glossy Look, Focus Mode (2026-11-09/10)
+- Play/test moved from Horizon to the Modrinth App profile "Polychrome". Added (user request)
+  Sodium, Lithium, ImmediatelyFast, FerriteCore, Entity Culling, Dynamic FPS; `-Pcompat` runs
+  the same set (+ Iris).
+- Polychrome Sky: built, then removed on the user's request (didn't like it).
+- Monet Look: built, then removed on the user's request.
+- Glossy Look (`GlossyModule`, `visuals/Glossy`, `GameRendererMixin` before the hand's depth
+  clear): `shaders/post/glossy.fsh` = edge-aware smoothing + screen-space reflections from the
+  depth buffer (normals from depth, fresnel) + sheen. 26.x depth is REVERSED (near 1, sky 0);
+  JSON per strength x depth range (`_z01` when the device is zero-to-one), from
+  `tools/glossy/make_effects.py`.
+- Focus Mode (`visuals/FocusMode`, `FocusModeModule`): lightmap darkening anywhere + every
+  living entity (not armour stands) at full light via the existing mixins; screen effect
+  `assets/polychrome/post_effect/focus.json` + `shaders/post/focus.fsh` in Minecraft's
+  post-effect slot (GameRenderer.setPostEffect via MethodHandle; never replaces another effect).
+- Menu sketches: modern (rejected), cozy brush strokes (built into the menu, then reverted).
+- 2026-11-10: on the user's request reverted everything from this round except Glossy Look and
+  Focus Mode: Mouse Tweaks, Seasonal Colours and the brush-stroke menu are gone (menu is the
+  M41 one again). Modrinth + performance mods stay (setup, not features).
+
 ### Backlog status
 All phases of the 2026-11-01 list are built (M25–M41), plus user requests M35 (menu), M38
 (slayer ring) and M39 (reduce motion). Next: live testing on Hypixel and fixing parsers from

@@ -46,6 +46,8 @@ By senlxng.
 | ✅ | Session Summary: coins, skill XP and rare drops per session, shown when you come back (`/polychrome session`) |
 | ✅ | Tab List: Hypixel's tab list as clean cards while you hold Tab |
 | ✅ | Reduce Motion (off by default): slow-motion arm swing, no bobbing/hurt shake/flashes, calm menus |
+| ✅ | Glossy Look (on by default): clean, smooth surfaces that slightly reflect the world around them |
+| ✅ | Focus Mode (off until you turn it on): darker world, fully lit mobs and players, a soft glossy screen look |
 | ✅ | Slayer Health Ring: a 3D gauge on the ground around your slayer boss, filled by its health |
 | ✅ | Boss Fight: fight timer and best time, boss health per second, attack warnings (Twinclaws, Voidgloom beacon), shield/attunement tips |
 | ✅ | DPS: damage per second from your damage numbers |
@@ -161,11 +163,15 @@ JAVA_HOME="$HOME/Library/Application Support/horizon-launcher/minecraft/runtime/
 
 Put two jars in your instance's `mods` folder: Polychrome and
 [Fabric API](https://modrinth.com/mod/fabric-api) (0.161.0+26.2). Nothing else is needed.
-For the Horizon "Polychrome" instance that folder is:
+For the Modrinth App "Polychrome" profile that folder is:
 
 ```
-~/Library/Application Support/horizon/instances/polychrome/mods/
+~/Library/Application Support/ModrinthApp/profiles/Polychrome/mods/
 ```
+
+That profile also has these performance mods (all from Modrinth, tested together with
+Polychrome): Sodium 0.9.2, Lithium 0.25.3, ImmediatelyFast 1.16.5, FerriteCore 9.0.0,
+Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
 
 ## Use
 
@@ -589,6 +595,19 @@ For the Horizon "Polychrome" instance that folder is:
   - **Tab List** (HUD): hold Tab on SkyBlock and Hypixel's tab list shows as tidy cards (Area,
     Skills, Stats, Pet, ...) in columns, with colours kept. The player list shrinks to
     "Players (n)" (setting: show names). Off SkyBlock the normal tab list shows.
+- **Glossy Look** (Visuals tab, **on by default**): a clean, polished world. Busy block
+  textures are smoothed (edges between blocks and objects stay sharp), and surfaces softly
+  reflect what's around them, more at shallow angles like real gloss: a floor far ahead
+  mirrors more than the one under your feet. "Shine": Subtle / Glossy / Mirror. Your hand,
+  HUD and menus aren't touched. Off while a shader pack is on (it says so once). Tuning
+  numbers live in `tools/glossy/make_effects.py` (edit, run, rebuild).
+- **Focus Mode** (Visuals tab, **off by default**; switch it on in the menu or bind "Toggle key"):
+  like End Visuals but anywhere. The world fades darker (setting "World brightness", default
+  45%), every mob and player is drawn fully lit ("Entity
+  brightness", "Players too"; Hypixel's armour-stand name tags are left alone), and a light
+  screen effect gives a clean, slightly glossy look: soft glow on bright things, crisp edges,
+  a little more contrast and a faint vignette ("Glossy look"). Entities are drawn normally,
+  never through walls. With a shader pack on, the glossy effect is skipped (it says so once).
 - **Reduce Motion** (Visuals tab, **off by default**: turn it on for long, calmer sessions):
   - Your arm swings in slow motion (setting: 0.25x to 1x, default 0.5x). Only the look
     changes; your clicks and attacks are sent exactly as before. "Others too" slows other

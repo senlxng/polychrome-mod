@@ -1780,6 +1780,62 @@ final class DevSmokeTest {
 				ps.setTestMode(false);
 			}
 			case 150 -> {
+				// Glossy Look: back to the overworld (earlier steps left us in the End), noon
+				mc.gui.setScreen(null);
+				mc.player.connection.sendCommand("time set 6000");
+				mc.player.connection.sendCommand("execute in minecraft:overworld run tp @s 0.5 200 0.5 0 25");
+				((dev.senlxng.skyblockmod.module.impl.GlossyModule) ModuleManager.byId("glossy")).setStrengthForTest(1);
+			}
+			case 151 -> {
+				// a little scene: a polished stone floor, grass, a pond, a tree and a cow (the chunk is loaded now)
+				mc.player.connection.sendCommand("fill -6 199 -3 6 199 14 minecraft:grass_block");
+				mc.player.connection.sendCommand("fill -3 199 1 3 199 6 minecraft:polished_andesite");
+				mc.player.connection.sendCommand("fill -5 199 7 -1 199 11 minecraft:water");
+				mc.player.connection.sendCommand("fill 2 200 9 2 203 9 minecraft:oak_log");
+				mc.player.connection.sendCommand("fill 0 203 7 4 205 11 minecraft:oak_leaves[persistent=true] keep");
+				mc.player.connection.sendCommand("fill -2 200 8 -2 202 8 minecraft:gold_block");
+				mc.player.connection.sendCommand("summon cow 1.5 200 4.5 {NoAI:1b,Tags:[\"pcfocus\"]}");
+				mc.player.connection.sendCommand("tp @s 0.5 200 0.5 0 25");
+				glossFrames = dev.senlxng.skyblockmod.visuals.Glossy.framesProcessed;
+			}
+			case 152 -> {
+				int frames = dev.senlxng.skyblockmod.visuals.Glossy.framesProcessed - glossFrames;
+				shoot(mc, "glossy");
+				Polychrome.LOGGER.info("[smoketest] glossy {}: frames with the effect {}", frames > 0 ? "PASS" : "FAIL", frames);
+				((dev.senlxng.skyblockmod.module.impl.GlossyModule) ModuleManager.byId("glossy")).setStrengthForTest(2);
+			}
+			case 153 -> {
+				shoot(mc, "glossy-mirror");
+				ModuleManager.byId("glossy").setEnabled(false);
+				glossFrames = dev.senlxng.skyblockmod.visuals.Glossy.framesProcessed;
+			}
+			case 154 -> {
+				int frames = dev.senlxng.skyblockmod.visuals.Glossy.framesProcessed - glossFrames;
+				shoot(mc, "glossy-off");
+				Polychrome.LOGGER.info("[smoketest] glossy off {}: frames with the effect while off {}", frames == 0 ? "PASS" : "FAIL", frames);
+				var g = (dev.senlxng.skyblockmod.module.impl.GlossyModule) ModuleManager.byId("glossy");
+				g.setEnabled(true);
+				g.setStrengthForTest(1);
+			}
+			case 155 -> {
+				// Focus Mode: a cow in front of us, then switch it on
+				mc.player.connection.sendCommand("tp @s 0.5 200 0.5 0 25");
+				ModuleManager.byId("focus_mode").setEnabled(true);
+				dev.senlxng.skyblockmod.visuals.FocusMode.litCount = 0;
+			}
+			case 156 -> {
+				var fm = (dev.senlxng.skyblockmod.module.impl.FocusModeModule) ModuleManager.byId("focus_mode");
+				boolean effect = fm.effectShowing();
+				float world = dev.senlxng.skyblockmod.visuals.FocusMode.worldFactor;
+				int lit = dev.senlxng.skyblockmod.visuals.FocusMode.litCount;
+				shoot(mc, "focus-mode");
+				fm.setEnabled(false);
+				boolean cleared = !fm.effectShowing();
+				Polychrome.LOGGER.info("[smoketest] focus mode {}: effect {} world {} entities lit {} cleared after off {}",
+						effect && world < 0.5f && lit > 0 && cleared ? "PASS" : "FAIL", effect, world, lit, cleared);
+				mc.player.connection.sendCommand("kill @e[tag=pcfocus]");
+			}
+			case 157 -> {
 				mc.gui.setScreen(null);
 				// Put back every setting the test changed, so runs don't affect each other
 				NpcHighlightModule npc = (NpcHighlightModule) ModuleManager.byId("npc_highlight");
@@ -2118,6 +2174,7 @@ final class DevSmokeTest {
 	private static int qolTab;
 	private static String qolCooldown = "";
 	private static int puzX;
+	private static int glossFrames;
 	private static int puzY;
 	private static int puzZ;
 	private static String puzResult = "";

@@ -77,6 +77,8 @@ import dev.senlxng.skyblockmod.module.impl.ScoreboardModule;
 import dev.senlxng.skyblockmod.module.impl.SkillTrackerModule;
 import dev.senlxng.skyblockmod.module.impl.SlayerTrackerModule;
 import dev.senlxng.skyblockmod.module.impl.ZoomModule;
+import dev.senlxng.skyblockmod.module.impl.FocusModeModule;
+import dev.senlxng.skyblockmod.module.impl.GlossyModule;
 
 /** The list of all modules. Add one line here for every new module. */
 public final class Modules {
@@ -136,6 +138,8 @@ public final class Modules {
 		ModuleManager.register(new DianaModule());
 		ModuleManager.register(new EggHuntModule());
 		ModuleManager.register(new EndVisualsModule());
+		ModuleManager.register(new GlossyModule());
+		ModuleManager.register(new FocusModeModule());
 		ModuleManager.register(new MobHighlightModule());
 		ModuleManager.register(new ReduceMotionModule());
 		ModuleManager.register(new SlayerTrackerModule());

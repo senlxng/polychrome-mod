@@ -1,0 +1,62 @@
+{
+    "targets": {
+        "swap": {}
+    },
+    "passes": [
+        {
+            "vertex_shader": "minecraft:core/screenquad",
+            "fragment_shader": "polychrome:post/focus",
+            "inputs": [
+                {
+                    "sampler_name": "In",
+                    "target": "minecraft:main"
+                }
+            ],
+            "output": "swap",
+            "uniforms": {
+                "FocusConfig": [
+                    {
+                        "name": "Gloss",
+                        "type": "float",
+                        "value": 0.45
+                    },
+                    {
+                        "name": "Sharpen",
+                        "type": "float",
+                        "value": 0.35
+                    },
+                    {
+                        "name": "Contrast",
+                        "type": "float",
+                        "value": 0.25
+                    },
+                    {
+                        "name": "Vignette",
+                        "type": "float",
+                        "value": 0.35
+                    }
+                ]
+            }
+        },
+        {
+            "vertex_shader": "minecraft:core/screenquad",
+            "fragment_shader": "minecraft:post/blit",
+            "inputs": [
+                {
+                    "sampler_name": "In",
+                    "target": "swap"
+                }
+            ],
+            "uniforms": {
+                "BlitConfig": [
+                    {
+                        "name": "ColorModulate",
+                        "type": "vec4",
+                        "value": [ 1.0, 1.0, 1.0, 1.0 ]
+                    }
+                ]
+            },
+            "output": "minecraft:main"
+        }
+    ]
+}
