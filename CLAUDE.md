@@ -17,12 +17,14 @@ clean, glossy, slightly reflective look): the whole backlog is built; waiting fo
 ## The user
 - A beginner ("vibe coding"). Explain in plain words, keep the build green, give exact test steps.
 - Wants to give feedback after each chunk of work before moving on.
-- **Since 2026-11-09 the project plays in the Modrinth App, not Horizon.** Profile "Polychrome" at
-  `~/Library/Application Support/ModrinthApp/profiles/Polychrome/` (Fabric 0.20.1, MC 26.2).
-- In-game testing uses **their own account** in the Modrinth App, **never offline mode**. Ask the
+- **Since 2026-11-17 the project plays in Horizon again** (Modrinth App was used 11-09..11-17).
+  Instance "Polychrome" (id `polychrome`) at
+  `~/Library/Application Support/horizon/instances/polychrome/` (Fabric 0.20.1, MC 26.2); its
+  `mods/` has only Polychrome + Fabric API.
+- In-game testing uses **their own account** in Horizon, **never offline mode**. Ask the
   user to press **Play** there. Never type passwords for them.
-- Mods in that profile (user-approved, all from Modrinth): Polychrome, Fabric API, and the
-  performance mods Sodium, Lithium, ImmediatelyFast, FerriteCore, Entity Culling, Dynamic FPS
+- The old Modrinth profile (`~/Library/Application Support/ModrinthApp/profiles/Polychrome/`,
+  no longer used) also had the performance mods Sodium, Lithium, ImmediatelyFast, FerriteCore, Entity Culling, Dynamic FPS
   (the same versions `-Pcompat` tests). Never add other mods there without asking.
 
 ## Hard rules (from the spec)
@@ -42,9 +44,10 @@ clean, glossy, slightly reflective look): the whole backlog is built; waiting fo
 - Parsers fail quietly (`QuietLog.warnOnce`), never crash the game.
 
 ## Git
-Repo on branch `main` (private GitHub `polychrome`, account senlxng). `.gitignore` keeps out
+Repo on branch `main`. Since 2026-11-17 `origin` = private GitHub `senlxng/polychrome-mod`; the
+old repo `senlxng/polychrome` is the remote `old-origin` (no longer pushed). `.gitignore` keeps out
 `build/`, `.gradle/`, `run/` (configs, saves, third-party shader zip) and `logs/`. The user's API
-key lives in `run/config` / the Modrinth profile config only, never in `src`.
+key lives in `run/config` / the game instance's config only, never in `src`.
 
 ## Build / test (macOS, zsh)
 Java 25 isn't installed system-wide; use the JDK left in Horizon's folder (just a Java location):
@@ -64,7 +67,7 @@ export JAVA_HOME="$HOME/Library/Application Support/horizon-launcher/minecraft/r
   `shaderPack=ComplementaryReimagined_r5.9.3.zip` in `run/config/iris.properties` (currently
   empty = off), then run with `-Pcompat`.
 - Install for the user: copy the jar to
-  `~/Library/Application Support/ModrinthApp/profiles/Polychrome/mods/` (overwrite same name).
+  `~/Library/Application Support/horizon/instances/polychrome/mods/` (overwrite same name).
 - Long runs: redirect output to a log in the scratchpad and grep it (don't stream the game log).
 
 ## Versions
