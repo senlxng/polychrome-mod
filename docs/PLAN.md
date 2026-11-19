@@ -703,6 +703,9 @@ how to test" and waits for the user's feedback.
   Focus Mode: Mouse Tweaks, Seasonal Colours and the brush-stroke menu are gone (menu is the
   M41 one again). Modrinth + performance mods stay (setup, not features).
 
+### Tried and taken out
+See `docs/TRIED.md` (one row per reverted or skipped feature, with what was learned).
+
 ### Backlog status
 All phases of the 2026-11-01 list are built (M25–M41), plus user requests M35 (menu), M38
 (slayer ring) and M39 (reduce motion). Next: live testing on Hypixel and fixing parsers from

@@ -12,7 +12,9 @@ Solvers, Party Finder gear) done; M42 (2026-11-09/10) Modrinth move, performance
 Focus Mode, Glossy Look (built then reverted on request: Polychrome Sky, modern + cozy menu
 sketches, the Monet look, Mouse Tweaks, Seasonal Colours, the brush-stroke menu; the user wants a
 clean, glossy, slightly reflective look): the whole backlog is built; waiting for live-testing feedback. Also open: real-Hypixel testing by the user. Details of each feature are in
-`README.md`; the look is in `docs/STYLE.md`. Don't re-read those whole unless the task needs it.
+`README.md`; the look is in `docs/STYLE.md`. Features that were tried and taken out (or
+skipped) are in `docs/TRIED.md`: check it before suggesting something, and add a row for every
+revert (latest: the Fast Travel Map, 2026-11-19, reverted after the first live look). Don't re-read those whole unless the task needs it.
 
 ## The user
 - A beginner ("vibe coding"). Explain in plain words, keep the build green, give exact test steps.
