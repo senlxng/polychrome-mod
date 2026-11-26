@@ -17,8 +17,12 @@ done counter, Pickobulus Preview, hidden cooldown spam, Etherwarp Preview, Dwarv
 Focus Mode removed). `0.5.3-alpha` (feedback: Count with wiki goals, event alerts
 not fooled by commission names + quiet once per lobby, text-only markers, grounded wider slayer
 ring, item list search cover / head names / Compare (C), Tooltip Scroll, Powder Mining chest
-particle boxes + worm alert, `/polychrome guide`), built. **Current: `0.5.4-alpha`** (Raw Craft Cost: tooltip line, every crafted/forged part
-broken down to raw materials, `itemlist/RawCraftCost` + `RawCraftCostModule`, Shift = parts), built, waiting for feedback; then
+particle boxes + worm alert, `/polychrome guide`), built. `0.5.4-alpha` (Raw Craft Cost: tooltip line, every crafted/forged part
+broken down to raw materials, `itemlist/RawCraftCost` + `RawCraftCostModule`, Shift = parts), built. `0.5.5-alpha`
+(Hide Snow, Glacite Map HUD, Commission Blocks outlines), built, being tested. `0.5.6-alpha` (Mining
+Routes: N marks blocks, numbered route with lines, `/polychrome route save|load|list|delete|new|undo|export|import`), built.
+**Current: `0.5.7-alpha`** (HOTM Powder, area outline + tint, Forge Helper with slightly rounded panels, calculator in
+search boxes / signs, clickable snipes, Shift tooltip scroll fix), built, waiting for feedback; then
 back to `0.1.2-alpha`…`0.4.1-alpha` in order. (2026-11-22: a 0.5.2–0.6.1 round was built and then rolled back to
 0.5.1 on request, see the "0.5.2–0.6.1 round" row in `docs/TRIED.md`; don't redo it unless asked.)
 
@@ -54,12 +58,15 @@ revert (latest: the Fast Travel Map, 2026-11-19, reverted after the first live l
   Second exception, explicitly requested by the user (0.5.1-alpha, 2026-11-20): Party
   Highlights' setting **"Through walls [Use at Own Risk — Hypixel Disallowed]"**, OFF by default,
   lets party members and Diana mobs show through blocks (vanilla glow outline via
-  `MobGlow.setParty` -> `state.outlineColor`). Everything else stays depth-tested, and no other
-  feature may draw entities through walls.
+  `MobGlow.setParty` -> `state.outlineColor`). Third exception, asked for by the user (0.5.5-alpha,
+  2026-11-26): Commission Blocks' setting "Through walls [Use at Own Risk — Hypixel Disallowed]",
+  OFF by default, draws the commission ore outlines through blocks (x-ray on Hypixel). Everything
+  else stays depth-tested, and no other feature may draw entities or blocks through walls.
   Only client-received data + public APIs. Sending chat/commands only on a key press, a click or a command.
 - Performance first: no allocations in tick/render hot paths, network off-thread, cache
   everything, throttle scans. Disabled modules have no listeners.
-- Prefer Fabric API events. 7 mixins: lightmap + living entity renderer (End Visuals,
+- Prefer Fabric API events. 8 mixins (0.5.5: + WeatherEffectRenderer.extractRenderState TAIL for Hide Snow;
+  the particle mixin also has a HEAD cancel for snow particles): lightmap + living entity renderer (End Visuals,
   Fullbright), camera FOV + mouse (Zoom), ClientPacketListener.handleParticleEvent TAIL (Diana
   spade trail + Powder Mining chest particles; one boolean check each when not listening), LivingEntity.getCurrentSwingDuration (Reduce
   Motion slow swing), GameRenderer.renderLevel before the hand's depth clear (Glossy Look's
@@ -78,13 +85,13 @@ key lives in `run/config` / the game instance's config only, never in `src`.
 Java 25 isn't installed system-wide; use the JDK left in Horizon's folder (just a Java location):
 ```
 export JAVA_HOME="$HOME/Library/Application Support/horizon-launcher/minecraft/runtime/java-runtime-epsilon/mac-os-arm64/java-runtime-epsilon/jre.bundle/Contents/Home"
-./gradlew build            # compile + 285 unit tests + jar -> build/libs/polychrome-<mod_version>+26.2.jar
+./gradlew build            # compile + 291 unit tests + jar -> build/libs/polychrome-<mod_version>+26.2.jar
 ./gradlew runSmokeTest     # ~2 min, real game: checks every feature, screenshots run/screenshots/
 ./gradlew runSmokeTest -Pcompat   # same + Sodium/Lithium/ImmediatelyFast/Iris (dev only, localRuntime)
 ```
 - Read smoke results with: `grep -E "\[smoketest\]" <log>`; every line should say PASS, plus a
   `cost (...)` line with per-module µs.
-- Smoke test = `DevSmokeTest.java` (steps 0–179, one per 40 ticks; enabled by
+- Smoke test = `DevSmokeTest.java` (steps 0–188, one per 40 ticks; enabled by
   `-Dpolychrome.smoketest=true`). It creates `run/saves/New World` each run: delete it by its
   exact path (a glob `rm -rf run/saves/*` is blocked by a safety check). It restores the
   settings it changes.
@@ -169,6 +176,12 @@ Minecraft jar: `.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged
   `GardenState.tick()`/`onChat`), `SkyblockContext.tabLine/tabIndented` (setTabForTest pins a
   fake tab), `price/ItemValue`, `hud/BarBoxElement`, `ui/Alerts`. Modules in Category.GARDEN:
   FarmingTracker, Pests, Visitors, Composter, Jacob, FarmingFortune.
+- 0.5.7: `render/RegionMesh` (pure) + `RegionDraw` (patch outlines + tint), `mining/HotmTree` (pure) + HotmModule,
+  `forge/` (ForgeFlips pure, ForgeHelperView) + ForgeHelperModule + `ui/ForgeScreen` + `ui/Round` (rounded only there),
+  `ui/Calc` (pure) + CalculatorModule, `economy/AuctionLookup` (snipe click), `ItemListOverlay.hiddenOn`.
+- 0.5.6: `mining/MiningRoute` (pure, ColeWeight import/export) + MiningRoutesModule, `/polychrome route ...`.
+- 0.5.5: `utilities/HideSnow` + HideSnowModule (Visuals), `mining/OreKind` (pure) + `OreBlocks`, CommissionBlocksModule,
+  `mining/GlaciteGrid` (pure) + `GlaciteMapElement` + GlaciteMapModule (`/polychrome glacitemap clear`).
 - 0.5.4: `itemlist/RawCraftCost` (pure, recursive crafting+forge breakdown, loop-safe) + RawCraftCostModule (Items).
 - 0.5.3: `mining/ChestParticles` + PowderMiningModule, `itemlist/Compare` (C key in ItemListOverlay),
   `ui/TooltipWindow` + TooltipScrollModule (registered LAST), `ui/GuideScreen` + `assets/polychrome/guide.txt`

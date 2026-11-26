@@ -80,6 +80,10 @@ Some Hypixel items have descriptions taller than the screen. Polychrome shows as
 - Fishing: sea creatures, trophy fish, bobber timer, hotspots.
 - Events: event calendar, mayor perks (/polychrome mayor), Diana helper, Rift and Kuudra boxes.
 - Economy: craft flips (/polychrome flips), AH snipe watch list (notify only), net worth, minions.
+- Forge Helper: open the Forge (or /polychrome forge) to see what is most profitable to forge from raw materials. HOTM Powder: open /hotm to see powder spent and left to max.
+- Calculator: type a sum like 64*5 in any search box or Hypixel sign; end it with = to use the answer.
+- Mining Routes: look at a block and press N to add it to your route (numbers, lines, next point in green). /polychrome route save <name>, load, list, export/import.
+- Glacite: Hide Snow (Visuals), Glacite Map (HUD map of ores/gems in the Base Camp and tunnels), Commission Blocks (outlines the ore your commissions need).
 - Raw Craft Cost (Items): hover an item with a recipe to see what it costs from raw materials; Shift lists them.
 
 # Commands

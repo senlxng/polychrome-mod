@@ -36,10 +36,17 @@ public final class TooltipWindow {
 	public static void apply(List<Component> lines, int guiHeight, long now) {
 		int fit = fits(guiHeight);
 		int n = lines.size();
-		if (n <= fit) {
+		if (n == 0) {
 			return;
 		}
 		int hash = lines.get(0).getString().hashCode();
+		// Same item, more lines (Shift added its lines at the bottom): show the bottom at once
+		boolean grew = hash == keyHash && keySize > 0 && n > keySize;
+		if (n <= fit) {
+			keyHash = hash; // remembered, so pressing Shift on it can jump to the new lines
+			keySize = n;
+			return;
+		}
 		if (hash != keyHash || n != keySize) {
 			keyHash = hash;
 			keySize = n;
@@ -48,6 +55,9 @@ public final class TooltipWindow {
 		int body = n - 1;              // everything under the name
 		int window = fit - 3;          // name + "▲" + "▼" lines take three
 		maxOffset = Math.max(0, body - window);
+		if (grew) {
+			offset = maxOffset;
+		}
 		offset = Math.max(0, Math.min(offset, maxOffset));
 		Component name = lines.get(0);
 		List<Component> keep = new java.util.ArrayList<>(lines.subList(1 + offset, 1 + offset + window));

@@ -141,7 +141,7 @@ public final class ItemListOverlay {
 		ScreenMouseEvents.allowMouseClick(screen).register((s, e) -> o.allowClick(e));
 		ScreenMouseEvents.allowMouseDrag(screen).register((s, e, dx, dy) -> o.allowDrag(e));
 		ScreenMouseEvents.allowMouseRelease(screen).register((s, e) -> o.allowRelease(e));
-		ScreenMouseEvents.allowMouseScroll(screen).register((s, mx, my, sx, sy) -> o.allowScroll(mx, my, sy));
+		ScreenMouseEvents.allowMouseScroll(screen).register((s, mx, my, sx, sy) -> o.allowScroll(mx, my, sy != 0 ? sy : sx));
 		ScreenKeyboardEvents.allowKeyPress(screen).register((s, e) -> o.allowKey(e));
 		ScreenEvents.remove(screen).register(s -> {
 			if (current == o) {
@@ -180,8 +180,11 @@ public final class ItemListOverlay {
 
 	// ------------------------------------------------------------------ layout
 
+	/** A screen where another feature needs the room (the Forge Helper); the list stays hidden there. */
+	public static net.minecraft.client.gui.screens.Screen hiddenOn;
+
 	private boolean shown() {
-		return module.isEnabled() && module.listVisible() && fits;
+		return module.isEnabled() && module.listVisible() && fits && screen != hiddenOn;
 	}
 
 	private void layout() {
@@ -775,7 +778,8 @@ public final class ItemListOverlay {
 		if (!shown() || !insidePanel(mx, my) || infoId != null) {
 			return true;
 		}
-		if (InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_LSHIFT)
+		if ((InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_LSHIFT)
+				|| InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_RSHIFT))
 				&& dev.senlxng.skyblockmod.ui.TooltipWindow.active(System.currentTimeMillis())) {
 			return true; // Shift + wheel scrolls a long tooltip (Tooltip Scroll)
 		}

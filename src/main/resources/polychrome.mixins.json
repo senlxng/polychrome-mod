@@ -9,7 +9,8 @@
 		"LightmapExtractorMixin",
 		"LivingEntityRendererMixin",
 		"LivingEntitySwingMixin",
-		"MouseHandlerMixin"
+		"MouseHandlerMixin",
+		"WeatherEffectRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

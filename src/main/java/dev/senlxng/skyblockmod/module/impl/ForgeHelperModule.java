@@ -1,0 +1,358 @@
+package dev.senlxng.skyblockmod.module.impl;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.senlxng.skyblockmod.config.ConfigManager;
+import dev.senlxng.skyblockmod.forge.ForgeFlips;
+import dev.senlxng.skyblockmod.forge.ForgeHelperView;
+import dev.senlxng.skyblockmod.itemlist.CraftCost;
+import dev.senlxng.skyblockmod.itemlist.ItemListOverlay;
+import dev.senlxng.skyblockmod.itemlist.ItemRepository;
+import dev.senlxng.skyblockmod.itemlist.RawCraftCost;
+import dev.senlxng.skyblockmod.itemlist.Recipe;
+import dev.senlxng.skyblockmod.itemlist.SkyItem;
+import dev.senlxng.skyblockmod.module.Category;
+import dev.senlxng.skyblockmod.module.Module;
+import dev.senlxng.skyblockmod.module.ModuleManager;
+import dev.senlxng.skyblockmod.module.listener.ScreenListener;
+import dev.senlxng.skyblockmod.module.listener.TickListener;
+import dev.senlxng.skyblockmod.module.setting.BooleanSetting;
+import dev.senlxng.skyblockmod.price.ItemValue;
+import dev.senlxng.skyblockmod.price.PriceFormat;
+import dev.senlxng.skyblockmod.price.PriceService;
+import dev.senlxng.skyblockmod.skyblock.SkyblockContext;
+import dev.senlxng.skyblockmod.skyblock.TextUtil;
+import dev.senlxng.skyblockmod.ui.ContainerAccess;
+import dev.senlxng.skyblockmod.ui.ForgeScreen;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Forge Helper: which Forge item is best to make from raw materials and sell. Around the Forge
+ * menu (and in {@code /polychrome forge}): tabs and a sort button on top (max profit, profit per
+ * hour, what you can afford, shortest / longest, cheapest), the list on the left, and on the right
+ * the selected item's raw cost, the cost of buying its direct parts, what it sells for, profit,
+ * forge time (with your Quick Forge level) and a calculator for how many to make.
+ *
+ * <p>Raw cost breaks every crafted / forged part down to raw materials ({@link RawCraftCost}).
+ * Recipes come from the NEU repo, prices from Item Prices. Forge items seen in Forge menus are
+ * learned and added. Only shows numbers; never clicks or starts a forge.
+ */
+public final class ForgeHelperModule extends Module implements TickListener, ScreenListener {
+	private final BooleanSetting inMenu = add(new BooleanSetting(
+			"in_menu", "Around the Forge menu", "Show the helper's panels around the Forge menu", true));
+	private final BooleanSetting hideList = add(new BooleanSetting(
+			"hide_item_list", "Hide the item list there", "The item list makes room for the helper in the Forge menu", true));
+
+	private final Set<String> learned = new LinkedHashSet<>();
+	private final Set<String> checking = new LinkedHashSet<>();
+	private List<ForgeFlips.Row> rows = List.of();
+	private final Map<String, List<String>> partsCache = new HashMap<>();
+	private int pricesSeen = -1;
+	private int ticks;
+	private ForgeHelperView overlay;
+	private Screen overlayScreen;
+	private ForgeHelperView screenView;
+
+	private final ForgeHelperView.Source source = new ForgeHelperView.Source() {
+		@Override
+		public List<ForgeFlips.Row> rows() {
+			return rows;
+		}
+
+		@Override
+		public double purse() {
+			return SkyblockContext.purse();
+		}
+
+		@Override
+		public List<String> parts(String id) {
+			return partsCache.computeIfAbsent(id, ForgeHelperModule::topParts);
+		}
+
+		@Override
+		public int quickForge() {
+			return quickForgeLevel();
+		}
+	};
+
+	public ForgeHelperModule() {
+		super("forge_helper", "Forge Helper", "What's most profitable to forge from raw materials, sorted, with a calculator",
+				Category.MINING);
+	}
+
+	@Override
+	public boolean enabledByDefault() {
+		return true;
+	}
+
+	@Override
+	protected void onDisable() {
+		if (ItemListOverlay.hiddenOn == overlayScreen) {
+			ItemListOverlay.hiddenOn = null;
+		}
+		overlay = null;
+		overlayScreen = null;
+	}
+
+	@Override
+	public void saveData(JsonObject out) {
+		JsonArray a = new JsonArray();
+		learned.forEach(a::add);
+		out.add("learned", a);
+	}
+
+	@Override
+	public void loadData(JsonObject in) {
+		learned.clear();
+		if (in.has("learned") && in.get("learned").isJsonArray()) {
+			for (JsonElement e : in.getAsJsonArray("learned")) {
+				learned.add(e.getAsString());
+			}
+		}
+	}
+
+	static boolean isForgeMenu(Screen s) {
+		if (!(s instanceof AbstractContainerScreen<?>)) {
+			return false;
+		}
+		String t = s.getTitle().getString();
+		return t.contains("Forge") || t.equals("Refine Ore") || t.equals("Item Casting");
+	}
+
+	@Override
+	public void onScreenInit(Minecraft mc, Screen screen, int width, int height) {
+		if (!inMenu.get() || !isForgeMenu(screen)) {
+			return;
+		}
+		AbstractContainerScreen<?> cs = (AbstractContainerScreen<?>) screen;
+		ForgeHelperView v = overlay != null && overlayScreen == screen ? overlay : new ForgeHelperView(mc.font, source);
+		overlay = v;
+		overlayScreen = screen;
+		if (hideList.get()) {
+			ItemListOverlay.hiddenOn = screen;
+		}
+		v.layout(mc.font, width, height, ContainerAccess.leftPos(cs), ContainerAccess.topPos(cs),
+				ContainerAccess.imageWidth(cs), ContainerAccess.imageHeight(cs));
+		Screens.getWidgets(screen).add(v.amount);
+		ScreenEvents.afterExtract(screen).register((s, g, mx, my, pt) -> {
+			if (isEnabled()) {
+				v.render(g, mc.font, mx, my);
+			}
+		});
+		ScreenMouseEvents.allowMouseClick(screen).register((s, e) -> {
+			if (!isEnabled()) {
+				return true;
+			}
+			if (v.overAmount(e.x(), e.y())) {
+				s.setFocused(v.amount);
+				v.amount.setFocused(true);
+				v.amount.mouseClicked(e, false);
+				return false;
+			}
+			if (v.amount.isFocused()) {
+				v.amount.setFocused(false);
+				s.setFocused(null);
+			}
+			return !v.click(e.x(), e.y(), e.button());
+		});
+		ScreenMouseEvents.allowMouseScroll(screen).register((s, mx, my, sx, sy) ->
+				!(isEnabled() && v.scroll(mx, my, sy != 0 ? sy : sx)));
+		ScreenKeyboardEvents.allowKeyPress(screen).register((s, e) -> {
+			if (!isEnabled() || !v.amount.isFocused()) {
+				return true;
+			}
+			if (e.isEscape() || e.key() == InputConstants.KEY_RETURN) {
+				v.amount.setFocused(false);
+				s.setFocused(null);
+			} else {
+				v.amount.keyPressed(e); // typing must not trigger inventory keys (E, Q, 1-9)
+			}
+			return false;
+		});
+		ScreenEvents.remove(screen).register(s -> {
+			if (ItemListOverlay.hiddenOn == s) {
+				ItemListOverlay.hiddenOn = null;
+			}
+		});
+	}
+
+	/** Opens the helper on its own (/polychrome forge). */
+	public void openScreen(Minecraft mc) {
+		screenView = new ForgeHelperView(mc.font, source);
+		ticks = 19;
+		mc.gui.setScreen(new ForgeScreen(screenView));
+	}
+
+	@Override
+	public void onTick(Minecraft mc) {
+		boolean inForge = overlayScreen != null && mc.gui.screen() == overlayScreen;
+		boolean inScreen = mc.gui.screen() instanceof ForgeScreen;
+		if (!inForge && !inScreen) {
+			if (overlayScreen != null && mc.gui.screen() != overlayScreen) {
+				overlay = null;
+				overlayScreen = null;
+			}
+			return;
+		}
+		if (inForge && ++ticks % 10 == 0) {
+			learnFromMenu((AbstractContainerScreen<?>) overlayScreen);
+		}
+		if (inScreen) {
+			ticks++;
+		}
+		if (ticks % 20 == 0 || PriceService.version() != pricesSeen) {
+			pricesSeen = PriceService.version();
+			rebuild();
+		}
+	}
+
+	/** Items in Forge menus that have a forge recipe are added to the list. */
+	private void learnFromMenu(AbstractContainerScreen<?> cs) {
+		for (Slot slot : cs.getMenu().slots) {
+			if (slot.container instanceof Inventory || !slot.hasItem()) {
+				continue;
+			}
+			String id = id(slot.getItem());
+			if (id != null && !ForgeFlips.KNOWN.contains(id) && !learned.contains(id) && checking.size() < 64) {
+				checking.add(id);
+			}
+		}
+		for (var it = checking.iterator(); it.hasNext(); ) {
+			String id = it.next();
+			ItemRepository.NeuResult r = ItemRepository.neu(id);
+			if (r.status() == ItemRepository.Status.LOADING) {
+				continue;
+			}
+			it.remove();
+			if (r.status() == ItemRepository.Status.READY && forgeRecipe(r) != null && learned.add(id)) {
+				ConfigManager.markDirty();
+			}
+		}
+	}
+
+	private static String id(ItemStack st) {
+		CustomData data = st.get(DataComponents.CUSTOM_DATA);
+		if (data == null || data.isEmpty()) {
+			return null;
+		}
+		String id = data.copyTag().getStringOr("id", "");
+		return id.isEmpty() ? null : id;
+	}
+
+	private static Recipe forgeRecipe(ItemRepository.NeuResult r) {
+		for (Recipe rec : r.item().recipes()) {
+			if ("forge".equals(rec.type())) {
+				return rec;
+			}
+		}
+		return null;
+	}
+
+	private static List<Recipe> recipes(String id) {
+		ItemRepository.NeuResult r = ItemRepository.neu(id);
+		return switch (r.status()) {
+			case LOADING -> null;
+			case READY -> r.item().recipes();
+			default -> List.of();
+		};
+	}
+
+	/** Works every known forge item out again (twice a second at most while the helper shows). */
+	private void rebuild() {
+		List<ForgeFlips.Row> out = new ArrayList<>();
+		int qf = quickForgeLevel();
+		List<String> ids = new ArrayList<>(ForgeFlips.KNOWN);
+		for (String l : learned) {
+			if (!ids.contains(l)) {
+				ids.add(l);
+			}
+		}
+		for (String id : ids) {
+			ItemRepository.NeuResult r = ItemRepository.neu(id);
+			if (r.status() != ItemRepository.Status.READY) {
+				continue;
+			}
+			Recipe forge = forgeRecipe(r);
+			if (forge == null) {
+				continue;
+			}
+			RawCraftCost.Result raw = RawCraftCost.of(id, ForgeHelperModule::recipes, ItemValue::buyById, false);
+			if (raw == null) {
+				continue;
+			}
+			CraftCost.Result direct = CraftCost.of(forge, ItemValue::buyById);
+			double buyParts = direct.unpriced() > 0 ? Double.NaN : direct.cost() / Math.max(1, forge.outputCount());
+			SkyItem item = ItemRepository.db().byId(id);
+			String name = item == null ? id : TextUtil.clean(item.name);
+			// While some deeper recipes are still downloading, the cost so far is shown with "…"
+			out.add(new ForgeFlips.Row(id, name, ForgeFlips.categoryOf(id), raw.parts().isEmpty() ? Double.NaN : raw.cost(),
+					buyParts, ItemValue.sellById(id), ForgeFlips.withQuickForge(forge.durationSeconds(), qf), raw.unpriced(),
+					raw.loading()));
+		}
+		rows = out; // a new list: the view re-sorts
+		partsCache.clear();
+	}
+
+	private static List<String> topParts(String id) {
+		RawCraftCost.Result r = RawCraftCost.of(id, ForgeHelperModule::recipes, ItemValue::buyById, false);
+		List<String> out = new ArrayList<>();
+		if (r == null) {
+			return out;
+		}
+		for (int i = 0; i < r.parts().size() && i < 8; i++) {
+			RawCraftCost.Part p = r.parts().get(i);
+			if (p.id().equals("SKYBLOCK_COIN")) {
+				out.add("Coins  " + PriceFormat.coins(p.count(), true));
+				continue;
+			}
+			SkyItem item = ItemRepository.db().byId(p.id());
+			String name = item == null ? p.id() : TextUtil.clean(item.name);
+			String count = p.count() >= 10_000 ? TextUtil.formatCompact(p.count()) : TextUtil.formatNumber(p.count());
+			out.add(count + "× " + name + "  " + (Double.isNaN(p.cost()) ? "?" : PriceFormat.coins(p.cost(), true)));
+		}
+		return out;
+	}
+
+	/** Your Quick Forge level from the HOTM menu (0 if not seen). */
+	static int quickForgeLevel() {
+		if (ModuleManager.byId("hotm") instanceof HotmModule h && h.isEnabled()) {
+			var s = h.treeForTest().perks().get("quick forge");
+			return s == null ? 0 : s.level;
+		}
+		return 0;
+	}
+
+	// ------------------------------------------------------------------ smoke test
+
+	public ForgeHelperView overlayForTest() {
+		return overlay;
+	}
+
+	public int rowCount() {
+		return rows.size();
+	}
+
+	public void rebuildNowForTest() {
+		rebuild();
+	}
+}

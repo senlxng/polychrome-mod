@@ -18,6 +18,12 @@ import dev.senlxng.skyblockmod.module.impl.DianaModule;
 import dev.senlxng.skyblockmod.module.impl.EggHuntModule;
 import dev.senlxng.skyblockmod.module.impl.CraftFlipModule;
 import dev.senlxng.skyblockmod.module.impl.RawCraftCostModule;
+import dev.senlxng.skyblockmod.module.impl.CommissionBlocksModule;
+import dev.senlxng.skyblockmod.module.impl.GlaciteMapModule;
+import dev.senlxng.skyblockmod.module.impl.MiningRoutesModule;
+import dev.senlxng.skyblockmod.module.impl.HotmModule;
+import dev.senlxng.skyblockmod.module.impl.ForgeHelperModule;
+import dev.senlxng.skyblockmod.module.impl.HideSnowModule;
 import dev.senlxng.skyblockmod.module.impl.SnipesModule;
 import dev.senlxng.skyblockmod.module.impl.NetWorthModule;
 import dev.senlxng.skyblockmod.module.impl.MinionModule;
@@ -2157,6 +2163,105 @@ final class DevSmokeTest {
 						sum.contains("Using Polychrome") && sum.contains("SkyBlock guide") && lines > 5 ? "PASS" : "FAIL", sum, lines);
 			}
 			case 179 -> {
+				// 0.5.5: Hide Snow drops a real snowflake particle packet; Commission Blocks reads a Commissions menu
+				// (Royal Pigeon) and outlines Umber; the Glacite Map maps it
+				((HideSnowModule) ModuleManager.byId("hide_snow")).setTestMode(true);
+				((CommissionBlocksModule) ModuleManager.byId("commission_blocks")).setTestMode(true);
+				((GlaciteMapModule) ModuleManager.byId("glacite_map")).setTestMode(true);
+				snowBefore = dev.senlxng.skyblockmod.utilities.HideSnow.dropped;
+				mc.player.connection.sendCommand("execute at @s run fill ^-1 ^ ^3 ^1 ^1 ^3 brown_terracotta");
+				mc.player.connection.sendCommand("execute at @s run fill ~8 ~-1 ~-6 ~14 ~-1 ~6 packed_ice"); // a patch for the map
+				mc.player.connection.sendCommand("execute at @s run fill ~-14 ~-1 ~-3 ~-9 ~-1 ~3 black_stained_glass");
+				mc.player.connection.sendCommand("particle minecraft:snowflake ~ ~1 ~ 0.5 0.5 0.5 0 30 force");
+				SimpleContainer com = new SimpleContainer(27);
+				com.setItem(11, orderItem(net.minecraft.world.item.Items.WRITABLE_BOOK, "§6Commission #1",
+						"§9Umber Collector", "", "§7Collect §a1,500 §7Umber.", "", "§7Progress: §e12%"));
+				com.setItem(12, orderItem(net.minecraft.world.item.Items.WRITABLE_BOOK, "§6Commission #2",
+						"§9Onyx Gemstone Collector", "§a§lCOMPLETED"));
+				mc.gui.setScreen(new ContainerScreen(ChestMenu.threeRows(99, mc.player.getInventory(), com),
+						mc.player.getInventory(), Component.literal("Commissions")));
+			}
+			case 180 -> mc.gui.setScreen(null);
+			case 181 -> {
+				shoot(mc, "commission-blocks");
+				CommissionBlocksModule cb = (CommissionBlocksModule) ModuleManager.byId("commission_blocks");
+				GlaciteMapModule gm = (GlaciteMapModule) ModuleManager.byId("glacite_map");
+				int dropped = dev.senlxng.skyblockmod.utilities.HideSnow.dropped - snowBefore;
+				boolean ok = cb.wantedForTest().equals(java.util.EnumSet.of(dev.senlxng.skyblockmod.mining.OreKind.UMBER))
+						&& cb.shownCount() >= 3 && dropped > 0 && gm.knownColumns() > 0 && gm.hudForTest().hasContent();
+				Polychrome.LOGGER.info("[smoketest] glacite {}: commission ores={} outlined={} snow particles dropped={} map columns={} map shown={}",
+						ok ? "PASS" : "FAIL", cb.wantedForTest(), cb.shownCount(), dropped, gm.knownColumns(), gm.hudForTest().hasContent());
+				logCosts(mc, "glacite");
+				mc.player.connection.sendCommand("execute at @s run fill ^-1 ^ ^3 ^1 ^1 ^3 air");
+				((HideSnowModule) ModuleManager.byId("hide_snow")).setTestMode(false);
+				cb.setTestMode(false);
+				gm.setTestMode(false);
+				gm.clear(); // the test world isn't the Glacite Tunnels
+			}
+			case 182 -> {
+				// 0.5.6: Mining Routes: mark 3 blocks, save, start a new one, load it back
+				MiningRoutesModule mr = (MiningRoutesModule) ModuleManager.byId("mining_routes");
+				mr.newRoute();
+				var p = mc.player.blockPosition();
+				mr.mark(p.getX() + 3, p.getY() - 1, p.getZ(), mc);
+				mr.mark(p.getX() + 7, p.getY() - 1, p.getZ() + 5, mc);
+				mr.mark(p.getX() - 2, p.getY() - 1, p.getZ() + 9, mc);
+				mr.mark(p.getX() + 9, p.getY() - 1, p.getZ() - 9, mc);
+				mr.mark(p.getX() + 9, p.getY() - 1, p.getZ() - 9, mc); // marked again: removed
+				routeSaved = mr.save("Smoke Route");
+				mr.newRoute();
+				routeLoaded = mr.load("smoke route"); // names ignore case
+				mc.player.setYRot(-60); // look along the route
+				mc.player.setXRot(30);
+			}
+			case 183 -> {
+				shoot(mc, "mining-route");
+				MiningRoutesModule mr = (MiningRoutesModule) ModuleManager.byId("mining_routes");
+				boolean ok = routeSaved.startsWith("Saved route") && routeLoaded.startsWith("Loaded route")
+						&& mr.current().size() == 3 && mr.shownCount() == 3 && mr.nextForTest() >= 0
+						&& mr.hudForTest().hasContent() && mr.names().contains("Smoke Route");
+				Polychrome.LOGGER.info("[smoketest] mining routes {}: points={} shown={} next={} saved='{}' loaded='{}' names={}",
+						ok ? "PASS" : "FAIL", mr.current().size(), mr.shownCount(), mr.nextForTest(), routeSaved, routeLoaded, mr.names());
+				mr.delete("Smoke Route");
+				mr.newRoute();
+			}
+			case 184 -> {
+				// 0.5.7: a HOTM menu with two perks and the Reset item
+				SimpleContainer hotm = new SimpleContainer(54);
+				hotm.setItem(10, orderItem(net.minecraft.world.item.Items.EMERALD, "§aMining Speed", "§7Level 3§8/50", "",
+						"§7Grants §a+60 §6⸕ Mining Speed§7.", "", "§7Cost", "§264 Mithril Powder", "", "§eClick to upgrade!"));
+				hotm.setItem(11, orderItem(net.minecraft.world.item.Items.EMERALD, "§aQuick Forge", "§7Level 20§8/20", "",
+						"§7Decreases the time it takes to forge by §a30%§7.", "", "§a§lMAXED"));
+				mc.gui.setScreen(new ContainerScreen(ChestMenu.sixRows(100, mc.player.getInventory(), hotm),
+						mc.player.getInventory(), Component.literal("Heart of the Mountain")));
+			}
+			case 185 -> {
+				HotmModule hm = (HotmModule) ModuleManager.byId("hotm");
+				long[] speed = hm.treeForTest().perk("Mining Speed");
+				hotmOk = speed != null && speed[0] == 35 && hm.boxForTest().hasContent();
+				shoot(mc, "hotm");
+				SimpleContainer forge = new SimpleContainer(54);
+				forge.setItem(13, skyblockItem(net.minecraft.world.item.Items.IRON_INGOT, 1, "§9Refined Mithril", "REFINED_MITHRIL", null, null));
+				mc.gui.setScreen(new ContainerScreen(ChestMenu.sixRows(101, mc.player.getInventory(), forge),
+						mc.player.getInventory(), Component.literal("The Forge")));
+			}
+			case 186 -> ((ForgeHelperModule) ModuleManager.byId("forge_helper")).rebuildNowForTest();
+			case 187 -> {
+				ForgeHelperModule fh = (ForgeHelperModule) ModuleManager.byId("forge_helper");
+				fh.rebuildNowForTest();
+				var v = fh.overlayForTest();
+				if (v != null) {
+					v.amount.setValue("2*3");
+				}
+				shoot(mc, "forge-helper");
+				boolean listHidden = dev.senlxng.skyblockmod.itemlist.ItemListOverlay.hiddenOn == mc.gui.screen();
+				boolean calc = v != null && dev.senlxng.skyblockmod.ui.Calc.eval(v.amount.getValue()) == 6;
+				boolean ok = hotmOk && v != null && v.visible() && listHidden && calc && fh.rowCount() >= 0;
+				Polychrome.LOGGER.info("[smoketest] forge + hotm {}: hotm={} quick forge={} helper shown={} rows={} first={} item list hidden={} calc={}",
+						ok ? "PASS" : "FAIL", hotmOk, dev.senlxng.skyblockmod.forge.ForgeFlips.withQuickForge(3600, 20),
+						v != null && v.visible(), fh.rowCount(), v == null ? List.of() : v.firstIdsForTest(3), listHidden, calc);
+			}
+			case 188 -> {
 				mc.gui.setScreen(null);
 				// Put back every setting the test changed, so runs don't affect each other
 				NpcHighlightModule npc = (NpcHighlightModule) ModuleManager.byId("npc_highlight");
@@ -2501,6 +2606,10 @@ final class DevSmokeTest {
 	private static int enchantPairs;
 	private static long petT0;
 	private static int econSnipes;
+	private static int snowBefore;
+	private static String routeSaved = "";
+	private static boolean hotmOk;
+	private static String routeLoaded = "";
 	private static double dianaX;
 	private static int qolFinder;
 	private static int qolTab;

@@ -83,6 +83,9 @@ By senlxng.
 | ✅ | Rune Helper: rune price per level, fusion profit, rune on gear |
 | ✅ | Item Prices also shows the NPC sell price |
 | ✅ | Craft Flips: ingredient cost vs sell price on tooltips; best flips seen in menus (`/polychrome flips`) |
+| ✅ | 0.5.7: HOTM Powder (spent / to max in the HOTM menu), area outlines + tint for highlights, Forge Helper (`/polychrome forge`, panels around the Forge), calculator in every search box and sign, clickable snipe alerts |
+| ✅ | Mining Routes: press N on a block to add it to a numbered route (lines, next point in green); save / load / list / share routes (`/polychrome route`) |
+| ✅ | Glacite round: Hide Snow (no falling snow / snow particles), Glacite Map (HUD map of ores and gems in the Base Camp / Glacite Tunnels), Commission Blocks (outlines the ore your commissions need) |
 | ✅ | Raw Craft Cost: what an item costs from raw materials, plates / refined / enchanted parts broken down too; Shift lists the materials |
 | ✅ | AH Snipe Alerts: chat alert when a BIN is far under its usual price (never buys); watch list |
 | ✅ | Net Worth: by category (purse, bank, inventory, armour, storage, wardrobe, pets, accessories) |

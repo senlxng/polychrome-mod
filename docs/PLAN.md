@@ -42,6 +42,9 @@ Polychrome uses `MAJOR.MINOR.PATCH` version numbers, with `-alpha` / `-beta` whi
 | `0.5.2-alpha` | Mining QoL: commissions, Pickobulus, Etherwarp, carpets; Focus Mode removed | ✅ done ("yes" 2026-11-22) |
 | `0.5.3-alpha` | Feedback round: Count fix, quiet events, text-only markers, grounded ring, item list compare/search/heads/tooltips, powder chests + worms, `/polychrome guide` | 🔨 built, waiting for feedback |
 | `0.5.4-alpha` | Raw Craft Cost on tooltips (plates / refined parts broken down to raw materials) | 🔨 built, waiting for feedback |
+| `0.5.5-alpha` | Glacite round: Hide Snow, Glacite Map, Commission Blocks outlines | 🔨 built, being tested |
+| `0.5.6-alpha` | Mining Routes: mark Etherwarp/AOTV blocks in order, save / load / share routes | 🔨 built, being tested |
+| `0.5.7-alpha` | HOTM powder, area outlines + tint, Forge Helper, calculator in search boxes, clickable snipes, Shift tooltip scroll | 🔨 built, waiting for feedback |
 | `0.6.x-beta` | Live Hypixel parser fixes & stabilisation | later |
 | `1.0.0` | First full public release | later |
 
@@ -1057,6 +1060,94 @@ Asked for after the rollback to 0.5.1 (the earlier 0.5.2–0.6.1 round is in doc
   recipe, un-crafting only without a price, loading / missing / no price, coins). Smoke: Enchanted Diamond raw lines (step 129/131).
 - Unverified live: NEU recipes match the current game (forge recipe changes), bazaar ids of
   every raw part.
+
+### 0.5.5-alpha — Glacite round (2026-11-26)
+- Asked for: disable snow particles; a map of the Base Camp gemstones and ores; when you use the
+  Royal Pigeon the commissions are highlighted ("when I have to mine Umber, Umber gets marked with
+  an outline like gemstones and see-through other blocks").
+- **Hide Snow** (Visuals, on): `utilities/HideSnow` flags. New mixin `WeatherEffectRendererMixin`
+  (extractRenderState TAIL: `snowColumns.clear()`, rain stays) and a HEAD cancel in
+  `ClientPacketListenerMixin.handleParticleEvent` for SNOWFLAKE / ITEM_SNOWBALL / WHITE_ASH.
+  Settings: falling snow, snow particles, only while mining.
+- **Commission Blocks** (Mining, on): `mining/OreKind` (pure: ores + gems, colours,
+  `forCommission`, `fromMenuItem` for the Commissions menu = Emissary / Royal Pigeon) and
+  `mining/OreBlocks` (Hypixel blocks: Umber = terracotta / brown terracotta / smooth red
+  sandstone, Tungsten = cobblestone / clay, Glacite = packed ice, Titanium = polished diorite,
+  Mithril = gray / light blue wool, cyan terracotta, prismarine; gems = glass + panes). Outlines
+  blocks touching air that unfinished commissions need (tab list, else the last menu read on that
+  island). **Third through-walls exception**, asked for by the user: setting "Through walls [Use
+  at Own Risk — Hypixel Disallowed]", OFF by default (`WorldShapes.lines(true)`).
+- **Glacite Map** (Mining, on, HUD): `mining/GlaciteGrid` (pure, 1024×1024 column grid of the
+  Dwarven Mines, gzip save to `config/polychrome/glacite_map.bin.gz`), `mining/GlaciteMapElement`
+  (128 px DynamicTexture, north up, your arrow, legend). One x-slice per tick, ±12 blocks of
+  height, exposed blocks only, unloaded chunks skipped, gems beat ores in a column. Shown in the
+  Base Camp / Glacite zones (setting: all of the Dwarven Mines). Zoom 64/128/256 blocks.
+  `/polychrome glacitemap clear`.
+- Tests: OreKindTest (3: commission -> ore, Royal Pigeon menu, grid save/load). Smoke steps
+  179–181: real `/particle snowflake` dropped, Commissions menu -> Umber outlined, map filled;
+  screenshot `commission-blocks`.
+- Unverified live: which blocks Umber / Tungsten really are, whether the Base Camp snow is
+  weather or particles (both hidden), the Commissions menu item names ("Commission #1") and lore,
+  zone names ("Dwarven Base Camp", "Glacite Tunnels").
+
+### 0.5.6-alpha — Mining Routes (2026-11-26)
+- Asked for: "mark blocks for AOTV so I know where to tp when mining a specific route, and save".
+- `mining/MiningRoute` (pure): ordered block list (max 500), toggle (mark again = remove),
+  `nearest` / `next` (loops), JSON save, export / import in the ColeWeight / Skyblocker list
+  format (`[{"x","y","z","r","g","b","options":{"name":n}}]`, sorted by name number) or "x y z" lines.
+- `MiningRoutesModule` (Mining, on): mark key N (look at a block, raycast 61 blocks = longest
+  Etherwarp) adds / removes; outlines + numbers + lines in order (last back to first), the next
+  point (after the one you stand on, else the closest) green with its distance; HUD box "Route:
+  name (n points) / Next: 5 · 18m ↗". Places, so through blocks with a setting (on), like
+  waypoints. Only draws: never teleports. Current route kept between restarts; editing a saved
+  route saves it.
+- `/polychrome route` (help), `save <name>`, `load <name>` (suggestions), `list` (click to load),
+  `delete <name>`, `new`, `undo`, `export` (clipboard), `import [name]` (clipboard).
+- Tests: MiningRouteTest (3). Smoke steps 182–183: mark 4 + unmark 1, save, new, load, drawn;
+  screenshot `mining-route`.
+- Unverified live: the N key against other mods' keys; whether marking from 61 blocks matches
+  where Etherwarp lands (it marks the block you look at; Etherwarp Preview shows the landing).
+
+### 0.5.7-alpha — Forge / HOTM round (2026-11-26)
+- Asked for: HOTM powder spent + left to max; highlights as one outline around an area with the
+  blocks inside tinted; a Forge Helper (best to forge raw and sell, calculator; panels outside the
+  menu on top / left / right with categories; sort button opening a menu: max profit, what I can
+  afford, long / short; slightly rounded corners); every search bar a calculator; snipe alerts
+  clickable to open the auction; bug: Shift tooltips (Raw Craft Cost parts) couldn't be scrolled.
+- **Tooltip scroll fix**: macOS sends Shift+wheel as a sideways scroll (sy = 0): Tooltip Scroll
+  and the item list now use sx when sy is 0. Pressing Shift on an item (same name, more lines)
+  jumps the window to the bottom so the new lines show at once.
+- **Area outline + tint** (`render/RegionMesh` pure + `render/RegionDraw`): blocks of one colour
+  that touch form a patch; only outside edges get lines, faces touching air get a see-through
+  tint (debugQuads, depth-tested). Commission Blocks + Gemstone Highlight: setting "Style" (Area
+  outline + tint / Every block) and "Tint" (22%). Commission Blocks' through-walls setting still
+  only affects the lines.
+- **HOTM Powder** (`mining/HotmTree` pure + HotmModule, Mining): reads "Level X/Y" and the "Cost"
+  line of every perk in the HOTM menu, formulas per perk (SkyHanni / wiki 2024: Mining Speed
+  (l+1)^3, Daily Powder 200+18l, Orbiter 70(l+1), ...); a formula that disagrees with the shown
+  cost is counted as unknown. "Reset Heart of the Mountain" lore = exact spent. Side box: per
+  powder spent / to max / have; perk tooltips "Spent · To max"; `/polychrome hotm`.
+- **Forge Helper** (`forge/ForgeFlips` pure, `forge/ForgeHelperView`, ForgeHelperModule, Mining;
+  `ui/ForgeScreen`, `ui/Round`): around menus titled "...Forge..." (item list hidden there) and in
+  `/polychrome forge`. Top bar (or the left panel's top when there's no room above the menu):
+  category tabs (All / Materials / Drill parts / Tools / Gear / Other) + "Sort: … ▾" opening a
+  menu (Max profit, Profit / hour, What I can afford (purse), Shortest, Longest, Cheapest). Left:
+  list with icon + profit. Right: raw cost, buy-the-parts cost, sells for, profit, forge time with
+  Quick Forge from HOTM, profit/h, "How many" box (calculator) with totals, top raw parts.
+  ~95 built-in forge ids; Forge-menu items with a forge recipe are learned. Rounded corners (2 px,
+  fills) only here, as asked.
+- **Calculator** (`ui/Calc` pure + CalculatorModule, Utilities): any focused EditBox (item list,
+  menu search, storage, Forge Helper) and Hypixel sign inputs show "= result" for a sum
+  (+ - * / ^ %, x ×, ÷, k m b t, s = 64); ending with "=" puts the answer in. Chat excluded.
+- **Clickable snipes**: the alert line runs `/polychrome snipe open <id>` → `economy/AuctionLookup`
+  gets the cheapest active BIN from sky.coflnet.com (async) → `/viewauction <uuid>`, else
+  `/ahs <name>`. Only on a click; never bids.
+- Tests: CalcTest (4, incl. RegionMesh), HotmTreeTest (3), AuctionLookupTest (2, incl. forge sort),
+  TooltipWindowTest +1. Smoke 184–187: HOTM menu, Forge menu + helper + calc; screenshots `hotm`,
+  `forge-helper`.
+- Unverified live: HOTM lore format ("Level X/Y", "Cost" line, Reset item lines) and formulas;
+  the forge ids list; Forge menu titles; Coflnet's active-BIN endpoint and whether /viewauction
+  needs a Booster Cookie; whether Hypixel's sign search reads a replaced line.
 
 ## Later
 

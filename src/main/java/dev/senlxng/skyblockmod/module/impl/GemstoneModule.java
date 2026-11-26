@@ -8,6 +8,9 @@ import dev.senlxng.skyblockmod.module.listener.TickListener;
 import dev.senlxng.skyblockmod.module.listener.WorldRenderListener;
 import dev.senlxng.skyblockmod.module.setting.BooleanSetting;
 import dev.senlxng.skyblockmod.module.setting.NumberSetting;
+import dev.senlxng.skyblockmod.module.setting.ChoiceSetting;
+import dev.senlxng.skyblockmod.render.RegionDraw;
+import dev.senlxng.skyblockmod.render.RegionMesh;
 import dev.senlxng.skyblockmod.render.WorldShapes;
 import dev.senlxng.skyblockmod.skyblock.Island;
 import dev.senlxng.skyblockmod.skyblock.SkyblockContext;
@@ -67,6 +70,11 @@ public final class GemstoneModule extends Module implements TickListener, WorldR
 
 	private final NumberSetting range = add(new NumberSetting(
 			"range", "Range", "How far around you to look", 16, 6, 32, 2, " blocks"));
+	private final ChoiceSetting style = add(new ChoiceSetting(
+			"style", "Style", "One outline around each patch with a light tint inside, or a box on every block",
+			0, "Area outline + tint", "Every block"));
+	private final NumberSetting tint = add(new NumberSetting(
+			"tint", "Tint", "How strong the colour on the blocks is (0 = none)", 22, 0, 60, 2, "%"));
 	private final BooleanSetting[] gemOn = new BooleanSetting[Gem.values().length];
 
 	private final Map<Block, Gem> byBlock = new IdentityHashMap<>();
@@ -84,6 +92,9 @@ public final class GemstoneModule extends Module implements TickListener, WorldR
 	private int r;
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 	private final BlockPos.MutableBlockPos near = new BlockPos.MutableBlockPos();
+	private RegionMesh scanMesh = new RegionMesh();
+	private RegionMesh drawMesh = new RegionMesh();
+	private final RegionDraw region = new RegionDraw();
 	private double camX;
 	private double camY;
 	private double camZ;
@@ -108,6 +119,8 @@ public final class GemstoneModule extends Module implements TickListener, WorldR
 
 	@Override
 	protected void onDisable() {
+		drawMesh.clear();
+		scanMesh.clear();
 		drawCount = 0;
 		scanCount = 0;
 	}
@@ -142,9 +155,14 @@ public final class GemstoneModule extends Module implements TickListener, WorldR
 				for (int z = cz - r; z <= cz + r && scanCount < MAX; z++) {
 					pos.set(x, y, z);
 					Gem g = byBlock.get(level.getBlockState(pos).getBlock());
-					if (g == null || !gemOn[g.ordinal()].get() || !touchesAir(level, x, y, z)) {
+					if (g == null || !gemOn[g.ordinal()].get()) {
 						continue;
 					}
+					int mask = RegionDraw.airMask(level, near, x, y, z);
+					if (mask == 0) {
+						continue;
+					}
+					scanMesh.add(x, y, z, g.color, mask);
 					scanPos[scanCount] = pos.asLong();
 					scanColor[scanCount] = g.color;
 					scanCount++;
@@ -162,18 +180,22 @@ public final class GemstoneModule extends Module implements TickListener, WorldR
 			scanColor = tc;
 			scanCount = 0;
 			sliceX = 0;
+			scanMesh.build();
+			RegionMesh tm = drawMesh;
+			drawMesh = scanMesh;
+			scanMesh = tm;
+			scanMesh.clear();
 		}
 	}
 
-	private boolean touchesAir(ClientLevel level, int x, int y, int z) {
-		return level.getBlockState(near.set(x + 1, y, z)).isAir() || level.getBlockState(near.set(x - 1, y, z)).isAir()
-				|| level.getBlockState(near.set(x, y + 1, z)).isAir() || level.getBlockState(near.set(x, y - 1, z)).isAir()
-				|| level.getBlockState(near.set(x, y, z + 1)).isAir() || level.getBlockState(near.set(x, y, z - 1)).isAir();
-	}
 
 	@Override
 	public void onWorldRender(LevelRenderContext ctx) {
 		if (drawCount == 0) {
+			return;
+		}
+		if (style.index() == 0) {
+			region.submit(ctx, drawMesh, false, (int) Math.round(tint.get()));
 			return;
 		}
 		Vec3 cp = ctx.levelState().cameraRenderState.pos;

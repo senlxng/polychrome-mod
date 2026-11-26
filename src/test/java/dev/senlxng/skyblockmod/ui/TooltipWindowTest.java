@@ -28,6 +28,7 @@ class TooltipWindowTest {
 		List<Component> short_ = lore(10);
 		TooltipWindow.apply(short_, h, 0);
 		assertEquals(10, short_.size(), "fits: untouched");
+		TooltipWindow.reset(); // another item
 		List<Component> l = lore(40);
 		TooltipWindow.apply(l, h, 1000);
 		assertEquals(18, l.size());
@@ -40,5 +41,22 @@ class TooltipWindowTest {
 		assertEquals("▲ 3 more", again.get(1).getString());
 		assertEquals("line 4", again.get(2).getString());
 		assertTrue(!TooltipWindow.scroll(-1, 5000), "no tooltip on screen: the wheel is not taken");
+	}
+
+	@Test
+	void shiftLinesShowAtOnce() {
+		// The same item gets more lines when Shift is pressed (Raw Craft Cost parts): jump to the bottom
+		TooltipWindow.reset();
+		int h = 200;
+		TooltipWindow.apply(lore(15), h, 0);
+		List<Component> withShift = lore(40);
+		TooltipWindow.apply(withShift, h, 100);
+		assertTrue(withShift.get(17).getString().contains("(end)"), withShift.get(17).getString());
+		assertEquals("line 39", withShift.get(16).getString());
+		// Wheel up still works from there
+		assertTrue(TooltipWindow.scroll(1, 150));
+		List<Component> again = lore(40);
+		TooltipWindow.apply(again, h, 200);
+		assertEquals("line 36", again.get(16).getString());
 	}
 }

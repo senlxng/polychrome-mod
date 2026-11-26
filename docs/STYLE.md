@@ -14,7 +14,7 @@ well organised, not like a foreign skin.
 | Buttons | Vanilla stone-gray button sprites, 20px tall. Disabled = darker gray, gray text. Hovered/focused = 1px white outline. |
 | Text fields | Solid black fill, 1px light-gray border; focused field gets a white border. Label in gray above the field. |
 | Dialog boxes | Solid black rectangle with a 1px gray border, centred text. |
-| Corners | Square. Nothing is rounded. |
+| Corners | Square. Exception (0.5.7, asked for): the Forge Helper panels are slightly rounded (`ui/Round`, 2 px). |
 | Text | Vanilla font only, white with drop shadow. Secondary text gray. Titles centred at the top. |
 | Colour | Almost none. The only colour on screen is in icons (server signal bars are blue). |
 

@@ -200,6 +200,14 @@ public final class PolychromeCommand {
 					return 1;
 				}))
 				.then(literal("snipe")
+						.then(literal("open").then(argument("id", StringArgumentType.greedyString()).executes(c -> {
+							String id = StringArgumentType.getString(c, "id");
+							var item = dev.senlxng.skyblockmod.itemlist.ItemRepository.db().byId(id);
+							String name = item == null ? id : dev.senlxng.skyblockmod.skyblock.TextUtil.clean(item.name);
+							Minecraft mc = Minecraft.getInstance();
+							mc.execute(() -> dev.senlxng.skyblockmod.economy.AuctionLookup.open(id, name));
+							return 1;
+						})))
 						.then(literal("list").executes(c -> {
 							var m = snipes();
 							say(c, m.watchList().isEmpty() ? "Watch list is empty: alerts cover every item."
@@ -235,6 +243,60 @@ public final class PolychromeCommand {
 					m.locations().add("Note: " + text, NpcHighlightModule.islandKey(), me.x, me.y, me.z, true);
 					say(c, "Note saved here (shows as a waypoint). Remove: /polychrome waypoint remove Note: " + text,
 							ChatFormatting.GREEN);
+					return 1;
+				})))
+				.then(literal("forge").executes(c -> {
+					if (ModuleManager.byId("forge_helper") instanceof dev.senlxng.skyblockmod.module.impl.ForgeHelperModule f
+							&& f.isEnabled()) {
+						Minecraft mc = Minecraft.getInstance();
+						mc.execute(() -> f.openScreen(mc));
+					} else {
+						say(c, "Forge Helper is off: turn it on in the menu (Mining).", ChatFormatting.RED);
+					}
+					return 1;
+				}))
+				.then(literal("hotm").executes(c -> {
+					if (ModuleManager.byId("hotm") instanceof dev.senlxng.skyblockmod.module.impl.HotmModule h) {
+						for (String line : h.report()) {
+							say(c, line, ChatFormatting.AQUA);
+						}
+					}
+					return 1;
+				}))
+				.then(literal("route")
+						.executes(PolychromeCommand::routeHelp)
+						.then(literal("save").then(argument("name", StringArgumentType.greedyString())
+								.executes(c -> route(c, r -> r.save(StringArgumentType.getString(c, "name"))))))
+						.then(literal("load").then(argument("name", StringArgumentType.greedyString())
+								.suggests((c, b) -> {
+									for (String n : routes().names()) {
+										b.suggest(n);
+									}
+									return b.buildFuture();
+								})
+								.executes(c -> route(c, r -> r.load(StringArgumentType.getString(c, "name"))))))
+						.then(literal("delete").then(argument("name", StringArgumentType.greedyString())
+								.suggests((c, b) -> {
+									for (String n : routes().names()) {
+										b.suggest(n);
+									}
+									return b.buildFuture();
+								})
+								.executes(c -> route(c, r -> r.delete(StringArgumentType.getString(c, "name"))))))
+						.then(literal("list").executes(PolychromeCommand::listRoutes))
+						.then(literal("new").executes(c -> route(c, dev.senlxng.skyblockmod.module.impl.MiningRoutesModule::newRoute)))
+						.then(literal("undo").executes(c -> route(c, dev.senlxng.skyblockmod.module.impl.MiningRoutesModule::undo)))
+						.then(literal("export").executes(c -> route(c, r -> r.export(Minecraft.getInstance()))))
+						.then(literal("import")
+								.executes(c -> route(c, r -> r.importClipboard(Minecraft.getInstance(), null)))
+								.then(argument("name", StringArgumentType.greedyString())
+										.executes(c -> route(c, r -> r.importClipboard(Minecraft.getInstance(),
+												StringArgumentType.getString(c, "name")))))))
+				.then(literal("glacitemap").then(literal("clear").executes(c -> {
+					if (ModuleManager.byId("glacite_map") instanceof dev.senlxng.skyblockmod.module.impl.GlaciteMapModule map) {
+						map.clear();
+					}
+					say(c, "Glacite Map cleared: it fills in again as you walk.", ChatFormatting.GREEN);
 					return 1;
 				})))
 				.then(literal("drops")
@@ -293,6 +355,8 @@ public final class PolychromeCommand {
 		say(c, "/polychrome npcs  -  NPC spots on this island", ChatFormatting.GRAY);
 		say(c, "/polychrome waypoint <name>  -  show or hide a waypoint", ChatFormatting.GRAY);
 		say(c, "/polychrome waypoint add|remove <name>  ·  waypoint clear", ChatFormatting.GRAY);
+		say(c, "/polychrome route  -  mining routes (mark blocks with N, save, load, list)", ChatFormatting.GRAY);
+		say(c, "/polychrome forge  -  Forge Helper  ·  /polychrome hotm  -  HOTM powder spent / to max", ChatFormatting.GRAY);
 		say(c, "/polychrome slayer reset [all]  -  new slayer session", ChatFormatting.GRAY);
 		say(c, "/polychrome highlight add|remove <mob>  ·  highlight list", ChatFormatting.GRAY);
 		say(c, "/polychrome filter add|remove <text>  ·  filter list  -  hide chat lines", ChatFormatting.GRAY);
@@ -646,6 +710,53 @@ public final class PolychromeCommand {
 
 	private static dev.senlxng.skyblockmod.module.impl.SnipesModule snipes() {
 		return (dev.senlxng.skyblockmod.module.impl.SnipesModule) dev.senlxng.skyblockmod.module.ModuleManager.byId("snipes");
+	}
+
+	private static dev.senlxng.skyblockmod.module.impl.MiningRoutesModule routes() {
+		return (dev.senlxng.skyblockmod.module.impl.MiningRoutesModule) ModuleManager.byId("mining_routes");
+	}
+
+	private static int route(CommandContext<FabricClientCommandSource> c,
+			java.util.function.Function<dev.senlxng.skyblockmod.module.impl.MiningRoutesModule, String> action) {
+		var r = routes();
+		if (!r.isEnabled()) {
+			say(c, "Mining Routes is off: turn it on in the menu (Mining).", ChatFormatting.RED);
+			return 0;
+		}
+		say(c, action.apply(r), ChatFormatting.AQUA);
+		return 1;
+	}
+
+	private static int routeHelp(CommandContext<FabricClientCommandSource> c) {
+		var r = routes();
+		var cur = r.current();
+		say(c, "Mining Routes: look at a block and press the mark key (N, change it in the menu) to add it; again to remove it.",
+				ChatFormatting.LIGHT_PURPLE);
+		say(c, "Now: " + (cur.name.isEmpty() ? "unsaved route" : "\"" + cur.name + "\"") + ", " + cur.size() + " points.", ChatFormatting.GRAY);
+		say(c, "/polychrome route save <name>  ·  load <name>  ·  list  ·  delete <name>", ChatFormatting.GRAY);
+		say(c, "/polychrome route new  ·  undo  ·  export (copy)  ·  import [name] (paste)", ChatFormatting.GRAY);
+		return 1;
+	}
+
+	private static int listRoutes(CommandContext<FabricClientCommandSource> c) {
+		var r = routes();
+		List<String> names = r.names();
+		if (names.isEmpty()) {
+			say(c, "No saved routes yet. Mark some blocks, then /polychrome route save <name>.", ChatFormatting.GRAY);
+			return 1;
+		}
+		say(c, "Saved routes (click one to load it):", ChatFormatting.LIGHT_PURPLE);
+		for (String n : names) {
+			var route = r.savedRoute(n);
+			boolean open = route == r.current();
+			c.getSource().sendFeedback(Component.literal((open ? " ▶ " : " • ") + n)
+					.withStyle(s -> s.withColor(open ? ChatFormatting.GREEN : ChatFormatting.AQUA)
+							.withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/polychrome route load " + n))
+							.withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal("Load " + n))))
+					.append(Component.literal("  " + route.size() + " points" + (route.island.isEmpty() ? "" : " · " + route.island))
+							.withStyle(ChatFormatting.GRAY)));
+		}
+		return 1;
 	}
 
 	private static void say(CommandContext<FabricClientCommandSource> c, String text, ChatFormatting color) {

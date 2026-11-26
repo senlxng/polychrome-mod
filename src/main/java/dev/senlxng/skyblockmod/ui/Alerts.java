@@ -21,6 +21,11 @@ public final class Alerts {
 
 	/** "[Polychrome] text" in chat. */
 	public static void chat(String text, ChatFormatting color) {
+		chat(text, color, null, null);
+	}
+
+	/** "[Polychrome] text" in chat; clicking it runs {@code clickCommand} (null = not clickable). */
+	public static void chat(String text, ChatFormatting color, String clickCommand, String hover) {
 		Minecraft mc = Minecraft.getInstance();
 		last = text;
 		if (RECENT.size() >= 8) {
@@ -28,8 +33,13 @@ public final class Alerts {
 		}
 		RECENT.addLast(text);
 		if (mc.player != null) {
-			mc.player.sendSystemMessage(Component.literal("[Polychrome] ").withStyle(ChatFormatting.LIGHT_PURPLE)
-					.append(Component.literal(text).withStyle(color)));
+			var body = Component.literal(text).withStyle(color);
+			if (clickCommand != null) {
+				body = body.withStyle(s -> s.withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand(clickCommand))
+						.withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal(hover == null ? clickCommand : hover)))
+						.withUnderlined(true));
+			}
+			mc.player.sendSystemMessage(Component.literal("[Polychrome] ").withStyle(ChatFormatting.LIGHT_PURPLE).append(body));
 		}
 	}
 
@@ -51,7 +61,12 @@ public final class Alerts {
 
 	/** Chat line plus, if {@code title}, a title in the middle of the screen and a short ping. */
 	public static void alert(String text, ChatFormatting color, boolean title, boolean sound) {
-		chat(text, color);
+		alert(text, color, title, sound, null, null);
+	}
+
+	/** Like {@link #alert(String, ChatFormatting, boolean, boolean)}, with a clickable chat line. */
+	public static void alert(String text, ChatFormatting color, boolean title, boolean sound, String clickCommand, String hover) {
+		chat(text, color, clickCommand, hover);
 		Minecraft mc = Minecraft.getInstance();
 		if (title) {
 			mc.gui.hud.setTimes(5, 40, 10);

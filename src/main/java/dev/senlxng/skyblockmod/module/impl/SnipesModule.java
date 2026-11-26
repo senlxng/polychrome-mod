@@ -98,9 +98,10 @@ public final class SnipesModule extends Module implements TickListener {
 		for (Snipes.Deal d : deals) {
 			SkyItem item = ItemRepository.db().byId(d.id());
 			String name = item == null ? d.id() : TextUtil.clean(item.name);
-			Alerts.alert(String.format(Locale.ROOT, "Snipe: %s at %s, usually %s (-%.0f%%, %s under). Check the AH!",
+			Alerts.alert(String.format(Locale.ROOT, "Snipe: %s at %s, usually %s (-%.0f%%, %s under). Click to open it!",
 					name, TextUtil.formatCompact(d.lowestBin()), TextUtil.formatCompact(d.average()), d.percentOff(),
-					TextUtil.formatCompact(d.profit())), ChatFormatting.GOLD, false, sound.get());
+					TextUtil.formatCompact(d.profit())), ChatFormatting.GOLD, false, sound.get(),
+					"/polychrome snipe open " + d.id(), "Click: open the cheapest " + name + " auction (only opens it; you decide)");
 		}
 		return deals.size();
 	}
