@@ -37,6 +37,13 @@ public final class ItemListModule extends Module implements TickListener, Screen
 	private final BooleanSetting rarityBackgrounds = add(new BooleanSetting(
 			"rarity_backgrounds", "Rarity colours", "Tint each slot with the item's rarity colour", true));
 
+	private final BooleanSetting hideMenu = add(new BooleanSetting(
+			"hide_menu", "Hide menu while searching", "While you type in the search box, the chest or inventory"
+					+ " behind is covered so the list is easy to read", true));
+	private final KeySetting compareKey = add(new KeySetting(
+			"compare_key", "Compare key", "Press on one item, then on another (in the list or any menu)"
+					+ " to compare their stats and value side by side", 67)); // C
+
 	public ItemListModule() {
 		super("item_list", "Item List",
 				"Every SkyBlock item next to your inventory, with search, prices and recipes", Category.ITEMS);
@@ -90,6 +97,14 @@ public final class ItemListModule extends Module implements TickListener, Screen
 
 	public boolean fullTooltips() {
 		return fullTooltips.get();
+	}
+
+	public boolean hideMenuWhileSearching() {
+		return hideMenu.get();
+	}
+
+	public int compareKey() {
+		return compareKey.isBound() ? compareKey.get() : -2;
 	}
 
 	public boolean rarityBackgrounds() {

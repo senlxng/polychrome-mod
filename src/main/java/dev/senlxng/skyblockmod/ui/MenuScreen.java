@@ -214,7 +214,16 @@ public final class MenuScreen extends Screen {
 		cw = pw - SIDEBAR_W - MARGIN * 2;
 		ch = ph - HEADER_H - FOOTER_H - 8;
 
-		int searchW = Math.min(190, pw - font.width(Polychrome.NAME) - MARGIN * 4);
+		// Party Menu button (0.5.0) left of the search box, while the Party Menu module is on
+		boolean partyButton = ModuleManager.byId("party") instanceof dev.senlxng.skyblockmod.module.impl.PartyModule pm
+				&& pm.isEnabled();
+		int partyW = partyButton ? 44 : 0;
+		int searchW = Math.min(190, pw - font.width(Polychrome.NAME) - MARGIN * 4 - partyW);
+		if (partyButton) {
+			addRenderableWidget(Button.builder(Component.literal("Party"), b -> minecraft.gui.setScreen(
+							new PartyScreen((dev.senlxng.skyblockmod.module.impl.PartyModule) ModuleManager.byId("party"))))
+					.bounds(px + pw - searchW - MARGIN - partyW, py + 6, partyW - 4, 16).build());
+		}
 		search = new EditBox(font, px + pw - searchW - MARGIN, py + 6, searchW, 16, Component.literal("Search"));
 		search.setHint(Component.literal("Search features & settings"));
 		search.setMaxLength(48);

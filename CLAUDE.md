@@ -4,7 +4,25 @@ Client-side Fabric mod for **Hypixel SkyBlock**, Minecraft **26.2**. Mod id `pol
 package `dev.senlxng.skyblockmod`, authors senlxng, MIT. The original spec was
 `$HOME/Downloads/skyblock-mod-prompt.md` (read only if needed).
 
-**Status (2026-11-02):** milestones 1–26 done (see `docs/PLAN.md`). Round 4 = the user's big
+**Versioning (since 2026-11-20):** `docs/PLAN.md` is now organised as `MAJOR.MINOR.PATCH`
+versions: `0.0.1`–`0.0.10` = the old M1–M42 grouped by area, `0.1.0-alpha` = that baseline,
+then the roadmap `0.1.1-alpha`…`0.4.1-alpha`, `0.5.x-alpha` Party & Co-op (later `0.6.x-beta`,
+`1.0.0`). Work on ONE version at a time; each version bumps `mod_version` in
+`gradle.properties` (jar `polychrome-<mod_version>+26.2.jar`), then build + smoke test + Horizon
+test steps + wait for feedback. Done: `0.1.1-alpha` (`/poly` + `/po` aliases, DPS counts only
+your own damage via `combat/DamageOwnership`), `0.5.0-alpha` (Party Menu, `party/` package; the
+user asked for 0.5.x before 0.1.2). `0.5.1-alpha` (Party Alerts + Party
+Highlights, opt-in through-walls), `0.5.2-alpha` (mining QoL: commissions count / area markers /
+done counter, Pickobulus Preview, hidden cooldown spam, Etherwarp Preview, Dwarven Carpets glow;
+Focus Mode removed). `0.5.3-alpha` (feedback: Count with wiki goals, event alerts
+not fooled by commission names + quiet once per lobby, text-only markers, grounded wider slayer
+ring, item list search cover / head names / Compare (C), Tooltip Scroll, Powder Mining chest
+particle boxes + worm alert, `/polychrome guide`), built. **Current: `0.5.4-alpha`** (Raw Craft Cost: tooltip line, every crafted/forged part
+broken down to raw materials, `itemlist/RawCraftCost` + `RawCraftCostModule`, Shift = parts), built, waiting for feedback; then
+back to `0.1.2-alpha`…`0.4.1-alpha` in order. (2026-11-22: a 0.5.2–0.6.1 round was built and then rolled back to
+0.5.1 on request, see the "0.5.2–0.6.1 round" row in `docs/TRIED.md`; don't redo it unless asked.)
+
+**History (2026-11-02):** milestones 1–26 done (see `docs/PLAN.md`). Round 4 = the user's big
 backlog in phases: M25 (Ice Walkers cyan, skill ETA to next ×10), M26 (Phase 1 core systems) and
 M27 (Phase 2 Garden), M28 (Phase 3 Mining), M29 (Phase 4 Combat/Slayer), M30 (Phase 5 Dungeons), M31 (Phase 6 Fishing), M32 (Phase 7 Foraging), M33 (Phase 8 Enchanting), M34 (Phase 9 Alchemy/Pets/Carpentry/Runes) done; M35 menu groups + smart search, M36 (Phase 10 Economy), M37 (Phase 11 Rift/Kuudra/Events)
 done; M38 Slayer Health Ring (3D gauge around the boss), M39 Reduce Motion, M40 (Phase 12 General QoL) done; M41 leftovers (git repo, Puzzle
@@ -33,15 +51,20 @@ revert (latest: the Fast Travel Map, 2026-11-19, reverted after the first live l
 - Hypixel: no automation, **no mob/player/NPC visible through walls** (entities depth-tested; NPC
   markers also gated by a raycast). Exception the user asked for (M26): fixed *places*
   (waypoints, via `WorldShapes.lines(true)`) may show through blocks, with a setting.
-  Only client-received data + public APIs. Sending chat/commands only on a key press or command.
+  Second exception, explicitly requested by the user (0.5.1-alpha, 2026-11-20): Party
+  Highlights' setting **"Through walls [Use at Own Risk — Hypixel Disallowed]"**, OFF by default,
+  lets party members and Diana mobs show through blocks (vanilla glow outline via
+  `MobGlow.setParty` -> `state.outlineColor`). Everything else stays depth-tested, and no other
+  feature may draw entities through walls.
+  Only client-received data + public APIs. Sending chat/commands only on a key press, a click or a command.
 - Performance first: no allocations in tick/render hot paths, network off-thread, cache
   everything, throttle scans. Disabled modules have no listeners.
 - Prefer Fabric API events. 7 mixins: lightmap + living entity renderer (End Visuals,
   Fullbright), camera FOV + mouse (Zoom), ClientPacketListener.handleParticleEvent TAIL (Diana
-  spade trail; one boolean check when not listening), LivingEntity.getCurrentSwingDuration (Reduce
+  spade trail + Powder Mining chest particles; one boolean check each when not listening), LivingEntity.getCurrentSwingDuration (Reduce
   Motion slow swing), GameRenderer.renderLevel before the hand's depth clear (Glossy Look's
-  depth-reading effect; 26.x depth is reversed). Focus Mode reuses the lightmap + entity mixins
-  and Minecraft's post-effect slot (`visuals/ScreenEffect`). Add more only when Fabric has no event.
+  depth-reading effect; 26.x depth is reversed). (Focus Mode was removed in 0.5.2; a new one is
+  planned later.) Add more only when Fabric has no event.
 - Adding a module = one class in `module/impl` + one line in `module/Modules.java`.
 - Parsers fail quietly (`QuietLog.warnOnce`), never crash the game.
 
@@ -55,13 +78,13 @@ key lives in `run/config` / the game instance's config only, never in `src`.
 Java 25 isn't installed system-wide; use the JDK left in Horizon's folder (just a Java location):
 ```
 export JAVA_HOME="$HOME/Library/Application Support/horizon-launcher/minecraft/runtime/java-runtime-epsilon/mac-os-arm64/java-runtime-epsilon/jre.bundle/Contents/Home"
-./gradlew build            # compile + 241 unit tests + jar -> build/libs/polychrome-0.1.0+26.2.jar
+./gradlew build            # compile + 285 unit tests + jar -> build/libs/polychrome-<mod_version>+26.2.jar
 ./gradlew runSmokeTest     # ~2 min, real game: checks every feature, screenshots run/screenshots/
 ./gradlew runSmokeTest -Pcompat   # same + Sodium/Lithium/ImmediatelyFast/Iris (dev only, localRuntime)
 ```
 - Read smoke results with: `grep -E "\[smoketest\]" <log>`; every line should say PASS, plus a
   `cost (...)` line with per-module µs.
-- Smoke test = `DevSmokeTest.java` (steps 0–150, one per 40 ticks; enabled by
+- Smoke test = `DevSmokeTest.java` (steps 0–179, one per 40 ticks; enabled by
   `-Dpolychrome.smoketest=true`). It creates `run/saves/New World` each run: delete it by its
   exact path (a glob `rm -rf run/saves/*` is blocked by a safety check). It restores the
   settings it changes.
@@ -92,7 +115,8 @@ Minecraft jar: `.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged
 - Lightmap: `LightmapRenderStateExtractor.extract` fills `LightmapRenderState` (mixin target).
 - Entity glow: Fabric `LivingEntityRenderLayerRegistrationCallback` + `RenderTypes.eyes(white)`.
 - Client commands: `ClientCommandRegistrationCallback`, `ClientCommands.literal/argument`.
-  `/pc` is Hypixel party chat, so ours is `/polychrome`.
+  `/pc` is Hypixel party chat, so ours is `/polychrome`; `/poly` and `/po` redirect to it
+  (`PolychromeCommand.ALIASES`).
 
 ## Code map (`src/main/java/dev/senlxng/skyblockmod/`)
 - `PolychromeClient` entrypoint: registers keys, ONE Fabric listener per event forwarding to
@@ -145,6 +169,14 @@ Minecraft jar: `.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged
   `GardenState.tick()`/`onChat`), `SkyblockContext.tabLine/tabIndented` (setTabForTest pins a
   fake tab), `price/ItemValue`, `hud/BarBoxElement`, `ui/Alerts`. Modules in Category.GARDEN:
   FarmingTracker, Pests, Visitors, Composter, Jacob, FarmingFortune.
+- 0.5.4: `itemlist/RawCraftCost` (pure, recursive crafting+forge breakdown, loop-safe) + RawCraftCostModule (Items).
+- 0.5.3: `mining/ChestParticles` + PowderMiningModule, `itemlist/Compare` (C key in ItemListOverlay),
+  `ui/TooltipWindow` + TooltipScrollModule (registered LAST), `ui/GuideScreen` + `assets/polychrome/guide.txt`
+  (`/polychrome guide`), `Waypoint.textOnly`, `MiningEvent.eventLine`/`area`, `CommissionGoals.builtIn`.
+- 0.5.2: `mining/CommissionGoals` (count goals from the menu), `CommissionCounter` (done + /hr),
+  `CommissionPlaces.dwarvenSpot`, `Pickobulus` + PickobulusModule, `PickaxeAbility` cooldown
+  lines (PickaxeModule is a ChatFilterListener), `utilities/Etherwarp` + EtherwarpModule,
+  DwarvenCarpetsModule; SkyblockContext reads every 5 ticks on mining islands.
 - Mining (M28): `mining/` pure readers + `MiningState`, `ZoneMap` (learned zone centres),
   `skyblock/TabWidget`, `ui/Direction`. Modules in Category.MINING: Commissions, Powder,
   MiningEvents, CrystalHollows (`/polychrome ch add|clear`), Fossil, Gemstones, Pickaxe.
@@ -177,6 +209,13 @@ Minecraft jar: `.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged
   (learned per craft, never guessed), `runes/RuneText`. Modules: Brewing, Effects (tab footer via
   VarHandle), PetTracker, PetScore ("Pet Helper"), Carpentry (`/polychrome carpentry`), Runes;
   `/polychrome pets`. `ItemValue.rune`, `SkyblockContext.tabRaw`.
+- Party (0.5.0, Category.PARTY): `party/` (`Party` state, `PartyChat` pure chat reader,
+  `PartyActions` exact `/p` commands + name check), `PartyModule`, `ui/PartyScreen`
+  (`/polychrome party`, menu button left of search, unbound key). 1 click = 1 command.
+  0.5.1: `party/PartyActivity` (Diana mob shares with coords, drops, dig lines, name tags),
+  PartyAlertsModule (alerts, `party_alert` beacons, one-press Diana share), PartyHighlightsModule
+  (depth-tested box / unicolor via `MobGlow.setParty`; opt-in through-walls outline),
+  `highlight/NameTags.mobUnder` (shared with Mob Highlights).
 - `quest/QuestTracker`. `visuals/`: `EndVisuals` (shared state, Iris check cached 1 s),
   `GlowLayer`, `ColorMath`. `utilities/`: `Fullbright`, `Zoom`, `ReduceMotion` (state the mixins read).
   `mixin/`: `LightmapExtractorMixin`, `LivingEntityRendererMixin`, `CameraMixin`, `MouseHandlerMixin`,
@@ -197,6 +236,11 @@ result slot 23. Economy (M36): minion menu lore/slots/produce, trade window layo
 "Bank:" tab line, storage menu titles. QoL (M40): ability lore, cooldown chat, tab player-name indentation.
 Puzzles/gear (M41): quiz questions + ⓐⓑⓒ lines + answers, tic-tac-toe map pixels/first
 mover, ice/creeper/teleport room layouts, teleport facing the exit, profile `inventory.*.data`.
+0.5.3: real event lines (do they name an area?), the treasure chest particle type, the worm line
+wording, wiki commission counts. 0.5.2: Commissions menu lore "x/y", the "is on cooldown for Xs" wording, pickaxe lore naming
+Pickobulus, Pickobulus blast radius / throw range, the built-in Dwarven Mines area spots.
+Party (0.5.0/0.5.1): every party chat line and the `/pl` layout/dot colours, dig lines, Diana mob
+name tags, the formats other mods use when sharing coordinates.
 Events (M37): Rift timer line, Kuudra chat/chest, calendar
 epoch + event dates, spade particle type, burrow/egg chat. Also unverified live:
 reading `custom_data` from real Hypixel items, NPC detection on real NPCs. When the user sends

@@ -1,0 +1,32 @@
+# Hypixel party chat lines, one message per block (blocks separated by a line "=====").
+# "\n" inside a block = the line breaks of one multi-line message. "§" codes kept.
+# Written from known Hypixel formats, NOT captured live yet (replace with real captures).
+§9§m-----------------------------------------------------
+§6Party Members (4)
+
+§eParty Leader: §b[MVP§c+§b] Leaderguy §a●
+§eParty Moderators: §a[VIP] Modgal §a●
+§eParty Members: §7Plainjoe §c● §6[MVP§0++§6] Me_Player §a●
+§9§m-----------------------------------------------------
+=====
+§9§m-----------------------------------------------------
+§a[VIP] Newbie §ejoined the party.
+§9§m-----------------------------------------------------
+=====
+§9§m-----------------------------------------------------
+§7Plainjoe §ehas left the party.
+§9§m-----------------------------------------------------
+=====
+§9§m-----------------------------------------------------
+§eThe party was transferred to §a[VIP] Modgal §eby §b[MVP§c+§b] Leaderguy
+§9§m-----------------------------------------------------
+=====
+§9§m-----------------------------------------------------
+§a[VIP] Modgal §ehas promoted §6[MVP§0++§6] Me_Player §eto Party Moderator
+§9§m-----------------------------------------------------
+=====
+§9§m-----------------------------------------------------
+§b[MVP§c+§b] Leaderguy §ehas disconnected, they have §c5 §eminutes to rejoin before they are removed from the party.
+§9§m-----------------------------------------------------
+=====
+§9Party §8> §a[VIP] Newbie§f: hello party

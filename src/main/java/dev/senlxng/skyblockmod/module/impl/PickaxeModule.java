@@ -8,6 +8,7 @@ import dev.senlxng.skyblockmod.mining.MiningState;
 import dev.senlxng.skyblockmod.mining.PickaxeAbility;
 import dev.senlxng.skyblockmod.module.Category;
 import dev.senlxng.skyblockmod.module.Module;
+import dev.senlxng.skyblockmod.module.listener.ChatFilterListener;
 import dev.senlxng.skyblockmod.module.listener.MessageListener;
 import dev.senlxng.skyblockmod.module.listener.TickListener;
 import dev.senlxng.skyblockmod.module.setting.BooleanSetting;
@@ -30,11 +31,17 @@ import java.util.List;
  * its fuel and parts with a low-fuel warning. The cooldown is learned from Hypixel's own
  * "used" and "now available" messages, so Heart of the Mountain upgrades are counted.
  */
-public final class PickaxeModule extends Module implements TickListener, MessageListener {
+public final class PickaxeModule extends Module implements TickListener, MessageListener, ChatFilterListener {
 	private final BooleanSetting readyAlert = add(new BooleanSetting(
 			"ready_alert", "Ready title", "Show a title when the ability is ready again", false));
 	private final NumberSetting lowFuel = add(new NumberSetting(
 			"low_fuel", "Low fuel warning", "Warn when drill fuel drops below this", 10, 0, 50, 5, "%"));
+	private final BooleanSetting hideCooldownMsg = add(new BooleanSetting(
+			"hide_cooldown_msg", "Hide \"on cooldown\" messages", "Hide \"This ability is on cooldown for Xs\" when you click too early", true));
+	private final BooleanSetting soonWarning = add(new BooleanSetting(
+			"soon_warning", "Ready-soon warning", "A small grey note and a soft tick a few seconds before the ability is ready", true));
+	private final NumberSetting soonSeconds = add(new NumberSetting(
+			"soon_seconds", "Warn this early", "How many seconds before it's ready", 3, 1, 10, 1, "s"));
 	private final BooleanSetting everywhere = add(new BooleanSetting(
 			"everywhere", "Show everywhere", "Show the box on any island, not only mining islands", false));
 
@@ -44,6 +51,9 @@ public final class PickaxeModule extends Module implements TickListener, Message
 	private final String[] lines = new String[3];
 	private final List<String> lore = new ArrayList<>();
 	private ItemStack lastHeld;
+	private boolean miningTool;
+	private boolean pickobulusTool;
+	private boolean soonShown = true;
 	private Drill drill;
 	private boolean fuelWarned;
 	private int ticks;
@@ -85,6 +95,11 @@ public final class PickaxeModule extends Module implements TickListener, Message
 			return;
 		}
 		String line = TextUtil.clean(message.getString());
+		double cd = PickaxeAbility.cooldownSeconds(line);
+		if (cd >= 0 && (PickaxeAbility.isPickaxeCooldownLine(line) || miningTool)) {
+			ability.syncRemaining(Math.round(cd * 1000), now()); // Hypixel's own number: exact
+			return;
+		}
 		boolean wasReady = ability.remaining(now()) == 0;
 		if (ability.onChat(line, now())) {
 			ConfigManager.markDirty();
@@ -92,6 +107,22 @@ public final class PickaxeModule extends Module implements TickListener, Message
 				Alerts.alert(ability.ability() + " is ready!", ChatFormatting.GREEN, true, true);
 			}
 		}
+	}
+
+	@Override
+	public boolean hideMessage(Component message, boolean actionBar) {
+		return !actionBar && hideCooldownMsg.get() && SkyblockContext.onSkyblock()
+				&& PickaxeAbility.cooldownSeconds(TextUtil.clean(message.getString())) >= 0;
+	}
+
+	/** The pickaxe ability clock (for Pickobulus Preview). */
+	public PickaxeAbility ability() {
+		return ability;
+	}
+
+	/** Holding a pickaxe or drill whose ability is Pickobulus (lore), or the last ability used was Pickobulus. */
+	public boolean holdingPickobulus() {
+		return pickobulusTool || (miningTool && "Pickobulus".equals(ability.ability()));
 	}
 
 	private static long now() {
@@ -106,7 +137,9 @@ public final class PickaxeModule extends Module implements TickListener, Message
 		ItemStack held = mc.player.getMainHandItem();
 		if (held != lastHeld) {
 			lastHeld = held;
-			drill = readDrill(held);
+			drill = readDrill(held); // also fills lore
+			miningTool = !lore.isEmpty() && dev.senlxng.skyblockmod.mining.Pickobulus.isMiningTool(lore);
+			pickobulusTool = miningTool && dev.senlxng.skyblockmod.mining.Pickobulus.inLore(lore);
 			if (drill != null) {
 				double f = drill.fraction();
 				if (f * 100 < lowFuel.get() && !fuelWarned) {
@@ -116,6 +149,15 @@ public final class PickaxeModule extends Module implements TickListener, Message
 					fuelWarned = false;
 				}
 			}
+		}
+		long soon = ability.remaining(now());
+		if (soon > 0 && soon <= soonSeconds.get() * 1000) {
+			if (!soonShown && soonWarning.get() && SkyblockContext.onSkyblock()) {
+				soonShown = true;
+				soonNote(mc, ability.ability() + " ready in " + Math.max(1, Math.round(soon / 1000.0)) + "s");
+			}
+		} else if (soon > soonSeconds.get() * 1000) {
+			soonShown = false; // armed again for the next cooldown
 		}
 		boolean show = SkyblockContext.onSkyblock() && (everywhere.get() || MiningState.onMiningIsland() || testMode);
 		long left = ability.remaining(now());
@@ -140,12 +182,26 @@ public final class PickaxeModule extends Module implements TickListener, Message
 		hud.setLines(lines, n, mc.font);
 	}
 
+	/** Subtle: a small grey subtitle for a second and a quiet tick, no chat line. */
+	private static void soonNote(Minecraft mc, String text) {
+		soonLast = text;
+		mc.gui.hud.setTimes(2, 18, 6);
+		mc.gui.hud.setTitle(Component.literal(""));
+		mc.gui.hud.setSubtitle(Component.literal(text).withStyle(ChatFormatting.GRAY));
+		if (mc.player != null) {
+			mc.player.playSound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_HAT.value(), 0.35f, 1.6f);
+		}
+	}
+
+	/** Last ready-soon note (smoke test). */
+	public static String soonLast = "";
+
 	private Drill readDrill(ItemStack stack) {
+		lore.clear();
 		ItemLore l = stack.get(DataComponents.LORE);
 		if (l == null) {
 			return null;
 		}
-		lore.clear();
 		for (Component c : l.lines()) {
 			lore.add(TextUtil.clean(c.getString()));
 		}

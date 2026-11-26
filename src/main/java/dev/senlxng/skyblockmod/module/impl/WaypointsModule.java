@@ -86,6 +86,8 @@ public final class WaypointsModule extends Module implements TickListener, World
 	private final double[] wy = new double[MAX_SHOWN];
 	private final double[] wz = new double[MAX_SHOWN];
 	private final FormattedCharSequence[] text = new FormattedCharSequence[MAX_SHOWN];
+	private final boolean[] textOnly = new boolean[MAX_SHOWN];
+	private final int[] textColor = new int[MAX_SHOWN];
 	private int shown;
 	private int ticks;
 	private boolean keyWasDown;
@@ -122,11 +124,14 @@ public final class WaypointsModule extends Module implements TickListener, World
 			return;
 		}
 		String line = TextUtil.clean(message.getString());
-		if (inquisitor.get() && line.contains("You dug out a Minos Inquisitor")) {
-			offerInquisitorShare();
+		if (inquisitor.get() && line.contains("You dug out a Minos Inquisitor") && !PartyAlertsModule.offersDianaShare()) {
+			offerInquisitorShare(); // Party Alerts (0.5.1) offers it for every Diana mob when it's on
 		}
 		if (!shared.get() || !SharedCoords.parse(line, !sharedAnyChat.get(), parsed)) {
 			return;
+		}
+		if (PartyAlertsModule.handlesLine(line)) {
+			return; // a Diana mob share: Party Alerts puts its own beacon there
 		}
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player != null && parsed.sender.equalsIgnoreCase(mc.player.getName().getString())) {
@@ -213,7 +218,7 @@ public final class WaypointsModule extends Module implements TickListener, World
 					break;
 				}
 				if (e.waypoint && e.island.equalsIgnoreCase(island)) {
-					n = put(n, me, maxSq, e.name, e.x, e.y, e.z, savedColor.get(), 0, now);
+					n = put(n, me, maxSq, e.name, e.x, e.y, e.z, savedColor.get(), 0, now, false);
 				}
 			}
 		}
@@ -221,7 +226,7 @@ public final class WaypointsModule extends Module implements TickListener, World
 			if (n >= MAX_SHOWN) {
 				break;
 			}
-			n = put(n, me, maxSq, w.name, w.x, w.y, w.z, w.color, w.expiresAt, now);
+			n = put(n, me, maxSq, w.name, w.x, w.y, w.z, w.color, w.expiresAt, now, w.textOnly);
 		}
 		for (int i = n; i < shown; i++) {
 			text[i] = null;
@@ -230,7 +235,7 @@ public final class WaypointsModule extends Module implements TickListener, World
 	}
 
 	private int put(int n, Vec3 me, double maxSq, String name, double x, double y, double z, int color,
-			long expiresAt, long now) {
+			long expiresAt, long now, boolean onlyText) {
 		// Saved spots are where you stood (feet); mark the block under them
 		double bx = Math.floor(x);
 		double by = Math.floor(y) - 1;
@@ -239,13 +244,15 @@ public final class WaypointsModule extends Module implements TickListener, World
 		if (d > maxSq) {
 			return n;
 		}
+		textOnly[n] = onlyText;
+		textColor[n] = onlyText ? color | 0xFF000000 : 0xFFFFFFFF;
 		WorldShapes.Marker m = markers[n];
 		m.color = color | 0xFF000000;
 		m.beamHeight = beam.get() ? (float) beamHeight.get() : 0;
 		wx[n] = bx;
 		wy[n] = by;
 		wz[n] = bz;
-		if (labels.get()) {
+		if (labels.get() || onlyText) {
 			String label = name + "  " + Math.round(Math.sqrt(d)) + "m";
 			if (expiresAt > 0) {
 				label += "  " + Math.max(0, (expiresAt - now) / 1000) + "s";
@@ -275,10 +282,12 @@ public final class WaypointsModule extends Module implements TickListener, World
 			double rx = wx[i] - cp.x;
 			double ry = wy[i] - cp.y;
 			double rz = wz[i] - cp.z;
-			ps.pushPose();
-			ps.translate(rx, ry, rz);
-			out.submitCustomGeometry(ps, type, markers[i]);
-			ps.popPose();
+			if (!textOnly[i]) {
+				ps.pushPose();
+				ps.translate(rx, ry, rz);
+				out.submitCustomGeometry(ps, type, markers[i]);
+				ps.popPose();
+			}
 			if (text[i] != null) {
 				// Far labels are pulled closer along the line of sight so they stay readable
 				double lx = rx + 0.5;
@@ -293,7 +302,7 @@ public final class WaypointsModule extends Module implements TickListener, World
 					dist = LABEL_MAX_DIST;
 				}
 				float scale = (float) Math.max(1, dist / 8); // about the same size on screen at any distance
-				WorldShapes.label(ps, out, cam, mc.font, text[i], lx, ly, lz, 0xFFFFFFFF, through, scale);
+				WorldShapes.label(ps, out, cam, mc.font, text[i], lx, ly, lz, textColor[i], through, scale);
 			}
 		}
 	}

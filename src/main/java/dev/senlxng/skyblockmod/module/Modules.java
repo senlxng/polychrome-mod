@@ -2,6 +2,12 @@ package dev.senlxng.skyblockmod.module;
 
 import dev.senlxng.skyblockmod.module.impl.BazaarOrdersModule;
 import dev.senlxng.skyblockmod.module.impl.BossBarModule;
+import dev.senlxng.skyblockmod.module.impl.PartyAlertsModule;
+import dev.senlxng.skyblockmod.module.impl.PartyHighlightsModule;
+import dev.senlxng.skyblockmod.module.impl.PartyModule;
+import dev.senlxng.skyblockmod.module.impl.EtherwarpModule;
+import dev.senlxng.skyblockmod.module.impl.DwarvenCarpetsModule;
+import dev.senlxng.skyblockmod.module.impl.PickobulusModule;
 import dev.senlxng.skyblockmod.module.impl.CaptureModule;
 import dev.senlxng.skyblockmod.module.impl.CommandHotkeysModule;
 import dev.senlxng.skyblockmod.module.impl.DebugOverlayModule;
@@ -29,6 +35,7 @@ import dev.senlxng.skyblockmod.module.impl.EventCalendarModule;
 import dev.senlxng.skyblockmod.module.impl.DianaModule;
 import dev.senlxng.skyblockmod.module.impl.EggHuntModule;
 import dev.senlxng.skyblockmod.module.impl.CraftFlipModule;
+import dev.senlxng.skyblockmod.module.impl.RawCraftCostModule;
 import dev.senlxng.skyblockmod.module.impl.SnipesModule;
 import dev.senlxng.skyblockmod.module.impl.NetWorthModule;
 import dev.senlxng.skyblockmod.module.impl.MinionModule;
@@ -77,8 +84,9 @@ import dev.senlxng.skyblockmod.module.impl.ScoreboardModule;
 import dev.senlxng.skyblockmod.module.impl.SkillTrackerModule;
 import dev.senlxng.skyblockmod.module.impl.SlayerTrackerModule;
 import dev.senlxng.skyblockmod.module.impl.ZoomModule;
-import dev.senlxng.skyblockmod.module.impl.FocusModeModule;
 import dev.senlxng.skyblockmod.module.impl.GlossyModule;
+import dev.senlxng.skyblockmod.module.impl.PowderMiningModule;
+import dev.senlxng.skyblockmod.module.impl.TooltipScrollModule;
 
 /** The list of all modules. Add one line here for every new module. */
 public final class Modules {
@@ -99,6 +107,7 @@ public final class Modules {
 		ModuleManager.register(new ItemFinderModule());
 		ModuleManager.register(new BazaarOrdersModule());
 		ModuleManager.register(new CraftFlipModule());
+		ModuleManager.register(new RawCraftCostModule()); // right under the Craft Flips line
 		ModuleManager.register(new SnipesModule());
 		ModuleManager.register(new NetWorthModule());
 		ModuleManager.register(new MinionModule());
@@ -139,7 +148,6 @@ public final class Modules {
 		ModuleManager.register(new EggHuntModule());
 		ModuleManager.register(new EndVisualsModule());
 		ModuleManager.register(new GlossyModule());
-		ModuleManager.register(new FocusModeModule());
 		ModuleManager.register(new MobHighlightModule());
 		ModuleManager.register(new ReduceMotionModule());
 		ModuleManager.register(new SlayerTrackerModule());
@@ -165,5 +173,14 @@ public final class Modules {
 		ModuleManager.register(new CooldownsModule());
 		ModuleManager.register(new StorageModule());
 		ModuleManager.register(new SessionModule());
+		ModuleManager.register(new PartyModule());
+		ModuleManager.register(new PartyAlertsModule());
+		ModuleManager.register(new PartyHighlightsModule());
+		ModuleManager.register(new EtherwarpModule());
+		ModuleManager.register(new DwarvenCarpetsModule());
+		ModuleManager.register(new PickobulusModule());
+		ModuleManager.register(new PowderMiningModule());
+		// Keep last: it cuts long tooltips after every other feature added its lines
+		ModuleManager.register(new TooltipScrollModule());
 	}
 }

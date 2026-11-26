@@ -2,7 +2,50 @@
 
 Client-side Fabric mod for Hypixel SkyBlock. Mod ID `polychrome`, package `dev.senlxng.skyblockmod`.
 
-## Versions (checked 2026-10-31)
+## How versions work (since 2026-11-20)
+
+Polychrome uses `MAJOR.MINOR.PATCH` version numbers, with `-alpha` / `-beta` while it is still being tested.
+
+- **`0.0.x` — Pre-Alpha:** everything built before 2026-11-20 (the old milestones M1–M42), grouped by feature area.
+  The old milestone numbers are kept inside each group so older notes and commits still make sense.
+- **`0.1.0-alpha`:** all of `0.0.1`–`0.0.10` bundled as the first playable Alpha.
+- **`0.1.1-alpha` and up:** the new roadmap (on 2026-11-20 the user asked to do `0.5.0-alpha`
+  next, so `0.1.2`–`0.4.1` stay planned and are done after it, in order), one version at a time (build, smoke test, user feedback, then the next one).
+- Every version we build sets `mod_version` in `gradle.properties`, so the jar is named after it,
+  e.g. `build/libs/polychrome-0.1.1-alpha+26.2.jar` (`+26.2` = the Minecraft version).
+
+### Overview
+
+| Version | What | Status |
+|---|---|---|
+| `0.0.1` | Core framework, config, Right Shift menu & HUD system (M1, M2, M3, M8, M12, M17, M18, M19, M20, M21, M22, M23, M26, M35) | ✅ built |
+| `0.0.2` | Garden (M27) | ✅ built |
+| `0.0.3` | Mining (M28) | ✅ built |
+| `0.0.4` | Combat & Slayer (M14, M25, M29, M38) | ✅ built |
+| `0.0.5` | Dungeons (M15, M16, M30, M41) | ✅ built |
+| `0.0.6` | Fishing & Foraging (M31, M32) | ✅ built |
+| `0.0.7` | Enchanting & Skills (Alchemy, Pets, Carpentry, Runes) (M33, M34) | ✅ built |
+| `0.0.8` | Economy, Item List & Price Cache (M4, M5, M9, M10, M13, M24, M36) | ✅ built |
+| `0.0.9` | Events & General QoL (M6, M11, M37, M39, M40) | ✅ built |
+| `0.0.10` | Visuals (Glossy Look & Focus Mode) (M7, M42) | ✅ built |
+| `0.1.0-alpha` | First Alpha baseline: all of `0.0.1`–`0.0.10` | ✅ baseline |
+| `0.1.1-alpha` | Command aliases (`/poly`, `/po`) & DPS fix | 🔨 built, waiting for feedback |
+| `0.1.2-alpha` | Own message highlight & Rainbow Purse | planned |
+| `0.2.0-alpha` | Item List UX & layout (13" MacBook Air, GUI Scale 4) | planned |
+| `0.2.1-alpha` | Item List Quick Market | planned |
+| `0.3.0-alpha` | User Bug Reporter | planned |
+| `0.3.1-alpha` | Profile Viewer | planned |
+| `0.4.0-alpha` | 3D island map: design sketch + base orbit viewer | planned |
+| `0.4.1-alpha` | 3D map: custom markers & quest NPC pins | planned |
+| `0.5.0-alpha` | Party Menu & state tracker | ✅ tested by the user |
+| `0.5.1-alpha` | Party activity alerts, waypoints & entity highlights | ✅ built |
+| `0.5.2-alpha` | Mining QoL: commissions, Pickobulus, Etherwarp, carpets; Focus Mode removed | ✅ done ("yes" 2026-11-22) |
+| `0.5.3-alpha` | Feedback round: Count fix, quiet events, text-only markers, grounded ring, item list compare/search/heads/tooltips, powder chests + worms, `/polychrome guide` | 🔨 built, waiting for feedback |
+| `0.5.4-alpha` | Raw Craft Cost on tooltips (plates / refined parts broken down to raw materials) | 🔨 built, waiting for feedback |
+| `0.6.x-beta` | Live Hypixel parser fixes & stabilisation | later |
+| `1.0.0` | First full public release | later |
+
+## Toolchain (checked 2026-10-31)
 
 | Thing | Version | Why |
 |---|---|---|
@@ -34,122 +77,15 @@ Licences: Skyblocker is LGPL-3.0, SkyHanni LGPL-2.1, Firmament GPL-3.0. We only 
   - Lowest BIN: `https://hysky.de/api/auctions/lowestbins` (Skyblocker's service) ✅
   - `moulberry.codes` (old NEU endpoint) is **down** (HTTP 525) ❌ — not used.
 
-## Milestones
+## 0.0.x — Pre-Alpha (M1–M42)
 
-Each milestone ends with: `./gradlew build` passes, how to test in-game, wait for feedback.
+Built 2026-10-31 .. 2026-11-19 in four rounds. Each old milestone ended with: `./gradlew build`
+passes, smoke test passes, how to test in-game, wait for feedback. The milestone texts below
+are unchanged; only their order changed (grouped by feature area instead of by date).
 
-### M1 — Project setup, module system, config, menu ✅
-- Gradle project, `fabric.mod.json`, client entrypoint.
-- `Module` base class + `ModuleManager` (register one line per module). Disabled modules have no listeners.
-- `Category` enum (General, HUD, Items, Visuals, Quests, Upcoming).
-- Settings: boolean, number slider, choice, colour, keybind (data only in M1; editors arrive with the modules that need them).
-- Config: `config/polychrome.json`, versioned, migration hook, saved on change (debounced, off the main thread).
-- Main menu on **Right Shift**: sidebar, module cards with toggle + gear, search box, Upcoming tab from a simple list.
-- Two real modules to prove the system: **Debug Overlay** (FPS + per-module timing, empty for now) and **HUD Edit Mode** placeholder.
+Planning notes kept from the rounds:
 
-### M2 — SkyBlock context, HUD framework, debug timings ✅
-- `SkyblockContext`: on SkyBlock, co-op, island (enum + raw name), zone, server, profile, purse,
-  bits, motes, SkyBlock level, date/time, objective. Sidebar every 10 ticks, tab list every 20,
-  re-read right away on server switch. `LocationListener` for island changes.
-- Parsers (`ScoreboardParser`, `TabListParser`, `TextUtil`) are plain Java and never throw on bad
-  input; reading errors are logged once (`QuietLog`) and the last good values stay.
-- Unit tests with sample text in `src/test/resources/samples`. **Note:** the samples are written
-  from known Hypixel formats, not captured live yet — capture real ones on Hypixel and add them.
-- `HudElement` base + `TextBoxElement`; positions saved per module under `"hud"` in the config.
-- HUD edit mode (menu button or an unbound key): drag, snap, scroll to scale, right-click reset,
-  arrow-key nudge, Reset all.
-- Debug Overlay = two movable boxes: Timings and SkyBlock data. Config v2 migration moves the old
-  "corner" setting into the new HUD position.
-- Smoke test feeds a fake Hypixel-style scoreboard/tab list through the real reading code and
-  drags a HUD element to check snapping.
-
-### M3 — Skill progress + XP/hour (spec 4.1) ✅
-- `ActionBarParser`: "+X Skill (cur/needed)" with k/M/B, "(45.2%)" and maxed "(total)" forms.
-- `TabListParser` reads the Skills widget ("Farming 55: 45.2%", roman numerals, "MAX").
-- `Skill` enum with XP tables (standard 0–60, Runecrafting, Social); level is worked out from
-  the "needed" number, tab list fills gaps.
-- `SkillTracker` counts XP from how much the progress number rose (Hypixel repeats the same
-  action bar message), handles level-ups, guards against misread spikes.
-- `XpRate`: rolling window of active time (default 5 min), pauses after 60 s idle, ring buffer,
-  no allocations. Reset key.
-- Skill Tracker HUD box (movable in edit mode): skill + level, %, bar, XP, XP/h, time to next level.
-- `MessageListener` added to the module system (one Fabric chat listener for all modules).
-- **Note:** action bar samples are from known Hypixel formats; check on Hypixel.
-### M4 — Item prices in tooltips (spec 4.2) ✅
-- Endpoints (tested 2026-11-01): Hypixel bazaar (gzip, ~0.5 MB, 60 s), hysky.de lowest BIN
-  (60 s), Coflnet `/api/prices/neu` as the average (10 min; it is cached 10 min server-side).
-  Not used: moulberry.codes (down, HTTP 525), hysky.de averages (404), lb.tricked.dev (works,
-  kept as a fallback idea).
-- `PriceKeys` maps an item to each source's name (pets `LVL_100_LEGENDARY_X` / `X;4`, books
-  `ENCHANTMENT_X_5`, runes `X_RUNE_1` / `RUNE_X_1`); `ItemKeyReader` reads `custom_data`.
-- `PriceParsers` stream the JSON (bazaar order books are skipped, never built in memory).
-- `PriceService`: one background thread, `HttpClient` created off the game thread, 30 s
-  timeouts, exponential backoff up to 10 min, logged once, disk cache loaded at start,
-  maps swapped whole (no locks). Off Hypixel only one startup fetch.
-- Tooltip: keys cached per stack (weak identity map), lines cached until item / count /
-  Shift / prices / settings change. `TooltipListener` added to the module system.
-- Smoke test checks real prices for four items, also on real ItemStacks inside a test world
-  (added in M5).
-### M5 — Item list panel (spec 4.3) ✅
-- Data: Hypixel `/v2/resources/skyblock/items` for the list (official, 5,682 items, ~1.9 MB
-  gzip, daily, cached gzipped). NEU repo files per item for recipes, fetched on click, cached
-  a week; ids are checked against a safe pattern before being used as file names.
-- `LegacyMaterials`: Hypixel's 1.8 material names + damage (327 used) -> modern items
-  (colours, woods, flowers, skulls, discs, renames). Hypixel `item_model` used when the
-  resource pack has it (checked against the missing model, rebuilt on resource reload).
-- `ItemSearch`: words over pre-lowercased name/id/category, `@rarity` / `@category` filters,
-  results cached per query.
-- Panel: per-screen Fabric events (re-registered on each init, Fabric clears them),
-  container position read via VarHandle (26.x keeps Mojang names, no mixin), virtualised
-  grid (only visible rows), ItemStacks built lazily once, info view with recipe grid / forge
-  inputs, ingredient navigation with history. Attach on open: ~0.06 ms.
-- Keys: O toggles (setting), Ctrl+F search, Backspace back; typing never triggers inventory keys.
-- Creative inventory is skipped (it has its own search; Hypixel never uses creative).
-### M6 — NPC + quest highlighting (spec 4.4) ✅
-- NPCs: fake players with UUID version 2 (plus villagers), named by the top name stand
-  above them; mob tags ("[Lv5] … ❤") and "CLICK" lines are ignored (`NpcNames`).
-- Line of sight, twice over: markers use depth-tested `RenderTypes.lines()` and
-  `Font.DisplayMode.NORMAL` text via `LevelRenderEvents.COLLECT_SUBMITS`, and an NPC is only
-  marked after a raycast (`ClipContext.Block.VISUAL`, glass is see-through) reaches its head
-  or middle. Smoke test: villager in view marked, villager behind a stone wall not.
-- Scan every 10 ticks, sight checks every 5, fixed arrays; shapes are reusable renderers.
-- `NpcLocations`: learned per island, saved in the module's config `data`, max 500,
-  `/polychrome waypoint …` client command (Brigadier, Fabric client commands; not `/pc`,
-  which is Hypixel's party chat). Waypoint pole + label (depth-tested) and a HUD arrow box.
-- Quest Tracker: scoreboard "Objective" block (up to 3 wrapped lines) and "Slayer Quest" block,
-  objective changes count as done, chat "OBJECTIVE COMPLETE" / "SLAYER QUEST …" lines.
-  **Note:** chat formats are from memory of Hypixel; check them live.
-- New module hooks: `WorldRenderListener`, `Module.saveData/loadData`.
-### M7 — End visuals (spec 4.5) ✅
-- Active when `SkyblockContext.island() == THE_END` (setting "Any End world" for single player).
-- Darker world: mixin at the end of `LightmapRenderStateExtractor.extract` scales sky factor and
-  ambient colour by the brightness setting, block light by half as much (torches and lit mobs
-  stand out); the vanilla lightmap shader does the rest. Eased in/out over ~0.5 s. No gamma.
-- Pink mobs: mixin on `LivingEntityRenderer.extractRenderState` marks hostile mobs (Fabric
-  `RenderStateDataKey`) and raises their block light; `PinkGlowLayer` (registered with Fabric's
-  layer callback) draws the model again with `RenderTypes.eyes` + a white texture in the glow
-  colour, like enderman eyes: additive, depth-tested, no outline. Multiplying the model colour
-  was tried first and dropped: it can't brighten black textures (endermen).
-- Iris: `IrisApi.isShaderPackInUse()` via reflection; with a pack on it pauses and posts one
-  chat notice (setting to try anyway). Not tested with Iris here (not installed in dev).
-- Smoke test: End dimension, two endermen, world light 55%, both glowing; screenshots before/after.
-### M8 — Polish and compatibility ✅
-- `./gradlew runSmokeTest -Pcompat` adds Sodium 0.9.2, Lithium 0.25.3, ImmediatelyFast 1.16.5
-  and Iris 1.11.4 from Modrinth's Maven (`localRuntime`, dev only). All checks pass with and
-  without the Complementary Reimagined shader pack (results in the README).
-- Iris finding: the pink glow layer works under shaders, the lightmap darkening has no visible
-  effect, so with a pack on End Visuals skips only the darkening (notice once; setting to force).
-- Costs measured in the smoke test (README "What it costs"); End Visuals' Iris check is cached
-  for a second (also fixed an overflow that stopped the check from running).
-- Item list: info view text, price lines, counts and vanilla ingredient stacks are built once
-  and reused; grid header text only rebuilt when numbers change.
-- Settings: real dropdown for choices and a colour picker (saturation/brightness square, hue
-  bar, swatches, hex box, preview), kept inside the panel. HSV maths unit-tested.
-- Smoke test made robust: fixed facing for the NPC wall scene, no pause on lost focus,
-  settings restored at the end.
-- Spark how-to in the README; Polychrome's own profiler (Debug Overlay) covers per-module cost.
-
-## Round 2 (planned 2026-11-01)
+**Round 2 (planned 2026-11-01)**
 
 Ten new features, grouped so each milestone is testable on its own. Same rules as before:
 client-side only, every feature is a module (or setting) in the Right Shift menu, nothing that
@@ -168,71 +104,72 @@ Decisions made while planning:
   Lithium, ImmediatelyFast, Iris).
 - New menu categories: **Dungeons**, **Slayer**, **Utilities**.
 
-### M9 — Item list upgrades (items 1, 2) ✅
-- Left edge drag: grab zone 6 px around the line (turns accent pink, `RESIZE_EW` cursor),
-  Fabric `allowMouseDrag`/`allowMouseRelease`; a missed release is caught by checking the
-  mouse button each frame. Width saved only on release as "List width" (5–40 columns). The
-  panel is right-aligned and never covers the container; dragged to the limit = 40 = "fill".
-- Tooltips: the list stack's lore is replaced by the NEU item file's `lore` (`LegacyText`
-  splits "§" codes, 1.8 rules: a colour resets bold etc.) plus the id line. The file is
-  requested after the mouse rests 250 ms on an item (sweeping downloads nothing), cached a
-  week; full stacks cached per id (max 512) and dropped with the other stack caches. Recipe
-  slots in the info view get the same tooltip. Setting "Full tooltips". Price lines still
-  come from Item Prices.
-- Smoke test steps 25–29: press on the edge, move and release in three steps with ~40
-  ticks of frames in between (like a real drag), check columns and saved setting; hover the
-  first "hyperion" result, wait for its NEU file, check the description; bazaar items as
-  ×64 in tooltips. Screenshots `item-list-narrow` / `item-tooltip`; width restored after.
-- Fixes after the user's first test: (1) dragging didn't work in game: the panel ended the
-  drag on any frame where `MouseHandler.isLeftPressed()` was false, but Minecraft only
-  updates that with no screen open, so it always cancelled. Now only the release event
-  ends a drag. The old smoke test did press/move/release in one call with no frames in
-  between, so it missed this. (2) Shift showed no stack price in the item list (its items
-  are single): bazaar items now get a 64-stack for the tooltip (`ItemStacks.asStack`,
-  cached per id, cleared on new prices), so Item Prices' Shift line works there.
+**Round 3: follow-ups (started 2026-11-01, no new features)**
 
-### M10 — Item info: stats + enchants (item 3) ✅
-- `iteminfo/ItemInfo` (pure): stats from plain lore lines ("Damage: +260 (+20)" -> Dmg +260;
-  27 known stat names with short labels and Hypixel colours), item type from the rarity line
-  at the bottom of the lore (handles "a MYTHIC DUNGEON SWORD a" with obfuscated chars,
-  VERY SPECIAL), enchant summary (ultimate first, max level marked), missing slots.
-- `iteminfo/EnchantData` (pure): `src/main/resources/polychrome/item_info.json` = short
-  names + max levels (~110 enchants), optimal slots per type ("a|b" alternatives, "turbo_*"
-  prefix, "ultimate" = any ultimate), `same_as` (LONGSWORD -> SWORD, DRILL -> PICKAXE...).
-  A copy in `config/polychrome/item_info.json` replaces it (read on module enable).
-- `ItemInfoModule` (Items, registered before Item Prices so its line sits above prices):
-  info read once per stack (weak map), tooltip lines cached per stack until settings change,
-  held-item `TextBoxElement` rebuilt only when the main-hand stack object changes (checked
-  every 4 ticks). Settings: enchants in tooltip, stats in tooltip (off), show missing (off),
-  held item box, only on SkyBlock, background, accent.
-- Smoke test steps 28–29: Hyperion-like stack (custom_data id + enchant levels + lore)
-  through the real tooltip hook, with and without "missing"; held in hand -> box shown,
-  screenshot `held-item`. Unit tests: 5 (stats, type, built-in data, enchants/missing,
-  broken data). **Note:** lore format and enchant ids unverified on live Hypixel; max levels
-  and optimal lists are from general knowledge and may need corrections.
+**Round 4: backlog in phases (started 2026-11-01)**
 
-### M11 — Utilities: fullbright, zoom, command hotkeys (items 5, 7) ✅
-- New category **Utilities**.
-- **Fullbright** (off by default): `utilities/Fullbright.apply` runs in the existing lightmap
-  mixin after End Visuals: night vision intensity and lightmap brightness raised to the
-  strength, darkness effect faded. Only the per-frame `LightmapRenderState`; the Brightness
-  option is never written. Toggle key (unbound) flips "On"; Iris pack -> notice once.
-- **Zoom** (on, key C): `utilities/Zoom` + 2 new mixins (allowed: Fabric has no FOV or
-  in-game scroll event). `CameraMixin` (`@ModifyReturnValue` on `Camera.calculateFov`)
-  divides the FOV by the eased zoom (frame-rate independent exponential, ~0.25 s).
-  `MouseHandlerMixin`: `onScroll` HEAD cancels and changes zoom ×1.25/×0.8 (1.5–50) while
-  held; `turnPlayer` HEAD scales `accumulatedDX/DY` by 1/zoom. Key read with
-  `InputConstants.isKeyDown`, only with no screen open.
-- **Command Hotkeys** (on, all unbound): wardrobe, pets, storage, equipment, bz, sbmenu.
-  Edge-triggered in the tick, no screen open, SkyBlock only (setting), `sendCommand` once,
-  500 ms minimum gap.
-- Smoke test steps 32–37: midnight, screenshots `night-off` / `night-fullbright`, lightmap
-  night vision ≥ 0.99; zoom held -> FOV < 1/3.5, screenshot `zoom`, released -> FOV back;
-  hotkey press sent, second within 0.5 s blocked. Unit tests: easing (60 vs 240 FPS),
-  no-smooth jump, zoom range.
-- **Note:** `/equipment` and `/sbmenu` written from memory; check on Hypixel.
+Shared systems first, then one category per phase; each phase ends with "what was added +
+how to test" and waits for the user's feedback.
 
-### M12 — Custom scoreboard + boss bar (items 6, 8) ✅
+### 0.0.1 — Core framework, config, Right Shift menu & HUD system ✅
+
+Module system, config, menu and search, SkyBlock reading, HUD boxes, shared systems (waypoints, chat, world shapes), status/capture tools, robustness and compatibility.
+
+#### M1 — Project setup, module system, config, menu ✅
+- Gradle project, `fabric.mod.json`, client entrypoint.
+- `Module` base class + `ModuleManager` (register one line per module). Disabled modules have no listeners.
+- `Category` enum (General, HUD, Items, Visuals, Quests, Upcoming).
+- Settings: boolean, number slider, choice, colour, keybind (data only in M1; editors arrive with the modules that need them).
+- Config: `config/polychrome.json`, versioned, migration hook, saved on change (debounced, off the main thread).
+- Main menu on **Right Shift**: sidebar, module cards with toggle + gear, search box, Upcoming tab from a simple list.
+- Two real modules to prove the system: **Debug Overlay** (FPS + per-module timing, empty for now) and **HUD Edit Mode** placeholder.
+
+#### M2 — SkyBlock context, HUD framework, debug timings ✅
+- `SkyblockContext`: on SkyBlock, co-op, island (enum + raw name), zone, server, profile, purse,
+  bits, motes, SkyBlock level, date/time, objective. Sidebar every 10 ticks, tab list every 20,
+  re-read right away on server switch. `LocationListener` for island changes.
+- Parsers (`ScoreboardParser`, `TabListParser`, `TextUtil`) are plain Java and never throw on bad
+  input; reading errors are logged once (`QuietLog`) and the last good values stay.
+- Unit tests with sample text in `src/test/resources/samples`. **Note:** the samples are written
+  from known Hypixel formats, not captured live yet — capture real ones on Hypixel and add them.
+- `HudElement` base + `TextBoxElement`; positions saved per module under `"hud"` in the config.
+- HUD edit mode (menu button or an unbound key): drag, snap, scroll to scale, right-click reset,
+  arrow-key nudge, Reset all.
+- Debug Overlay = two movable boxes: Timings and SkyBlock data. Config v2 migration moves the old
+  "corner" setting into the new HUD position.
+- Smoke test feeds a fake Hypixel-style scoreboard/tab list through the real reading code and
+  drags a HUD element to check snapping.
+
+#### M3 — Skill progress + XP/hour (spec 4.1) ✅
+- `ActionBarParser`: "+X Skill (cur/needed)" with k/M/B, "(45.2%)" and maxed "(total)" forms.
+- `TabListParser` reads the Skills widget ("Farming 55: 45.2%", roman numerals, "MAX").
+- `Skill` enum with XP tables (standard 0–60, Runecrafting, Social); level is worked out from
+  the "needed" number, tab list fills gaps.
+- `SkillTracker` counts XP from how much the progress number rose (Hypixel repeats the same
+  action bar message), handles level-ups, guards against misread spikes.
+- `XpRate`: rolling window of active time (default 5 min), pauses after 60 s idle, ring buffer,
+  no allocations. Reset key.
+- Skill Tracker HUD box (movable in edit mode): skill + level, %, bar, XP, XP/h, time to next level.
+- `MessageListener` added to the module system (one Fabric chat listener for all modules).
+- **Note:** action bar samples are from known Hypixel formats; check on Hypixel.
+
+#### M8 — Polish and compatibility ✅
+- `./gradlew runSmokeTest -Pcompat` adds Sodium 0.9.2, Lithium 0.25.3, ImmediatelyFast 1.16.5
+  and Iris 1.11.4 from Modrinth's Maven (`localRuntime`, dev only). All checks pass with and
+  without the Complementary Reimagined shader pack (results in the README).
+- Iris finding: the pink glow layer works under shaders, the lightmap darkening has no visible
+  effect, so with a pack on End Visuals skips only the darkening (notice once; setting to force).
+- Costs measured in the smoke test (README "What it costs"); End Visuals' Iris check is cached
+  for a second (also fixed an overflow that stopped the check from running).
+- Item list: info view text, price lines, counts and vanilla ingredient stacks are built once
+  and reused; grid header text only rebuilt when numbers change.
+- Settings: real dropdown for choices and a colour picker (saturation/brightness square, hue
+  bar, swatches, hex box, preview), kept inside the panel. HSV maths unit-tested.
+- Smoke test made robust: fixed facing for the NPC wall scene, no pause on lost focus,
+  settings restored at the end.
+- Spark how-to in the README; Polychrome's own profiler (Debug Overlay) covers per-module cost.
+
+#### M12 — Custom scoreboard + boss bar (items 6, 8) ✅
 - Vanilla elements swapped with Fabric `HudElementRegistry.replaceElement` (SCOREBOARD,
   BOSS_BAR), registered once from the module constructors; the wrapper calls vanilla
   whenever our version isn't showing / the module is off.
@@ -259,28 +196,158 @@ Decisions made while planning:
   Unit tests: 5 (cleanKeepColors, formatter with/without quest section, empty, boss tags).
 - **Note:** slayer tag formats and "Spawned by" placement written from memory; live check.
 
-### M13 — Bazaar orders overlay (item 4) ✅
-- `bazaar/BazaarOrders` (pure + Gson): orders (type, item, amount, filled, price per unit),
-  max 40. Manage Orders menu items ("BUY/SELL <item>", lore "Order/Offer amount: Nx",
-  "Filled: a/b", "Price per unit: X coins") replace the whole list. Chat: Buy Order / Sell
-  Offer Setup (price = total / amount), "... was filled!", "Claimed Nx ... bought for X
-  each" / "Claimed X coins from selling Nx ... at X each" (partial claims shrink the order),
-  "Cancelled! Refunded Nx <item> ... Sell Offer", "Cancelled! Refunded X coins ... Buy
-  Order" (no item: matched by unfilled cost within 1%). Saved in the module's config data.
-- `BazaarOrdersModule` (Items): `TextBoxElement` window (movable), rebuilt on order /
-  price / setting changes. Outbid: buy order < bazaar sell price (highest buy order);
-  undercut: sell offer > bazaar buy price (lowest offer); 0.05 coin tolerance. Item name ->
-  id via new `ItemDb.byName`. Bazaar menus = container title contains "Bazaar"; Manage
-  Orders = "Bazaar Orders" (read every 10 ticks while open, only once items arrived).
-  "Orders: On/Off" vanilla `Button` above the menu (leftPos/topPos via VarHandle) only
-  flips the "Show window" setting; window also drawn on top of Bazaar menus
-  (`ScreenEvents.afterExtract`). Toggle key (unbound).
-- Smoke test steps 42–44: chat setup ×2 + filled -> 2 orders, "Filled" and "Outbid" (a
-  1-coin buy order) in the window; fake "Your Bazaar Orders" chest menu -> list replaced
-  (filled 32, SELL), button present; screenshot `bazaar-orders`; cleaned up. Unit tests: 5.
-- **Note:** every chat line and the menu lore are from memory; capture live ones.
+#### M17 — Polish and compatibility, round 2 ✅
+- `-Pcompat` (Sodium 0.9.2, Lithium 0.25.3, ImmediatelyFast 1.16.5, Iris 1.11.4): all 30
+  checks pass, all four mixins apply. With Complementary Reimagined: all pass after a test
+  timing fix (the secret test now starts its "new run" one step after rebuilding the room;
+  at ~25 FPS the old room was recognised again before the server rebuilt it).
+- Boss Bar per tick 15–27 µs -> 5–7 µs: labels cached per bar (rebuilt only when the name
+  object or whole percent changes) and the slayer-boss entity scan only runs during a slayer
+  quest (or while a found boss is being followed).
+- Menu: with 9 categories the sidebar ran under "Edit HUD" / the footer on short windows.
+  Now the Upcoming tab is hidden while `UpcomingFeatures.LIST` is empty and rows shrink to
+  fit (20 px down to 12 px). Smoke test screenshots `menu-items/hud/dungeons/utilities`.
+- README compatibility + costs updated; STYLE has a "Round 2 elements" section.
+- Live samples: none captured yet (see M18's capture command).
 
-### M14 — Slayer tracker (item 9) ✅
+#### M18 — Live capture + layout tidy ✅
+- **Capture** module (General, on) + `/polychrome capture`: `debug/Capture` writes (on a
+  background thread) `config/polychrome/captures/capture-<date>-<time>.txt` with context,
+  sidebar and tab list (colour codes kept via `LegacyText`), last action bar, last 60 game
+  messages (`debug/CaptureLog`, fed from `ModuleManager.fireGameMessage`; player chat isn't
+  included), boss bars, armor-stand name tags within 32 blocks, held item (name, lore, full
+  custom data), open menu items (custom data cut at 400 chars) and the dungeon map's colour
+  histogram + layout. A capture key (unbound) works with menus open (raw key state).
+- New default HUD layout (no overlaps at ~480×270 GUI): Skill Tracker top right, Scoreboard
+  right middle, Held Item bottom right; Bazaar Orders 0.05, Quests 0.4, Slayer Tracker and
+  Run Profit 0.78 on the left (never shown together); Dungeon Map top left (Bazaar Orders
+  hides in dungeons); Waypoint arrow 0.16 below the boss bar. Config v3 migration moves boxes
+  still exactly at their old default (scale 1) and keeps moved ones (unit-tested).
+- Smoke test: vanilla tutorial popup off; capture checked with the Gold Chest menu open
+  (title, Recombobulator custom data, essence, cost) and the file written (then deleted);
+  the HUD drag test turns off every other HUD module while it drags (boxes kept landing in
+  the corner it grabs) and resets their boxes after.
+
+#### M19 — Status + dungeon defaults fix ✅
+- `debug/Seen`: one timestamp per kind of Hypixel text, marked where each reader succeeds
+  (scoreboard, tab area, objective, slayer quest, skill XP, item ids, prices, boss bar, slayer
+  chat, slayer tag, bazaar chat, Manage Orders, dungeon map, secrets action bar, reward
+  chest). `/polychrome status` lists them with ✔ + time or ✖ "not yet". The smoke test
+  checks that every reader it exercised is marked.
+- Bug fix: the map's per-room secret counts and Run Profit's loot were only fed by Dungeon
+  Secrets, which is off by default. "x/y Secrets" is now read once per message in
+  `DungeonState.actionBar` (cached by message identity, so the map and Dungeon Secrets don't
+  count it twice); Dungeon Map listens to the action bar itself; loot tracking moved to Run
+  Profit ("Loot picked up" setting).
+
+#### M20 — Testing guide ✅
+- `docs/TESTING.md`: a beginner-friendly Hypixel checklist per feature (where, what to do,
+  what you should see, what to send if not), plus how to use status and captures.
+
+#### M21 — Small upgrades ✅
+- Dungeon map: checkmarks Hypixel draws in a big room's gap (right gap, gap below, 2×2
+  middle) are found (`gapCheck` / `gapWhere`), count for the room and are drawn there.
+- Dungeon map arrows pointed backwards: map marker rotation is yaw / 22.5 with yaw 0 =
+  south, so the up-pointing arrow needs +180° (`DungeonMap.markerAngle` / `yawAngle`,
+  unit-tested). In real dungeons your own arrow is drawn every frame from your interpolated
+  position and view yaw; the map item's marker for you is skipped.
+- Bazaar Orders: "To claim" line (coins from filled sell offers before tax, items from buys).
+- Slayer Tracker: "Zombie Slayer LVL 6 - Next LVL in 50,000 XP!" / "LVL MAXED OUT!" parsed
+  per type; window shows level, XP to next and ~bosses at the current tier.
+- Menu search also matches setting names ("missing enchants" -> Item Info); smoke-tested.
+
+#### M22 — Robustness ✅
+- A module that throws is still turned off, but now the player gets one chat notice per
+  module and session, and `/polychrome status` lists it (`ModuleManager.failedModules`).
+  Smoke test: Zoom made to "fail" -> off + listed + notice, then back on.
+- `ItemDb.byName` falls back to the name without leading symbols ("◆ Snake Rune I"), so
+  slayer drops and bazaar items written that way get prices (unit-tested).
+- Settings pages have a two-click **Reset** (first click arms for 3 s); smoke-tested.
+- Readers checked against known variants (Piggy:, Rift ф/Motes, Objectives,
+  "LVL MAXED OUT"): already covered.
+
+#### M23 — Safety + cost ✅
+- Before an older config is upgraded, the old file is kept as `polychrome.json.v<N>.bak`
+  (`ConfigManager.backupBeforeUpgrade`, unit-tested). The v3 layout migration is the first
+  that rewrites user data, so this protects existing setups.
+- Skill Tracker 5–19 µs/tick -> 1.2–2.5: the box text is only rebuilt when the shown
+  numbers change (key over skill, level, XP, session XP, paused, XP/h to 10s, settings).
+
+#### M26 — Phase 1: core systems ✅
+- `render/WorldShapes`: lines, boxes, `Marker` (box + beam, own colour), labels; a
+  through-walls line style (vanilla lines pipeline, `CompareOp.ALWAYS_PASS`, no depth write).
+- Waypoints: `waypoint/Waypoint`, `WaypointService` (temporary, per source, expire, cleared on
+  island change), `SharedCoords` (party "x: y: z: note" parser, pure). **Waypoints** module
+  draws saved spots (NpcLocations) + temporary ones; through blocks by default (places only);
+  far labels pulled to 24 blocks and scaled. Share key / `/polychrome share [note]`;
+  Inquisitor dig -> clickable suggestion. NPC Highlights no longer draws waypoints itself.
+- Chat: messages now go through Fabric `ALLOW_GAME` (readers first, then
+  `ChatFilterListener`s may hide) and `MODIFY_GAME` (timestamps). `chat/ChatRules` (text or
+  `regex:`), `chat/BuiltInFilters`; **Chat** module + `/polychrome filter ...`.
+- `ui/ContainerAccess` (leftPos/topPos/size/hoveredSlot VarHandles; Item List and Bazaar
+  Orders now use it). **Safeguards** (Inferno Minion Fuel, Fabric allowMouseClick/allowKeyPress).
+  **Item Finder** (`itemfind/ItemQuery`, per-slot identity cache). **Party Finder**
+  (`dungeon/PartyFinder`, missing classes tooltip).
+- Not yet (later phases): Diana burrow guesses (needs particle data), Garden pest and egg
+  hunt waypoints (their phases feed `WaypointService`), custom tab list.
+
+#### M35 — Menu: groups and smart search ✅
+- `Category` has a group (sidebar headings Basics / Activities / Combat), a one-line blurb and
+  the islands it fits (`usefulOn`, `forIsland`): a dot marks them, and the menu opens on the
+  island's tab after you move. Sidebar rows are fixed (14 px) and scroll (bar + fade) instead
+  of squashing into the Edit HUD button; each tab shows its module count.
+- Title line above the cards ("Items  5 of 5 on · ..." or "3 results").
+- `ui/MenuSearch` (pure, unit-tested): every word must match; scored name > keyword/command >
+  tab > setting name > description > setting description; one-typo tolerance on names;
+  nickname/command table per module id. Results sorted by score, show their tab and why they
+  matched; a setting hit opens settings scrolled to that setting, which flashes. Typing
+  anywhere focuses search, Ctrl+F, Enter = top result, Esc clears.
+
+### 0.0.2 — Garden ✅
+
+Farming tracker, pests, visitors, composter, Jacob's contests, farming fortune.
+
+#### M27 — Phase 2: Garden ✅
+- Shared: `SkyblockContext.tabLine/tabIndented/tabVersion` (cleaned tab lines; indented =
+  widget content), `garden/GardenState` (tab widgets re-read only when the tab changes; pests
+  per plot from chat + tab + scoreboard; Garden XP/hour from chat), `price/ItemValue` (price by
+  id/name/book; Slayer Tracker uses it too), `hud/BarBoxElement` (text lines with progress
+  bars), `ui/Alerts` (chat + title + ping, last 8 kept).
+- Pure readers (unit-tested): `Crop`, `GardenPlots` (5×5 grid of 96, plot numbers),
+  `GardenTab` (Pests/Composter/Visitors/Jacob's/Stats widgets), `PestChat`, `VisitorOffer`,
+  `MenuProgress` (milestone / Garden level lore), `JacobContest` (xx:15 schedule, sidebar,
+  records), `CropCounter` (tool "mined_crops"/"farmed_cultivating"), `Fortune` (lore lines,
+  upgrade ranking).
+- Modules (new Garden category): Farming Tracker (+ Speed & Angles box), Pests (pest beams via
+  WaypointService, pest glow via Mob Highlights), Visitors, Composter, Jacob's Contest, Farming
+  Fortune. Slayer box hides in the Garden. Default box spots chosen so they don't overlap.
+- Unverified live (formats written from memory): tab widget lines, pest chat wording,
+  visitor lore, crop milestone / Garden level lore, contest sidebar, tool counter keys.
+
+### 0.0.3 — Mining ✅
+
+Commissions, powder, mining events, Crystal Hollows, fossils, gemstones, pickaxe/drill.
+
+#### M28 — Phase 3: Mining ✅
+- Shared: `skyblock/TabWidget` (any widget's lines by title), `mining/MiningState` (Commissions +
+  Powders widgets), `mining/ZoneMap` (learned zone centres per island, saved in Commissions'
+  data; learned on every island for later features), `ui/Direction` (arrows; NPC Highlights uses it).
+- Pure readers (unit-tested): `MiningTab`, `CommissionPlaces`, `MiningEvent`, `PickaxeAbility`
+  (cooldown learned from used/available chat), `Drill` (fuel + parts lore), `FossilSolver`
+  (adjacency + checkerboard heuristic; real fossil shapes not built in).
+- Modules (new Mining category): Commissions (+ beam via WaypointService "commission"), Powder
+  Tracker, Mining Events (+ party key), Crystal Hollows (source "ch", cleared on server change;
+  party coords received in CH stay as "ch"), Fossil Helper, Gemstone Highlight (sweep 2 slices
+  per tick, exposed-to-air blocks only, depth-tested lines), Pickaxe & Drill. Slayer box also
+  hides on mining islands. Smoke drag test parks the Debug Overlay's second box.
+- Unverified live: widget lines, event sidebar lines, ability chat, drill lore, Fossil
+  Excavator item names ("Dirt", "Fossil"), gem glass colours for Citrine/Peridot/Onyx/Aquamarine.
+
+### 0.0.4 — Combat & Slayer ✅
+
+Slayer tracker, mob highlights, boss fight, DPS, drop log, bestiary, slayer health ring.
+
+#### M14 — Slayer tracker (item 9) ✅
 - New category **Slayer**.
 - `slayer/SlayerType`: six bosses with base XP and coin cost per tier (Riftstalker = motes,
   0 coins; Sven/Voidgloom/Inferno have 4 tiers), "Revenant Horror IV" / "Atoned Horror"
@@ -299,7 +366,40 @@ Decisions made while planning:
   Unit tests: 5 (quest names/tables, kills+drops+profit, drop grace, active time, save).
 - **Note:** chat formats, XP and cost tables from memory; check live.
 
-### M15 — Dungeons: map (item 10, part 1) ✅
+#### M25 — Priority: Ice Walkers + skill milestone ✅
+- `highlight/MobGlow` (entity id -> boxed colour, swapped in once per scan) + `visuals/GlowLayer`
+  (was PinkGlowLayer; a highlight colour wins over the End tint). Mixin calls `MobGlow.mark`.
+- **Mob Highlights** module: name-tag rules (`highlight/MobRules`, pure): Ice Walker (cyan,
+  Dwarven Mines only), rare mobs (gold + chat alert once per mob), slayer minibosses (red),
+  your list (`/polychrome highlight add|remove|list`). Mob under a stand = closest sideways
+  with the stand 0–3 blocks above its head; mobs carrying their own name count too.
+- Skill Tracker 4th line "3h 05m to 50" (`Skill.nextMilestone`, `Skill.xpToReach`, real caps
+  Foraging 54, Fishing/Alchemy/Carpentry 50). Only while XP comes in.
+
+#### M29 — Phase 4: Combat / Slayer ✅
+- Shared: `bossbar/SlayerBoss` (your boss tag; one cached search every 10 ticks for Boss Bar
+  and Boss Fight), `combat/` pure readers: `CombatText` (RNG meter chat + menu lore, rare
+  drops, damage numbers), `BossMechanics` (tag -> tip/urgent), `KillTimes`, `Bestiary`
+  (names, progress, kill countdown; menu read with garden `MenuProgress`).
+- Slayer Tracker: RNG meter line (saved per slayer). New: Boss Fight (Slayer), DPS, Drop Log
+  (`/polychrome drops [clear]`), Bestiary (new Combat category). XP/hour and boss kills were
+  already in Slayer Tracker; miniboss highlight in Mob Highlights (M25).
+- Unverified live: RNG meter chat/menu text, drop line variants, damage tag symbols, boss
+  mechanic tags, Bestiary menu titles/lore.
+
+#### M38 — Slayer Health Ring ✅ (user request, 2026-11-02)
+- `combat/HealthRing` (pure, unit-tested: 300° gauge with the gap behind the boss from the
+  camera's side, health fraction vs the fullest seen, green-yellow-red colour, smooth easing).
+- Slayer Health Ring module (Slayer tab): finds the boss mob under your `SlayerBoss` tag,
+  draws filled quads (`RenderTypes.debugQuads()`, depth-tested): dark track, health fill, a
+  lighter outer edge. Only during a slayer quest. Settings: size, thickness.
+- Unverified live: how each slayer's mob sits under its tag (Voidgloom/Inferno may differ).
+
+### 0.0.5 — Dungeons ✅
+
+Map, learned secrets, run profit, splits, teammates, puzzles, Croesus, Party Finder.
+
+#### M15 — Dungeons: map (item 10, part 1) ✅
 - New category **Dungeons**.
 - `dungeon/DungeonMap` (pure): reads the 128×128 map bytes of the hotbar slot 9 map item.
   Grid from the green entrance room (first row with a 14–20 px run of colour 30 = room size
@@ -326,7 +426,7 @@ Decisions made while planning:
 - **Note:** colour values and the -200/32 grid are community knowledge, not verified here;
   a checkmark drawn in a big room's gap (not in a cell centre) isn't seen.
 
-### M16 — Dungeons: secrets + run profit (item 10, part 2) ✅
+#### M16 — Dungeons: secrets + run profit (item 10, part 2) ✅
 - Room data decision: other mods' room/secret databases come from GPL/LGPL projects, so
   nothing is copied. Polychrome **learns** secret spots while playing.
 - `dungeon/RoomPrint` (pure, world behind an interface): cells at -200 + 32·n, middle +15.
@@ -362,175 +462,7 @@ Decisions made while planning:
 - **Note:** action bar, chest titles and cost lore from memory; the -200/32 grid and
   turning model need a live check. Symmetric rooms can't be recognised (no unique turn).
 
-### M17 — Polish and compatibility, round 2 ✅
-- `-Pcompat` (Sodium 0.9.2, Lithium 0.25.3, ImmediatelyFast 1.16.5, Iris 1.11.4): all 30
-  checks pass, all four mixins apply. With Complementary Reimagined: all pass after a test
-  timing fix (the secret test now starts its "new run" one step after rebuilding the room;
-  at ~25 FPS the old room was recognised again before the server rebuilt it).
-- Boss Bar per tick 15–27 µs -> 5–7 µs: labels cached per bar (rebuilt only when the name
-  object or whole percent changes) and the slayer-boss entity scan only runs during a slayer
-  quest (or while a found boss is being followed).
-- Menu: with 9 categories the sidebar ran under "Edit HUD" / the footer on short windows.
-  Now the Upcoming tab is hidden while `UpcomingFeatures.LIST` is empty and rows shrink to
-  fit (20 px down to 12 px). Smoke test screenshots `menu-items/hud/dungeons/utilities`.
-- README compatibility + costs updated; STYLE has a "Round 2 elements" section.
-- Live samples: none captured yet (see M18's capture command).
-
-## Round 3: follow-ups (started 2026-11-01, no new features)
-
-### M18 — Live capture + layout tidy ✅
-- **Capture** module (General, on) + `/polychrome capture`: `debug/Capture` writes (on a
-  background thread) `config/polychrome/captures/capture-<date>-<time>.txt` with context,
-  sidebar and tab list (colour codes kept via `LegacyText`), last action bar, last 60 game
-  messages (`debug/CaptureLog`, fed from `ModuleManager.fireGameMessage`; player chat isn't
-  included), boss bars, armor-stand name tags within 32 blocks, held item (name, lore, full
-  custom data), open menu items (custom data cut at 400 chars) and the dungeon map's colour
-  histogram + layout. A capture key (unbound) works with menus open (raw key state).
-- New default HUD layout (no overlaps at ~480×270 GUI): Skill Tracker top right, Scoreboard
-  right middle, Held Item bottom right; Bazaar Orders 0.05, Quests 0.4, Slayer Tracker and
-  Run Profit 0.78 on the left (never shown together); Dungeon Map top left (Bazaar Orders
-  hides in dungeons); Waypoint arrow 0.16 below the boss bar. Config v3 migration moves boxes
-  still exactly at their old default (scale 1) and keeps moved ones (unit-tested).
-- Smoke test: vanilla tutorial popup off; capture checked with the Gold Chest menu open
-  (title, Recombobulator custom data, essence, cost) and the file written (then deleted);
-  the HUD drag test turns off every other HUD module while it drags (boxes kept landing in
-  the corner it grabs) and resets their boxes after.
-
-### M19 — Status + dungeon defaults fix ✅
-- `debug/Seen`: one timestamp per kind of Hypixel text, marked where each reader succeeds
-  (scoreboard, tab area, objective, slayer quest, skill XP, item ids, prices, boss bar, slayer
-  chat, slayer tag, bazaar chat, Manage Orders, dungeon map, secrets action bar, reward
-  chest). `/polychrome status` lists them with ✔ + time or ✖ "not yet". The smoke test
-  checks that every reader it exercised is marked.
-- Bug fix: the map's per-room secret counts and Run Profit's loot were only fed by Dungeon
-  Secrets, which is off by default. "x/y Secrets" is now read once per message in
-  `DungeonState.actionBar` (cached by message identity, so the map and Dungeon Secrets don't
-  count it twice); Dungeon Map listens to the action bar itself; loot tracking moved to Run
-  Profit ("Loot picked up" setting).
-
-### M20 — Testing guide ✅
-- `docs/TESTING.md`: a beginner-friendly Hypixel checklist per feature (where, what to do,
-  what you should see, what to send if not), plus how to use status and captures.
-
-### M21 — Small upgrades ✅
-- Dungeon map: checkmarks Hypixel draws in a big room's gap (right gap, gap below, 2×2
-  middle) are found (`gapCheck` / `gapWhere`), count for the room and are drawn there.
-- Dungeon map arrows pointed backwards: map marker rotation is yaw / 22.5 with yaw 0 =
-  south, so the up-pointing arrow needs +180° (`DungeonMap.markerAngle` / `yawAngle`,
-  unit-tested). In real dungeons your own arrow is drawn every frame from your interpolated
-  position and view yaw; the map item's marker for you is skipped.
-- Bazaar Orders: "To claim" line (coins from filled sell offers before tax, items from buys).
-- Slayer Tracker: "Zombie Slayer LVL 6 - Next LVL in 50,000 XP!" / "LVL MAXED OUT!" parsed
-  per type; window shows level, XP to next and ~bosses at the current tier.
-- Menu search also matches setting names ("missing enchants" -> Item Info); smoke-tested.
-
-### M22 — Robustness ✅
-- A module that throws is still turned off, but now the player gets one chat notice per
-  module and session, and `/polychrome status` lists it (`ModuleManager.failedModules`).
-  Smoke test: Zoom made to "fail" -> off + listed + notice, then back on.
-- `ItemDb.byName` falls back to the name without leading symbols ("◆ Snake Rune I"), so
-  slayer drops and bazaar items written that way get prices (unit-tested).
-- Settings pages have a two-click **Reset** (first click arms for 3 s); smoke-tested.
-- Readers checked against known variants (Piggy:, Rift ф/Motes, Objectives,
-  "LVL MAXED OUT"): already covered.
-
-### M23 — Safety + cost ✅
-- Before an older config is upgraded, the old file is kept as `polychrome.json.v<N>.bak`
-  (`ConfigManager.backupBeforeUpgrade`, unit-tested). The v3 layout migration is the first
-  that rewrites user data, so this protects existing setups.
-- Skill Tracker 5–19 µs/tick -> 1.2–2.5: the box text is only rebuilt when the shown
-  numbers change (key over skill, level, XP, session XP, paused, XP/h to 10s, settings).
-
-### M24 — Craft cost + welcome ✅
-- Item list recipes show "Cost X · Sells Y (+/-Z)": `itemlist/CraftCost` (pure: grid or
-  inputs × buy price, SKYBLOCK_COIN = coins, unpriced kinds counted; only crafting / forge /
-  NPC shop / trade), buy = bazaar instant-buy or lowest BIN, sell = instant-sell or BIN, times
-  output count. Wrapped to the panel width; rebuilt with the info view (prices version).
-  Unit-tested; smoke test checks the live Enchanted Lapis Lazuli recipe.
-- First launch (no config file yet): one welcome line in chat on the first join.
-
-### Possible next steps (not planned yet)
-- Capture real Hypixel scoreboard / tab / action bar / chat lines and add them as test samples.
-- Hypixel Mod API location packet as a second location source.
-- Pet levels between 1 and 100 for lowest-BIN prices (needs a pet XP table).
-
-## Round 4: backlog in phases (started 2026-11-01)
-
-Shared systems first, then one category per phase; each phase ends with "what was added +
-how to test" and waits for the user's feedback.
-
-### M25 — Priority: Ice Walkers + skill milestone ✅
-- `highlight/MobGlow` (entity id -> boxed colour, swapped in once per scan) + `visuals/GlowLayer`
-  (was PinkGlowLayer; a highlight colour wins over the End tint). Mixin calls `MobGlow.mark`.
-- **Mob Highlights** module: name-tag rules (`highlight/MobRules`, pure): Ice Walker (cyan,
-  Dwarven Mines only), rare mobs (gold + chat alert once per mob), slayer minibosses (red),
-  your list (`/polychrome highlight add|remove|list`). Mob under a stand = closest sideways
-  with the stand 0–3 blocks above its head; mobs carrying their own name count too.
-- Skill Tracker 4th line "3h 05m to 50" (`Skill.nextMilestone`, `Skill.xpToReach`, real caps
-  Foraging 54, Fishing/Alchemy/Carpentry 50). Only while XP comes in.
-
-### M26 — Phase 1: core systems ✅
-- `render/WorldShapes`: lines, boxes, `Marker` (box + beam, own colour), labels; a
-  through-walls line style (vanilla lines pipeline, `CompareOp.ALWAYS_PASS`, no depth write).
-- Waypoints: `waypoint/Waypoint`, `WaypointService` (temporary, per source, expire, cleared on
-  island change), `SharedCoords` (party "x: y: z: note" parser, pure). **Waypoints** module
-  draws saved spots (NpcLocations) + temporary ones; through blocks by default (places only);
-  far labels pulled to 24 blocks and scaled. Share key / `/polychrome share [note]`;
-  Inquisitor dig -> clickable suggestion. NPC Highlights no longer draws waypoints itself.
-- Chat: messages now go through Fabric `ALLOW_GAME` (readers first, then
-  `ChatFilterListener`s may hide) and `MODIFY_GAME` (timestamps). `chat/ChatRules` (text or
-  `regex:`), `chat/BuiltInFilters`; **Chat** module + `/polychrome filter ...`.
-- `ui/ContainerAccess` (leftPos/topPos/size/hoveredSlot VarHandles; Item List and Bazaar
-  Orders now use it). **Safeguards** (Inferno Minion Fuel, Fabric allowMouseClick/allowKeyPress).
-  **Item Finder** (`itemfind/ItemQuery`, per-slot identity cache). **Party Finder**
-  (`dungeon/PartyFinder`, missing classes tooltip).
-- Not yet (later phases): Diana burrow guesses (needs particle data), Garden pest and egg
-  hunt waypoints (their phases feed `WaypointService`), custom tab list.
-
-### M27 — Phase 2: Garden ✅
-- Shared: `SkyblockContext.tabLine/tabIndented/tabVersion` (cleaned tab lines; indented =
-  widget content), `garden/GardenState` (tab widgets re-read only when the tab changes; pests
-  per plot from chat + tab + scoreboard; Garden XP/hour from chat), `price/ItemValue` (price by
-  id/name/book; Slayer Tracker uses it too), `hud/BarBoxElement` (text lines with progress
-  bars), `ui/Alerts` (chat + title + ping, last 8 kept).
-- Pure readers (unit-tested): `Crop`, `GardenPlots` (5×5 grid of 96, plot numbers),
-  `GardenTab` (Pests/Composter/Visitors/Jacob's/Stats widgets), `PestChat`, `VisitorOffer`,
-  `MenuProgress` (milestone / Garden level lore), `JacobContest` (xx:15 schedule, sidebar,
-  records), `CropCounter` (tool "mined_crops"/"farmed_cultivating"), `Fortune` (lore lines,
-  upgrade ranking).
-- Modules (new Garden category): Farming Tracker (+ Speed & Angles box), Pests (pest beams via
-  WaypointService, pest glow via Mob Highlights), Visitors, Composter, Jacob's Contest, Farming
-  Fortune. Slayer box hides in the Garden. Default box spots chosen so they don't overlap.
-- Unverified live (formats written from memory): tab widget lines, pest chat wording,
-  visitor lore, crop milestone / Garden level lore, contest sidebar, tool counter keys.
-
-### M28 — Phase 3: Mining ✅
-- Shared: `skyblock/TabWidget` (any widget's lines by title), `mining/MiningState` (Commissions +
-  Powders widgets), `mining/ZoneMap` (learned zone centres per island, saved in Commissions'
-  data; learned on every island for later features), `ui/Direction` (arrows; NPC Highlights uses it).
-- Pure readers (unit-tested): `MiningTab`, `CommissionPlaces`, `MiningEvent`, `PickaxeAbility`
-  (cooldown learned from used/available chat), `Drill` (fuel + parts lore), `FossilSolver`
-  (adjacency + checkerboard heuristic; real fossil shapes not built in).
-- Modules (new Mining category): Commissions (+ beam via WaypointService "commission"), Powder
-  Tracker, Mining Events (+ party key), Crystal Hollows (source "ch", cleared on server change;
-  party coords received in CH stay as "ch"), Fossil Helper, Gemstone Highlight (sweep 2 slices
-  per tick, exposed-to-air blocks only, depth-tested lines), Pickaxe & Drill. Slayer box also
-  hides on mining islands. Smoke drag test parks the Debug Overlay's second box.
-- Unverified live: widget lines, event sidebar lines, ability chat, drill lore, Fossil
-  Excavator item names ("Dirt", "Fossil"), gem glass colours for Citrine/Peridot/Onyx/Aquamarine.
-
-### M29 — Phase 4: Combat / Slayer ✅
-- Shared: `bossbar/SlayerBoss` (your boss tag; one cached search every 10 ticks for Boss Bar
-  and Boss Fight), `combat/` pure readers: `CombatText` (RNG meter chat + menu lore, rare
-  drops, damage numbers), `BossMechanics` (tag -> tip/urgent), `KillTimes`, `Bestiary`
-  (names, progress, kill countdown; menu read with garden `MenuProgress`).
-- Slayer Tracker: RNG meter line (saved per slayer). New: Boss Fight (Slayer), DPS, Drop Log
-  (`/polychrome drops [clear]`), Bestiary (new Combat category). XP/hour and boss kills were
-  already in Slayer Tracker; miniboss highlight in Mob Highlights (M25).
-- Unverified live: RNG meter chat/menu text, drop line variants, damage tag symbols, boss
-  mechanic tags, Bestiary menu titles/lore.
-
-### M30 — Phase 5: Dungeons ✅
+#### M30 — Phase 5: Dungeons ✅
 - Pure readers (unit-tested): `DungeonText` (split lines, deaths, scoreboard teammates, floor,
   Three Weirdos true lines, Croesus contents, blaze health), `DungeonSplits` (parts + bests per
   floor), `Catacombs` (level from XP), `PlayerStats` (Hypixel player/profiles JSON).
@@ -545,7 +477,29 @@ how to test" and waits for the user's feedback.
 - Unverified live: split/death chat wording, teammate scoreboard format, weirdo lines,
   blaze tags, Croesus lore ("Contents"), PF join message.
 
-### M31 — Phase 6: Fishing ✅
+#### M41 — Leftovers: puzzles, Party Finder gear, git ✅ (2026-11-02)
+- Project on git (`main`), private GitHub repo `polychrome`.
+- Pure (unit-tested) in `dungeon/puzzle/`: `Quiz` (built-in answers, year from
+  `SkyblockCalendar`), `TicTacToe` (minimax), `CreeperBeams` (lantern pairs whose segment
+  passes the creeper), `IceFill` (Hamiltonian path, Warnsdorff order + dead-end pruning, step
+  limit), `TeleportMaze` (used pads; exit = pad closest to the facing rays after teleports).
+- Module Puzzle Solvers (`PuzzleSolversModule`, Dungeons): one switch per puzzle; board from
+  map item frames (X = ink in the map centre, O = ring) + buttons on the same wall; all
+  shapes on blocks, depth-tested; no mob highlighted.
+- Not built: Water Board and Boulder (need per-layout solution tables that can't be derived
+  client-side; not guessed).
+- Party Finder gear: `dungeon/Gear` (tiny NBT reader for `inventory.inv_armor/inv_contents`
+  base64+gzip; first SWORD/LONGSWORD/BOW in the hotbar; armour set = words all pieces share).
+  "gear hidden" when the player's inventory API is off.
+- Unverified live: quiz wording/answers and ⓐⓑⓒ option lines, tic-tac-toe map pixels and who
+  moves first, ice floor height, creeper/lantern layout, teleport yaw pointing to the exit,
+  v2 profile `inventory.*.data` shape.
+
+### 0.0.6 — Fishing & Foraging ✅
+
+Sea creatures, trophy fish, bobber, hotspots; foraging tracker and tree timers.
+
+#### M31 — Phase 6: Fishing ✅
 - Pure: `fishing/SeaCreature` (catch lines, rare flag, tag names), `TrophyFish` (18 fish,
   rarity, condition, catch line), `FishingStats` (shared, saved by Sea Creatures; counts, double
   hook, last rare, trophies per tier).
@@ -555,7 +509,7 @@ how to test" and waits for the user's feedback.
 - Unverified live: every catch line, trophy line, hotspot tag text, "!!!" stand; trophy
   rarities are written as rarity names (no exact odds); default cap 20.
 
-### M32 — Phase 7: Foraging ✅
+#### M32 — Phase 7: Foraging ✅
 - Pure: `foraging/ForagingText` (log item names, lore cooldown + fortune), `RegrowTimes`
   (learned per island). `foraging/ChopWatcher`: a targeted log that stops being a log = a
   chop; spots that become logs again teach the regrow time (shared by both modules).
@@ -565,7 +519,11 @@ how to test" and waits for the user's feedback.
 - Unverified live: Hypixel log item names (Galatea), "Cooldown:" lore, Foraging Fortune tab
   line; logs into sacks aren't counted.
 
-### M33 — Phase 8: Enchanting ✅
+### 0.0.7 — Enchanting & Skills (Alchemy, Pets, Carpentry, Runes) ✅
+
+Experiments, enchant value, brewing, effects, pets, carpentry, runes.
+
+#### M33 — Phase 8: Enchanting ✅
 - Pure: `enchanting/Experiments` (kind from title, "Remember the pattern!", reset time from
   lore, Chrono order + clicks, Ultra number slots, Superpairs memory + known pairs).
 - Modules (new Enchanting category): Experiments (per-screen afterExtract outlines + a
@@ -573,7 +531,7 @@ how to test" and waits for the user's feedback.
   minority item type; table reset reminder), Enchant Value (ItemValue.book per enchant).
 - Unverified live: experiment menu items (lit notes, numbers, hidden cards), table lore.
 
-### M34 — Phase 9: Alchemy / Taming / Carpentry / Runecrafting ✅
+#### M34 — Phase 9: Alchemy / Taming / Carpentry / Runecrafting ✅
 - New Skills category. Pure readers (unit-tested): `alchemy/BrewTimers` (per stand, saved),
   `alchemy/EffectText` (durations "1d 2h"/"12:34", footer/widget sections, /effects lore),
   `pets/PetLevels` (pet XP table + rarity offsets, checked against known totals; Golden Dragon
@@ -592,19 +550,115 @@ how to test" and waits for the user's feedback.
   summon/Autopet chat, pet score rules (+1 at max level) and MF milestones, "Craft Item"
   menu result slot 23, which crafts give Carpentry XP.
 
-### M35 — Menu: groups and smart search ✅
-- `Category` has a group (sidebar headings Basics / Activities / Combat), a one-line blurb and
-  the islands it fits (`usefulOn`, `forIsland`): a dot marks them, and the menu opens on the
-  island's tab after you move. Sidebar rows are fixed (14 px) and scroll (bar + fade) instead
-  of squashing into the Edit HUD button; each tab shows its module count.
-- Title line above the cards ("Items  5 of 5 on · ..." or "3 results").
-- `ui/MenuSearch` (pure, unit-tested): every word must match; scored name > keyword/command >
-  tab > setting name > description > setting description; one-typo tolerance on names;
-  nickname/command table per module id. Results sorted by score, show their tab and why they
-  matched; a setting hit opens settings scrolled to that setting, which flashes. Typing
-  anywhere focuses search, Ctrl+F, Enter = top result, Esc clears.
+### 0.0.8 — Economy, Item List & Price Cache ✅
 
-### M36 — Phase 10: Economy ✅
+Prices in tooltips, item list panel, item info, bazaar orders, craft cost, flips, snipes, net worth, minions, trades.
+
+#### M4 — Item prices in tooltips (spec 4.2) ✅
+- Endpoints (tested 2026-11-01): Hypixel bazaar (gzip, ~0.5 MB, 60 s), hysky.de lowest BIN
+  (60 s), Coflnet `/api/prices/neu` as the average (10 min; it is cached 10 min server-side).
+  Not used: moulberry.codes (down, HTTP 525), hysky.de averages (404), lb.tricked.dev (works,
+  kept as a fallback idea).
+- `PriceKeys` maps an item to each source's name (pets `LVL_100_LEGENDARY_X` / `X;4`, books
+  `ENCHANTMENT_X_5`, runes `X_RUNE_1` / `RUNE_X_1`); `ItemKeyReader` reads `custom_data`.
+- `PriceParsers` stream the JSON (bazaar order books are skipped, never built in memory).
+- `PriceService`: one background thread, `HttpClient` created off the game thread, 30 s
+  timeouts, exponential backoff up to 10 min, logged once, disk cache loaded at start,
+  maps swapped whole (no locks). Off Hypixel only one startup fetch.
+- Tooltip: keys cached per stack (weak identity map), lines cached until item / count /
+  Shift / prices / settings change. `TooltipListener` added to the module system.
+- Smoke test checks real prices for four items, also on real ItemStacks inside a test world
+  (added in M5).
+
+#### M5 — Item list panel (spec 4.3) ✅
+- Data: Hypixel `/v2/resources/skyblock/items` for the list (official, 5,682 items, ~1.9 MB
+  gzip, daily, cached gzipped). NEU repo files per item for recipes, fetched on click, cached
+  a week; ids are checked against a safe pattern before being used as file names.
+- `LegacyMaterials`: Hypixel's 1.8 material names + damage (327 used) -> modern items
+  (colours, woods, flowers, skulls, discs, renames). Hypixel `item_model` used when the
+  resource pack has it (checked against the missing model, rebuilt on resource reload).
+- `ItemSearch`: words over pre-lowercased name/id/category, `@rarity` / `@category` filters,
+  results cached per query.
+- Panel: per-screen Fabric events (re-registered on each init, Fabric clears them),
+  container position read via VarHandle (26.x keeps Mojang names, no mixin), virtualised
+  grid (only visible rows), ItemStacks built lazily once, info view with recipe grid / forge
+  inputs, ingredient navigation with history. Attach on open: ~0.06 ms.
+- Keys: O toggles (setting), Ctrl+F search, Backspace back; typing never triggers inventory keys.
+- Creative inventory is skipped (it has its own search; Hypixel never uses creative).
+
+#### M9 — Item list upgrades (items 1, 2) ✅
+- Left edge drag: grab zone 6 px around the line (turns accent pink, `RESIZE_EW` cursor),
+  Fabric `allowMouseDrag`/`allowMouseRelease`; a missed release is caught by checking the
+  mouse button each frame. Width saved only on release as "List width" (5–40 columns). The
+  panel is right-aligned and never covers the container; dragged to the limit = 40 = "fill".
+- Tooltips: the list stack's lore is replaced by the NEU item file's `lore` (`LegacyText`
+  splits "§" codes, 1.8 rules: a colour resets bold etc.) plus the id line. The file is
+  requested after the mouse rests 250 ms on an item (sweeping downloads nothing), cached a
+  week; full stacks cached per id (max 512) and dropped with the other stack caches. Recipe
+  slots in the info view get the same tooltip. Setting "Full tooltips". Price lines still
+  come from Item Prices.
+- Smoke test steps 25–29: press on the edge, move and release in three steps with ~40
+  ticks of frames in between (like a real drag), check columns and saved setting; hover the
+  first "hyperion" result, wait for its NEU file, check the description; bazaar items as
+  ×64 in tooltips. Screenshots `item-list-narrow` / `item-tooltip`; width restored after.
+- Fixes after the user's first test: (1) dragging didn't work in game: the panel ended the
+  drag on any frame where `MouseHandler.isLeftPressed()` was false, but Minecraft only
+  updates that with no screen open, so it always cancelled. Now only the release event
+  ends a drag. The old smoke test did press/move/release in one call with no frames in
+  between, so it missed this. (2) Shift showed no stack price in the item list (its items
+  are single): bazaar items now get a 64-stack for the tooltip (`ItemStacks.asStack`,
+  cached per id, cleared on new prices), so Item Prices' Shift line works there.
+
+#### M10 — Item info: stats + enchants (item 3) ✅
+- `iteminfo/ItemInfo` (pure): stats from plain lore lines ("Damage: +260 (+20)" -> Dmg +260;
+  27 known stat names with short labels and Hypixel colours), item type from the rarity line
+  at the bottom of the lore (handles "a MYTHIC DUNGEON SWORD a" with obfuscated chars,
+  VERY SPECIAL), enchant summary (ultimate first, max level marked), missing slots.
+- `iteminfo/EnchantData` (pure): `src/main/resources/polychrome/item_info.json` = short
+  names + max levels (~110 enchants), optimal slots per type ("a|b" alternatives, "turbo_*"
+  prefix, "ultimate" = any ultimate), `same_as` (LONGSWORD -> SWORD, DRILL -> PICKAXE...).
+  A copy in `config/polychrome/item_info.json` replaces it (read on module enable).
+- `ItemInfoModule` (Items, registered before Item Prices so its line sits above prices):
+  info read once per stack (weak map), tooltip lines cached per stack until settings change,
+  held-item `TextBoxElement` rebuilt only when the main-hand stack object changes (checked
+  every 4 ticks). Settings: enchants in tooltip, stats in tooltip (off), show missing (off),
+  held item box, only on SkyBlock, background, accent.
+- Smoke test steps 28–29: Hyperion-like stack (custom_data id + enchant levels + lore)
+  through the real tooltip hook, with and without "missing"; held in hand -> box shown,
+  screenshot `held-item`. Unit tests: 5 (stats, type, built-in data, enchants/missing,
+  broken data). **Note:** lore format and enchant ids unverified on live Hypixel; max levels
+  and optimal lists are from general knowledge and may need corrections.
+
+#### M13 — Bazaar orders overlay (item 4) ✅
+- `bazaar/BazaarOrders` (pure + Gson): orders (type, item, amount, filled, price per unit),
+  max 40. Manage Orders menu items ("BUY/SELL <item>", lore "Order/Offer amount: Nx",
+  "Filled: a/b", "Price per unit: X coins") replace the whole list. Chat: Buy Order / Sell
+  Offer Setup (price = total / amount), "... was filled!", "Claimed Nx ... bought for X
+  each" / "Claimed X coins from selling Nx ... at X each" (partial claims shrink the order),
+  "Cancelled! Refunded Nx <item> ... Sell Offer", "Cancelled! Refunded X coins ... Buy
+  Order" (no item: matched by unfilled cost within 1%). Saved in the module's config data.
+- `BazaarOrdersModule` (Items): `TextBoxElement` window (movable), rebuilt on order /
+  price / setting changes. Outbid: buy order < bazaar sell price (highest buy order);
+  undercut: sell offer > bazaar buy price (lowest offer); 0.05 coin tolerance. Item name ->
+  id via new `ItemDb.byName`. Bazaar menus = container title contains "Bazaar"; Manage
+  Orders = "Bazaar Orders" (read every 10 ticks while open, only once items arrived).
+  "Orders: On/Off" vanilla `Button` above the menu (leftPos/topPos via VarHandle) only
+  flips the "Show window" setting; window also drawn on top of Bazaar menus
+  (`ScreenEvents.afterExtract`). Toggle key (unbound).
+- Smoke test steps 42–44: chat setup ×2 + filled -> 2 orders, "Filled" and "Outbid" (a
+  1-coin buy order) in the window; fake "Your Bazaar Orders" chest menu -> list replaced
+  (filled 32, SELL), button present; screenshot `bazaar-orders`; cleaned up. Unit tests: 5.
+- **Note:** every chat line and the menu lore are from memory; capture live ones.
+
+#### M24 — Craft cost + welcome ✅
+- Item list recipes show "Cost X · Sells Y (+/-Z)": `itemlist/CraftCost` (pure: grid or
+  inputs × buy price, SKYBLOCK_COIN = coins, unpriced kinds counted; only crafting / forge /
+  NPC shop / trade), buy = bazaar instant-buy or lowest BIN, sell = instant-sell or BIN, times
+  output count. Wrapped to the panel width; rebuilt with the info view (prices version).
+  Unit-tested; smoke test checks the live Enchanted Lapis Lazuli recipe.
+- First launch (no config file yet): one welcome line in chat on the first join.
+
+#### M36 — Phase 10: Economy ✅
 - New Economy category (Basics group). `price/StackValue` (stack worth: bazaar sell, else
   lowest BIN, else average), `PriceService.lowestBinAll/averageAll`, `ui/SideBox` (a box left
   of an open menu). Item Prices: "NPC sell" line (setting).
@@ -620,7 +674,48 @@ how to test" and waits for the user's feedback.
 - Unverified live: minion menu lore/slots and produce amounts, fuel/upgrade names, trade
   window title/layout and coin item names, "Bank:" tab line, storage menu titles.
 
-### M37 — Phase 11: Rift / Kuudra / Events ✅
+### 0.0.9 — Events & General QoL ✅
+
+NPC + quest highlighting, utilities (fullbright, zoom, hotkeys), Rift/Kuudra/events, reduce motion, cooldowns, storage, session, tab list.
+
+#### M6 — NPC + quest highlighting (spec 4.4) ✅
+- NPCs: fake players with UUID version 2 (plus villagers), named by the top name stand
+  above them; mob tags ("[Lv5] … ❤") and "CLICK" lines are ignored (`NpcNames`).
+- Line of sight, twice over: markers use depth-tested `RenderTypes.lines()` and
+  `Font.DisplayMode.NORMAL` text via `LevelRenderEvents.COLLECT_SUBMITS`, and an NPC is only
+  marked after a raycast (`ClipContext.Block.VISUAL`, glass is see-through) reaches its head
+  or middle. Smoke test: villager in view marked, villager behind a stone wall not.
+- Scan every 10 ticks, sight checks every 5, fixed arrays; shapes are reusable renderers.
+- `NpcLocations`: learned per island, saved in the module's config `data`, max 500,
+  `/polychrome waypoint …` client command (Brigadier, Fabric client commands; not `/pc`,
+  which is Hypixel's party chat). Waypoint pole + label (depth-tested) and a HUD arrow box.
+- Quest Tracker: scoreboard "Objective" block (up to 3 wrapped lines) and "Slayer Quest" block,
+  objective changes count as done, chat "OBJECTIVE COMPLETE" / "SLAYER QUEST …" lines.
+  **Note:** chat formats are from memory of Hypixel; check them live.
+- New module hooks: `WorldRenderListener`, `Module.saveData/loadData`.
+
+#### M11 — Utilities: fullbright, zoom, command hotkeys (items 5, 7) ✅
+- New category **Utilities**.
+- **Fullbright** (off by default): `utilities/Fullbright.apply` runs in the existing lightmap
+  mixin after End Visuals: night vision intensity and lightmap brightness raised to the
+  strength, darkness effect faded. Only the per-frame `LightmapRenderState`; the Brightness
+  option is never written. Toggle key (unbound) flips "On"; Iris pack -> notice once.
+- **Zoom** (on, key C): `utilities/Zoom` + 2 new mixins (allowed: Fabric has no FOV or
+  in-game scroll event). `CameraMixin` (`@ModifyReturnValue` on `Camera.calculateFov`)
+  divides the FOV by the eased zoom (frame-rate independent exponential, ~0.25 s).
+  `MouseHandlerMixin`: `onScroll` HEAD cancels and changes zoom ×1.25/×0.8 (1.5–50) while
+  held; `turnPlayer` HEAD scales `accumulatedDX/DY` by 1/zoom. Key read with
+  `InputConstants.isKeyDown`, only with no screen open.
+- **Command Hotkeys** (on, all unbound): wardrobe, pets, storage, equipment, bz, sbmenu.
+  Edge-triggered in the tick, no screen open, SkyBlock only (setting), `sendCommand` once,
+  500 ms minimum gap.
+- Smoke test steps 32–37: midnight, screenshots `night-off` / `night-fullbright`, lightmap
+  night vision ≥ 0.99; zoom held -> FOV < 1/3.5, screenshot `zoom`, released -> FOV back;
+  hotkey press sent, second within 0.5 s blocked. Unit tests: easing (60 vs 240 FPS),
+  no-smooth jump, zoom range.
+- **Note:** `/equipment` and `/sbmenu` written from memory; check on Hypixel.
+
+#### M37 — Phase 11: Rift / Kuudra / Events ✅
 - New Events category (Activities group; Rift + Kuudra islands). Pure (unit-tested) in
   `events/`: `SkyblockCalendar` (real time -> SkyBlock date from the 2019-06-11 17:55 UTC
   epoch; seasonal events, Dark Auction :55, Jacob :15, Cult of the Fallen Star), `EventText`
@@ -636,15 +731,7 @@ how to test" and waits for the user's feedback.
 - Unverified live: Rift sidebar timer text, Kuudra chat lines + chest layout/key lore, calendar
   epoch vs Hypixel's sidebar date, event dates, spade trail particle type, burrow/egg chat.
 
-### M38 — Slayer Health Ring ✅ (user request, 2026-11-02)
-- `combat/HealthRing` (pure, unit-tested: 300° gauge with the gap behind the boss from the
-  camera's side, health fraction vs the fullest seen, green-yellow-red colour, smooth easing).
-- Slayer Health Ring module (Slayer tab): finds the boss mob under your `SlayerBoss` tag,
-  draws filled quads (`RenderTypes.debugQuads()`, depth-tested): dark track, health fill, a
-  lighter outer edge. Only during a slayer quest. Settings: size, thickness.
-- Unverified live: how each slayer's mob sits under its tag (Voidgloom/Inferno may differ).
-
-### M39 — Reduce Motion ✅ (user request, 2026-11-02)
+#### M39 — Reduce Motion ✅ (user request, 2026-11-02)
 - `utilities/ReduceMotion` + 6th mixin `LivingEntitySwingMixin` (getCurrentSwingDuration
   return value stretched, client side only, your player unless "Others too").
 - Reduce Motion module (Visuals, off by default): sets vanilla options (bobView,
@@ -652,7 +739,7 @@ how to test" and waits for the user's feedback.
   hideLightningFlash, glintSpeed) per switch; originals saved in module data and restored on
   disable. `ui/Anim.reduced` makes Polychrome's animations instant (also the slayer ring).
 
-### M40 — Phase 12: General QoL ✅
+#### M40 — Phase 12: General QoL ✅
 - Pure (unit-tested) in `qol/`: `Cooldowns` (ability + cooldown from lore, "on cooldown for
   Xs" chat, timers), `StorageStore` (pages by title, search, ordering, JSON), `Session` (time,
   coins, XP per skill, drops -> lines), `TabLayout` (tab lines -> sections; player names until
@@ -665,25 +752,25 @@ how to test" and waits for the user's feedback.
 - Unverified live: ability lore format, cooldown chat, storage menu titles/buttons, Hypixel tab
   list indentation of player names and widget titles.
 
-### M41 — Leftovers: puzzles, Party Finder gear, git ✅ (2026-11-02)
-- Project on git (`main`), private GitHub repo `polychrome`.
-- Pure (unit-tested) in `dungeon/puzzle/`: `Quiz` (built-in answers, year from
-  `SkyblockCalendar`), `TicTacToe` (minimax), `CreeperBeams` (lantern pairs whose segment
-  passes the creeper), `IceFill` (Hamiltonian path, Warnsdorff order + dead-end pruning, step
-  limit), `TeleportMaze` (used pads; exit = pad closest to the facing rays after teleports).
-- Module Puzzle Solvers (`PuzzleSolversModule`, Dungeons): one switch per puzzle; board from
-  map item frames (X = ink in the map centre, O = ring) + buttons on the same wall; all
-  shapes on blocks, depth-tested; no mob highlighted.
-- Not built: Water Board and Boulder (need per-layout solution tables that can't be derived
-  client-side; not guessed).
-- Party Finder gear: `dungeon/Gear` (tiny NBT reader for `inventory.inv_armor/inv_contents`
-  base64+gzip; first SWORD/LONGSWORD/BOW in the hotbar; armour set = words all pieces share).
-  "gear hidden" when the player's inventory API is off.
-- Unverified live: quiz wording/answers and ⓐⓑⓒ option lines, tic-tac-toe map pixels and who
-  moves first, ice floor height, creeper/lantern layout, teleport yaw pointing to the exit,
-  v2 profile `inventory.*.data` shape.
+### 0.0.10 — Visuals (Glossy Look & Focus Mode) ✅
 
-### M42 — Modrinth, performance mods, Glossy Look, Focus Mode (2026-11-09/10)
+End visuals, Glossy Look, Focus Mode (and the M42 setup move).
+
+#### M7 — End visuals (spec 4.5) ✅
+- Active when `SkyblockContext.island() == THE_END` (setting "Any End world" for single player).
+- Darker world: mixin at the end of `LightmapRenderStateExtractor.extract` scales sky factor and
+  ambient colour by the brightness setting, block light by half as much (torches and lit mobs
+  stand out); the vanilla lightmap shader does the rest. Eased in/out over ~0.5 s. No gamma.
+- Pink mobs: mixin on `LivingEntityRenderer.extractRenderState` marks hostile mobs (Fabric
+  `RenderStateDataKey`) and raises their block light; `PinkGlowLayer` (registered with Fabric's
+  layer callback) draws the model again with `RenderTypes.eyes` + a white texture in the glow
+  colour, like enderman eyes: additive, depth-tested, no outline. Multiplying the model colour
+  was tried first and dropped: it can't brighten black textures (endermen).
+- Iris: `IrisApi.isShaderPackInUse()` via reflection; with a pack on it pauses and posts one
+  chat notice (setting to try anyway). Not tested with Iris here (not installed in dev).
+- Smoke test: End dimension, two endermen, world light 55%, both glowing; screenshots before/after.
+
+#### M42 — Modrinth, performance mods, Glossy Look, Focus Mode (2026-11-09/10)
 - Play/test moved from Horizon to the Modrinth App profile "Polychrome". Added (user request)
   Sodium, Lithium, ImmediatelyFast, FerriteCore, Entity Culling, Dynamic FPS; `-Pcompat` runs
   the same set (+ Iris).
@@ -703,15 +790,286 @@ how to test" and waits for the user's feedback.
   Focus Mode: Mouse Tweaks, Seasonal Colours and the brush-stroke menu are gone (menu is the
   M41 one again). Modrinth + performance mods stay (setup, not features).
 
-### Tried and taken out
-See `docs/TRIED.md` (one row per reverted or skipped feature, with what was learned).
+### Ideas noted during the pre-alpha (not planned yet)
 
-### Backlog status
+- Capture real Hypixel scoreboard / tab / action bar / chat lines and add them as test samples.
+- Hypixel Mod API location packet as a second location source.
+- Pet levels between 1 and 100 for lowest-BIN prices (needs a pet XP table).
+
+### Pre-alpha backlog status
+
 All phases of the 2026-11-01 list are built (M25–M41), plus user requests M35 (menu), M38
 (slayer ring) and M39 (reduce motion). Next: live testing on Hypixel and fixing parsers from
 the user's captures/screenshots.
 
-## Hypixel rules (apply to every milestone)
+## 0.1.0-alpha — First Alpha baseline ✅
+
+All `0.0.1`–`0.0.10` features bundled as the first playable Alpha (git commit `ac53879`,
+jar `polychrome-0.1.0+26.2.jar`, built before the `-alpha` suffix was added). Being tested on
+real Hypixel by the user in the Horizon instance "Polychrome".
+## Roadmap 0.1.1-alpha – 0.4.1-alpha (planned 2026-11-20)
+
+Rules for this roadmap:
+- **One version at a time**, in order. Never two versions in parallel.
+- Every hard rule still applies: Hypixel-safe (no automation, 1 action = 1 command, never
+  entities through walls), network off the game thread, no allocations per tick/frame, parsers
+  fail quietly (`QuietLog.warnOnce`), clean/glossy look from `docs/STYLE.md`. No commit/push
+  unless the user asks.
+- Per version: explain the plan in plain words, bump `mod_version`, build it, `./gradlew build`
+  + `./gradlew runSmokeTest`, show results (+ screenshots for UI changes) and exact Horizon
+  test steps, then **wait for feedback**.
+
+### 0.1.x-alpha — First Alpha & core fixes
+
+#### 0.1.1-alpha — Command aliases & DPS fix 🔨 (2026-11-20, waiting for feedback)
+- `/poly` and `/po` = `/polychrome` (Brigadier `redirect` to the `/polychrome` node, so every
+  sub-command and its tab completion work; bare `/poly` / `/po` shows the help). `/polychrome`
+  keeps working. No `.p` chat interception.
+- DPS counted every damage number within 16 blocks, so other players' hits inflated it. New
+  `combat/DamageOwnership` (pure, 7 unit tests) remembers your own actions and accepts a number
+  only if it pops up close to one of them, shortly after:
+  - melee hit (Fabric `AttackEntityCallback`): within 5 blocks of the mob you hit, for 1 s;
+  - item ability (Fabric `UseItemCallback`, not bows/crossbows/rods): within 12 blocks of where
+    you stood, for 2 s;
+  - your projectiles (`Projectile.getOwner() == you`, scanned with the damage tags every 2
+    ticks): within 4 blocks of the last spot each one was seen, for 1 s after.
+  Both callbacks only watch (always `PASS`). Setting "Only my damage" (on; off = old
+  behaviour). Limit: another player hitting the same mob in the same second can still count.
+- Smoke test: a hit through the real attack event, three of "my" numbers 3 blocks ahead and
+  one other player's ✧99,999✧ 9 blocks ahead -> total 37,035 (the 99,999 skipped); `/po
+  waypoint add Test Spot` used for the NPC waypoint step; `/poly status`, `/po status`,
+  `/poly waypoint clear`, `/po` parse like `/polychrome`. Unit test `CommandAliasTest` parses the same. Results:
+  249 unit tests, smoke test 71 PASS / 0 FAIL.
+
+#### 0.1.2-alpha — Chat highlight & Rainbow Purse
+1. **Own Message Highlight**: highlight my own chat messages (match `mc.getUser().getName()`
+   in the sender part of chat lines).
+2. **Rainbow Purse**: when the purse on the right-side scoreboard is above a configurable
+   threshold, each digit of the amount gets its own rainbow colour (only when drawing;
+   `ScoreboardParser` still reads the clean number).
+
+### 0.2.x-alpha — Item List & Market
+
+#### 0.2.0-alpha — Item List UX & layout (13" MacBook Air, GUI Scale 4)
+1. Visibility modes: shown by default, manual show/hide toggle, "only show when the search bar
+   is focused", plus a right-edge hover option (cursor at the right screen edge reveals it).
+2. Hide the right-side scoreboard while any container is open (Bazaar, AH, chests, inventory).
+3. **Icon Scale** setting so icons are big enough on a 13" MacBook Air (windowed / macOS
+   fullscreen) at GUI Scale 4; grid columns recalculated so the list never covers the menu.
+
+#### 0.2.1-alpha — Item List Quick Market
+1. Toggleable: right-click an item in the list sends one command, `/bz <name>` (bazaar item,
+   from `price/` data) or `/ahs <name>` (everything else). 1 click = 1 command. The setting
+   says remote `/bz` and `/ahs` need a Booster Cookie.
+
+### 0.3.x-alpha — Diagnostics & profiles
+
+#### 0.3.0-alpha — User Bug Reporter
+1. `/poly bug` + a Right Shift menu button: collects `/polychrome status`, recent `QuietLog`
+   warnings/errors, enabled modules and Minecraft/mod versions into a local report file and
+   copies a formatted summary to the clipboard. No webhooks or tokens in the mod.
+
+#### 0.3.1-alpha — Profile Viewer
+1. `/poly pv <username>` + easy clickable access: off-thread Mojang UUID + Hypixel v2 API
+   (the user's key from `config/`, never in source), cached; a clean, glossy Polychrome screen
+   with skills, purse/networth, armour/equipment, slayers, dungeons and pets.
+
+### 0.4.x-alpha — 3D interactive island map
+
+#### 0.4.0-alpha — Design sketch & base 3D orbit viewer
+1. **Before any code**: `docs/MAP_3D_PLAN.md`, a Blender-style rotatable/zoomable island map
+   (drag = orbit, scroll = zoom, right-drag = pan). Compare cached chunk terrain vs simplified
+   heightmaps, performance, Minecraft 26.2 rendering hooks. **Wait for the user's approval.**
+2. After approval: the base 3D orbit viewer.
+
+#### 0.4.1-alpha — Custom markers & quest NPC pins
+1. Custom user markers and a "next Quest NPC" pin linked to `SkyblockContext`'s current
+   sidebar objective, so hard-to-find quest NPCs are easy to locate on the 3D island.
+
+### 0.5.x-alpha — Party & Co-op (planned 2026-11-20)
+
+#### 0.5.0-alpha — Party Menu & state tracker
+1. Track the party (leader, moderators, members, online/offline) passively from Hypixel party
+   chat lines and `/pl` (`/p list`) output: pure, unit-tested parsers in a new `party/` package,
+   samples in `src/test/resources/samples/`. (`/pc` is Hypixel party chat, never ours.)
+2. **Party Menu** screen (Right Shift menu button, a key, or `/poly party`) in the clean/glossy
+   look: members, leader crown, online dots, and single-click actions, 1 click = 1 command:
+   warp, transfer, kick, promote, invite, leave, disband (`/p ...`), plus a list refresh
+   (`/pl`). Nothing is sent without a click.
+
+Built 2026-11-20:
+- `party/Party` (pure state: members in order leader -> moderators -> members, role, online
+  ONLINE/OFFLINE/UNKNOWN, `version` bumped only on a real change), `party/PartyChat` (pure
+  reader, one line at a time, "§" codes kept so the `/pl` dot colours give online state; quick
+  exit for unrelated chat; never throws), `party/PartyActions` (exact command text, names
+  checked against `\w{1,16}` so the invite box can't turn into another command; risky =
+  transfer/kick/leave/disband).
+- Lines read (written from known formats, **unverified live**): `Party Members (n)` + `Party
+  Leader/Moderators/Members:` lists, `You have joined X's party!`, `You'll be partying with:`,
+  `X joined the party.`, `Party Finder > X joined the dungeon group!`, `X has left the party.`,
+  `X has been removed from the party.`, `Kicked X because they were offline.`, `The party was
+  transferred to X by|because Y`, `X has promoted Y to Party Leader|Moderator`, `X has demoted Y
+  to Party Member`, `(The party leader,) X has disconnected ...` / `has rejoined`, `X invited Y
+  to the party!` (an inviter with no known party = leader), `Party > X: ...`; cleared by `You are
+  not (currently) in a party`, `You left the party.`, `You have been kicked from the party`,
+  `X has disbanded the party!`, `The party was disbanded ...`, and on disconnect.
+- `PartyModule` (new Party category, on): MessageListener -> PartyChat; unbound "Party Menu
+  key"; "Confirm risky actions" (on); `send()` = one command per click with a 500 ms gap.
+- `ui/PartyScreen`: panel with a soft top sheen, accent bar, status ("4 members · you lead"),
+  rows (●, ♔ / ◆, name, "you"), row buttons Promote / Transfer / Kick, invite box + Invite,
+  Refresh list / Warp party / Leave / Disband; "Sure?" for 3 s on risky buttons; rebuilt only
+  when the party version changes; scrolls when the party is taller than the screen.
+- Ways in: `/polychrome party` (so `/poly party`, `/po party`), Right Shift menu **Party**
+  button left of the search box (only while the module is on), the key.
+- Tests: `PartyChatTest` (9: samples file `samples/party_chat.txt` step by step, dots, joining
+  someone's party, my invite, unknown party, transfers/promote/demote/disconnect, every way out,
+  unrelated/broken lines, exact commands). Smoke steps 157–160: /pl + leave + join through the
+  real chat path, Party button in the menu, opened by `poly party`, Warp sent, Kick armed then
+  sent on the second click, empty invite sends nothing (commands recorded, not sent); screenshots
+  `menu-party`, `party-menu`, `party-confirm`. Results: 258 unit tests, smoke 72 PASS / 0 FAIL.
+
+#### 0.5.1-alpha — Party activity alerts, waypoints & entity highlights
+1. **Alerts & waypoints:** party chat lines about valuable drops (RNG / rare) and shared mob
+   spawns (especially Diana / Mythological Ritual mobs: Minos Inquisitor, Champion, Gaia
+   Construct...) -> clean on-screen alert + sound; coordinates parsed from party messages
+   (`x: ..., y: ..., z: ...` and the Patcher / SkyHanni / Skytils formats) become a temporary
+   waypoint beacon (`WaypointService`). One key / button shares your own coordinates to `/pc`
+   when you spawn a Diana mob (1 press = 1 message).
+2. **Party member outlines** (configurable colour) so party members stand out in crowds.
+3. **Highlighted / unicolor mobs**: tracked party-activity mobs (Diana mobs) get an outline
+   and/or a flat single-colour tint (style: outline, unicolor fill, or both; colour setting).
+4. **Through-wall toggle (off by default):** every outline/tint is depth-tested (line of sight
+   only). A separate setting, off by default and labelled
+   `[Use at Own Risk — Hypixel Disallowed]`, allows drawing party members and tracked Diana mobs
+   through walls. This is an explicit user-requested exception to hard rule #1 (noted in
+   `CLAUDE.md`).
+
+Built 2026-11-20:
+- `party/PartyActivity` (pure): "Party > Name: ..." lines -> DIANA_MOB (a Diana mob name as a
+  whole word: Minos Inquisitor / inq, Champion, Hunter, Gaia Construct, Siamese Lynx(es),
+  Minotaur, **and** coordinates) or DROP (RARE / VERY / CRAZY RARE / PET / RNG DROP, PRAY TO
+  RNGESUS, or a known valuable name: Chimera, Daedalus Stick, Minos Relic, Scythe Blade...;
+  not a bare "rng"). `dugOut` ("You dug out a Minos Inquisitor!"), `dianaTag` (full names only,
+  for name tags).
+- `waypoint/SharedCoords`: also "x:1 y:2 z:3" without commas, a "| note" after the numbers, and
+  in party chat only plain "12 70 -33" / "(12, 70, -33)" (y must be -64..320).
+- **Party Alerts** module (Party tab, on): Diana mob share -> title + chat + ping + gold beacon
+  (`WaypointService` source `party_alert`, 90 s, drawn by the Waypoints module); drop -> title +
+  chat + ping; your own messages ignored. After you dig a Diana mob: a clickable chat line
+  (suggests `/polychrome share <mob>`) and the unbound "Share my Diana mob" key: one press = one
+  `/pc x: .., y: .., z: .. <mob>`, only within 60 s, once per mob. Waypoints skips lines Party
+  Alerts handles and its own Inquisitor offer while Party Alerts is on (no doubles).
+  Bug found by the smoke test: our own alert line re-entered the reader and emptied the shared
+  result before the beacon was named; values are now copied out first.
+- **Party Highlights** module (Party tab, on): every 5 ticks, players in the Party Menu's party
+  and Diana mobs (name stand -> mob under it via the shared `highlight/NameTags.mobUnder`, or the
+  mob's own name) within 48 blocks. Style Outline (thin depth-tested box, interpolated), Unicolor
+  (`MobGlow.setParty` -> `GlowLayer`, depth-tested) or Both. **"Through walls [Use at Own Risk —
+  Hypixel Disallowed]"** (off): sets the vanilla glow outline (`state.outlineColor`, drawn through
+  blocks) for those entities only.
+- Tests: `PartyActivityTest` (5: share formats, chat without coords, drops, dig lines + tags,
+  coordinate formats). Smoke steps 161–165: Diana share + drop + dig through the real chat path,
+  "Minos Inquisitor" zombie + stand: 2 alerts, beacon, found, box drawn, tinted, no outline while
+  off, share sent once; stone wall + through walls on -> outline set; off again -> cleared.
+  Screenshots `party-highlight`, `party-through-walls`. Results: 263 unit tests, smoke 74 PASS /
+  0 FAIL. Party member highlighting can't be smoke-tested (no other players in single player).
+
+### 0.5.2-alpha — Mining QoL round (2026-11-22)
+Asked for after the rollback to 0.5.1 (the earlier 0.5.2–0.6.1 round is in docs/TRIED.md).
+- **Focus Mode removed** (module, `visuals/FocusMode`, `visuals/ScreenEffect`, the focus post
+  effect + shader, its two mixin calls and smoke steps 155/156, now empty). The user's idea for a
+  new one (later): every texture greyed / darker, simple like a performance mode, with Mithril
+  standing out cyan and Titanium in another fitting colour so you see what to mine.
+- **Commissions**: no "(visit … once)" tip; "Show progress as" Percent / Count (goal read from
+  the Commissions menu lore "x/y", `mining/CommissionGoals`; Titanium Miner 15 and area Titanium
+  10 from the wiki); a marker beam over every unfinished commission's area (built-in Dwarven
+  Mines spots in `CommissionPlaces.dwarvenSpot`, from the wiki's Emissary positions; learned
+  spots otherwise); done counter + per hour (`mining/CommissionCounter`: in progress -> DONE
+  counts once); faster: on mining islands the sidebar + tab are read every 5 ticks (was 10 / 20)
+  and the box redraws when the tab changes.
+- **Pickaxe**: "This ability / Your pickaxe ability is on cooldown for Xs." hidden
+  (`ChatFilterListener`, setting) and used to sync the countdown; a subtle grey subtitle + quiet
+  tick 3 s (setting) before the ability is ready.
+- **Pickobulus Preview** (`mining/Pickobulus` pure + `PickobulusModule`): sneaking, holding a
+  pickaxe / drill whose lore says Pickobulus (or Pickobulus was the last ability used), ability
+  ready, on a mining island: Etherwarp's voxel cast finds the impact block (range 30), the blast
+  ball (radius 2, settings) is drawn as outside faces + the impact block's outline, depth-tested.
+- **Etherwarp Preview** + **Dwarven Carpets** brought back from the rolled-back round; carpets
+  now glow on all sides (a translucent box a little bigger than the carpet + bright edges), only
+  near Mithril / Titanium / ores / gemstone glass (setting, on).
+- Tests: CommissionsAndPickaxeTest (5) + EtherwarpTest (6). Smoke: the mining step finishes a
+  commission (counter 1, "Commissions · 1 done") and hides a fake cooldown line; steps 166–171
+  Etherwarp (valid / blocked), carpets (20 near Mithril, 3 ignored), Pickobulus preview;
+  screenshots `etherwarp-valid`, `etherwarp-blocked`, `dwarven-carpets`, `pickobulus-preview`.
+- Unverified live: the Commissions menu lore format, the exact cooldown wording, whether the
+  pickaxe lore names Pickobulus, the real blast radius / throw range.
+
+### 0.5.3-alpha — Feedback round (2026-11-22)
+- **Commissions Count fix**: Count showed percent until the Commissions menu was opened. Now the
+  wiki's counts are built in (`CommissionGoals.builtIn`: Mithril Miner 350, area Mithril 250,
+  Titanium 15/10, Goblin Slayer 100 (13 in the Crystal Hollows), gemstone collectors 1,000, Hard
+  Stone 1,000, ...); the menu still overrides. Raffle / Goblin Raid have no count: stay percent.
+- **Mining event false alarms**: "Goblin Raid started!" came from the *commission* names in the
+  tab list ("Goblin Raid Slayer: 20%", "Raffle: DONE"). `MiningEvent.eventLine` now only accepts
+  the event's name alone (or after "Event:"), never a commission line; the area (if a line names
+  one) is read too. The note is small (chat + subtitle, no ping), once per event per lobby, and
+  never while you're in the event's area. A text-only marker (name + distance) shows the area.
+- **Text-only waypoints** (`Waypoint.textOnly`): no box or beam, just the name and distance. Used
+  for commission areas and event areas (the beam through blocks annoyed the user).
+- **Slayer ring**: wider (Width 0.5, Size 1.2; new setting ids so the new defaults apply) and
+  always flat on the ground: `groundBelow` finds the top of the first solid block under the boss
+  every tick, so a boss knocked into the air keeps its ring on the floor.
+- **Item list**: typing in the search covers the menu behind (setting); player heads were named
+  "'s Head" (Minecraft names a head with a profile "<name>'s Head"; our profile has no name), now
+  they get a custom name; **Compare** (`itemlist/Compare`): C on one item, C on another (list or any
+  menu) opens a side-by-side box with every stat, which is higher, the difference and the value.
+- **Tooltip Scroll** (new module, last in `Modules` so it sees every line): tooltips taller than
+  the screen show what fits with "▲ N more / ▼ N more", the wheel scrolls them (Shift+wheel in the
+  item list). `ui/TooltipWindow` is pure.
+- **Powder Mining** (new module): particles next to a chest (treasure chests) get a small box
+  (particle mixin, one more boolean: `mining/ChestParticles`); Worm alert on "You hear the sound of
+  something approaching..." in the Crystal Hollows.
+- **`/polychrome guide [mod|skyblock]`** (`ui/GuideScreen`, text in `assets/polychrome/guide.txt`):
+  "Using Polychrome" (every part of the mod) and "SkyBlock guide" (how it works, stages, mining /
+  combat / dungeons / fishing, where to spend money first, making money, stats, mistakes).
+- Tests: builtInGoals, eventsAreNotCommissions, CompareTest (2), TooltipWindowTest. Smoke: ring
+  ground, commission count, item list heads / search cover / compare / tooltip scroll, powder
+  mining (real `/particle crit` next to a chest), guide; screenshots `item-list-search`,
+  `compare`, `chest-particles`, `guide`.
+- Unverified live: the event lines on the real scoreboard/tab (and whether they name an area),
+  the chest particle type (any particle next to a chest is boxed), the worm line wording, wiki
+  commission counts vs the current game.
+
+### 0.5.4-alpha — Raw Craft Cost (2026-11-26)
+- Asked for: "when I hover over an item I can see the raw craft cost", counting plates raw ("a
+  Mithril Plate's craft cost is the Golden Plate + stuff", broken down).
+- `itemlist/RawCraftCost` (pure): recursive over crafting + forge recipes from the NEU repo;
+  each part that has a recipe is broken down (cheapest recipe), loops (gold ingot <-> gold
+  block) cut by skipping a recipe that needs an item already being broken down; depth 12, 400
+  items max. "Un-crafting" recipes (more out than in: block -> 9 diamonds, log -> 4 planks) only
+  for items with no price (the first smoke run "made" diamonds from an AH-priced Block of Diamond). Mode "Only when cheaper" buys a part when buying costs less or the same.
+  Result = total, unpriced part count, loading flag, raw parts (most expensive first).
+- `RawCraftCostModule` (Items tab, on by default, registered right after Craft Flips): line
+  "Raw craft cost: X" (+ "N without a price", "(loading…)"), "Hold Shift for the raw
+  materials", Shift lists the top 10. Cached per stack / Shift / price version / settings;
+  while recipes load it recomputes every 250 ms. Needs Item Prices on (prices).
+- Tests: RawCraftCostTest (6: Mithril Plate counts + cost, only-when-cheaper, loops + cheapest
+  recipe, un-crafting only without a price, loading / missing / no price, coins). Smoke: Enchanted Diamond raw lines (step 129/131).
+- Unverified live: NEU recipes match the current game (forge recipe changes), bazaar ids of
+  every raw part.
+
+## Later
+
+### 0.6.x-beta — Live Hypixel parser fixes & stabilisation
+Fix readers from the user's `/polychrome capture` files and screenshots (every "Unverified
+live" note above), turn real lines into test samples.
+
+### 1.0.0 — First full public release
+
+## Tried and taken out
+See `docs/TRIED.md` (one row per reverted or skipped feature, with what was learned).
+
+## Hypixel rules (apply to every version)
 No automation, no ESP/x-ray, only data the client already receives plus public APIs. Mobs,
 players and NPCs are only ever drawn depth-tested. Since M26, fixed **places** (waypoints) may
 be drawn through blocks (user request, setting on by default), never entities.

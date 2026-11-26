@@ -5,11 +5,16 @@ import java.util.regex.Pattern;
 
 /**
  * Reads coordinates people share in chat, the format most SkyBlock mods send:
- * {@code "Party > [MVP+] Name: x: -12, y: 70, z: 33 Inquisitor"}. Pure Java.
+ * {@code "Party > [MVP+] Name: x: -12, y: 70, z: 33 Inquisitor"} (Patcher / SkyHanni / Skytils
+ * style, with or without commas, "x:-12 y:70 z:33", a "| note" after it). In party chat a plain
+ * "-12 70 33" / "-12, 70, 33" / "(-12, 70, 33)" also counts (0.5.1). Pure Java.
  */
 public final class SharedCoords {
 	private static final Pattern COORDS = Pattern.compile(
 			"(?i)\\bx:\\s*(-?\\d+(?:\\.\\d+)?)\\s*,?\\s*y:\\s*(-?\\d+(?:\\.\\d+)?)\\s*,?\\s*z:\\s*(-?\\d+(?:\\.\\d+)?)\\s*(.*)$");
+	/** Three whole numbers in a row; only used for party lines (y must be a real height). */
+	private static final Pattern TRIPLE = Pattern.compile(
+			"(?<![\\w.:-])\\(?(-?\\d{1,7})\\s*[ ,]\\s*(-?\\d{1,3})\\s*[ ,]\\s*(-?\\d{1,7})\\)?(?![\\w.])(.*)$");
 	private static final Pattern PARTY = Pattern.compile("^Party > (?:\\[[^\\]]+\\] )?([A-Za-z0-9_]{1,16})(?: [^:]*)?: (.*)$");
 
 	/** What was found in one chat line. */
@@ -44,7 +49,17 @@ public final class SharedCoords {
 		}
 		Matcher m = COORDS.matcher(body);
 		if (!m.find()) {
-			return false;
+			if (!out.party) {
+				return false;
+			}
+			m = TRIPLE.matcher(body);
+			if (!m.find()) {
+				return false;
+			}
+			int y = Integer.parseInt(m.group(2));
+			if (y < -64 || y > 320) {
+				return false;
+			}
 		}
 		try {
 			out.x = Double.parseDouble(m.group(1));
@@ -57,6 +72,9 @@ public final class SharedCoords {
 			return false;
 		}
 		String note = m.group(4).trim();
+		while (!note.isEmpty() && "|-@>:".indexOf(note.charAt(0)) >= 0) {
+			note = note.substring(1).trim(); // "x: 1, y: 2, z: 3 | Minos Inquisitor"
+		}
 		out.note = note.length() > 32 ? note.substring(0, 32) : note;
 		return true;
 	}

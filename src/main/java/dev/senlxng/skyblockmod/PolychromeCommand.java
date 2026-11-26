@@ -3,6 +3,7 @@ package dev.senlxng.skyblockmod;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.tree.LiteralCommandNode;
 import dev.senlxng.skyblockmod.debug.Seen;
 import dev.senlxng.skyblockmod.module.ModuleManager;
 import dev.senlxng.skyblockmod.module.impl.CaptureModule;
@@ -34,6 +35,7 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
  * <pre>
  * /polychrome                      help
  * /polychrome menu | hud           open the menu / HUD edit mode
+ * /polychrome guide [mod|skyblock] how to use the mod, and a SkyBlock progression guide
  * /polychrome npcs                 NPC spots known on this island, nearest first
  * /polychrome waypoint &lt;name&gt;      turn an NPC spot's waypoint on or off
  * /polychrome waypoint add &lt;name&gt;  save your position as a waypoint
@@ -41,6 +43,7 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
  * /polychrome waypoint clear       turn off all waypoints on this island
  * /polychrome slayer reset         new slayer session (add "all" to clear all-time totals)
  * /polychrome capture              save what Polychrome reads to config/polychrome/captures
+ * /polychrome party                Party Menu (members, leader, one-click /p commands)
  * /polychrome status               which kinds of Hypixel text have been recognised so far
  * /polychrome highlight add|remove &lt;mob name&gt;, highlight list
  * /polychrome filter add|remove &lt;text or regex:...&gt;, filter list, filter clear
@@ -65,13 +68,27 @@ public final class PolychromeCommand {
 	private PolychromeCommand() {
 	}
 
+	/** Short names for /polychrome: "/poly status" and "/po status" do the same as "/polychrome status". */
+	public static final String[] ALIASES = {"poly", "po"};
+
 	public static void register(CommandDispatcher<FabricClientCommandSource> d) {
-		d.register(literal("polychrome")
+		LiteralCommandNode<FabricClientCommandSource> root = d.register(literal("polychrome")
 				.executes(PolychromeCommand::help)
 				.then(literal("menu").executes(c -> open(() -> new MenuScreen())))
 				.then(literal("hud").executes(c -> open(() -> new HudEditScreen(null))))
+				.then(literal("guide")
+						.executes(c -> open(() -> new dev.senlxng.skyblockmod.ui.GuideScreen(-1)))
+						.then(literal("mod").executes(c -> open(() -> new dev.senlxng.skyblockmod.ui.GuideScreen(0))))
+						.then(literal("skyblock").executes(c -> open(() -> new dev.senlxng.skyblockmod.ui.GuideScreen(1)))))
 				.then(literal("npcs").executes(PolychromeCommand::listNpcs))
 				.then(literal("status").executes(PolychromeCommand::status))
+				.then(literal("party").executes(c -> {
+					if (ModuleManager.byId("party") instanceof dev.senlxng.skyblockmod.module.impl.PartyModule pm && pm.isEnabled()) {
+						return open(() -> new dev.senlxng.skyblockmod.ui.PartyScreen(pm));
+					}
+					say(c, "Party Menu is off (Right Shift menu -> Party).", ChatFormatting.RED);
+					return 0;
+				}))
 				.then(literal("capture").executes(c -> {
 					Minecraft.getInstance().execute(() -> CaptureModule.capture(Minecraft.getInstance()));
 					return 1;
@@ -256,6 +273,10 @@ public final class PolychromeCommand {
 								.executes(PolychromeCommand::removeWaypoint)))
 						.then(argument("name", StringArgumentType.greedyString())
 								.executes(PolychromeCommand::toggleWaypoint))));
+		for (String alias : ALIASES) {
+			// Bare "/poly" shows the help like "/polychrome"; anything after it goes to /polychrome's sub-commands
+			d.register(literal(alias).executes(PolychromeCommand::help).redirect(root));
+		}
 	}
 
 	private static int open(java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> screen) {
@@ -266,7 +287,8 @@ public final class PolychromeCommand {
 	}
 
 	private static int help(CommandContext<FabricClientCommandSource> c) {
-		say(c, "Polychrome commands:", ChatFormatting.LIGHT_PURPLE);
+		say(c, "Polychrome commands (short: /poly or /po instead of /polychrome):", ChatFormatting.LIGHT_PURPLE);
+		say(c, "/polychrome guide  -  how to use Polychrome + a SkyBlock guide", ChatFormatting.AQUA);
 		say(c, "/polychrome menu  ·  /polychrome hud", ChatFormatting.GRAY);
 		say(c, "/polychrome npcs  -  NPC spots on this island", ChatFormatting.GRAY);
 		say(c, "/polychrome waypoint <name>  -  show or hide a waypoint", ChatFormatting.GRAY);
@@ -281,6 +303,7 @@ public final class PolychromeCommand {
 		say(c, "/polychrome fishing [reset]  ·  trophy  ·  hotspots  -  fishing records", ChatFormatting.GRAY);
 		say(c, "/polychrome note <text>  -  save a note where you stand", ChatFormatting.GRAY);
 		say(c, "/polychrome apikey <key>  -  your Hypixel API key, for Party Finder stats", ChatFormatting.GRAY);
+		say(c, "/polychrome party  -  Party Menu: members + one-click /p commands", ChatFormatting.GRAY);
 		say(c, "/polychrome capture  -  save what Polychrome reads (to send for fixes)", ChatFormatting.GRAY);
 		say(c, "/polychrome status  -  what Polychrome has recognised on Hypixel so far", ChatFormatting.GRAY);
 		return 1;

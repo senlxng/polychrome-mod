@@ -115,6 +115,15 @@ vanilla buttons (Reset all, Done) in the middle with the hints underneath. Eleme
 - **Buttons we add to Hypixel menus** (Bazaar "Orders: On/Off"): a plain vanilla `Button`
   14px tall above the menu's top-left corner. They only change Polychrome settings.
 
+## Party Menu (0.5.0)
+
+`PANEL` box with a 1px `BORDER` and a soft sheen across the header (`0x22FFFFFF` fading to
+clear), a 2px `ACCENT` bar beside the title, status line in `TEXT_DIM`, `SEPARATOR` under the
+header. Member rows are `CARD` (hover `CARD_HOVER`), 20px: online dot ● (green / red / grey =
+unknown), ♔ gold for the leader, ◆ `ACCENT` for moderators, name (`TEXT_DIM` when offline), "you"
+in `TEXT_DISABLED`. All actions are vanilla `Button`s 16px tall; a risky one reads "Sure?" while
+armed. The last action shows briefly in `ACCENT` top right ("Sent /p warp").
+
 ## When the reference screenshots arrive
 
 If you add screenshots of a different "Horizon Client" (a PvP/utility client) to `reference/`,

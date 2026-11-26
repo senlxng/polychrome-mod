@@ -21,6 +21,13 @@ public final class MobGlow {
 	private static Int2ObjectOpenHashMap<Integer> spare = new Int2ObjectOpenHashMap<>();
 	/** A second, small table other features fill directly (e.g. the next blaze in the blaze puzzle). */
 	private static final Int2ObjectOpenHashMap<Integer> EXTRA = new Int2ObjectOpenHashMap<>();
+	/** Party Highlights (0.5.1): party members / Diana mobs drawn in one flat colour. */
+	private static final Int2ObjectOpenHashMap<Integer> PARTY = new Int2ObjectOpenHashMap<>();
+	/**
+	 * Party Highlights' opt-in "through walls" mode: Minecraft's own glowing outline (0xRRGGBB),
+	 * which shows through blocks. Empty unless the user turned that setting on.
+	 */
+	private static final it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap OUTLINE = new it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap();
 	/** True while at least one mob is in the table (the mixin checks this first). */
 	public static boolean active;
 	/** Mobs drawn with a highlight since the module last looked (smoke test / debug). */
@@ -40,20 +47,41 @@ public final class MobGlow {
 		Int2ObjectOpenHashMap<Integer> old = colors;
 		colors = spare;
 		spare = old;
-		active = !colors.isEmpty() || !EXTRA.isEmpty();
+		updateActive();
+	}
+
+	private static void updateActive() {
+		active = !colors.isEmpty() || !EXTRA.isEmpty() || !PARTY.isEmpty() || !OUTLINE.isEmpty();
+	}
+
+	/**
+	 * Replaces Party Highlights' marks (main thread): {@code fill} = flat colour (depth-tested),
+	 * {@code outline} = glowing outline through walls (only filled when the user allowed it).
+	 */
+	public static void setParty(Int2ObjectOpenHashMap<Integer> fill, it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap outline) {
+		PARTY.clear();
+		PARTY.putAll(fill);
+		OUTLINE.clear();
+		OUTLINE.putAll(outline);
+		updateActive();
+	}
+
+	/** The through-walls outline colour set for this entity id, or 0 (smoke test). */
+	public static int outlineOf(int entityId) {
+		return OUTLINE.get(entityId);
 	}
 
 	/** Replaces the extra marks (main thread). Empty map clears them. */
 	public static void setExtra(Int2ObjectOpenHashMap<Integer> marks) {
 		EXTRA.clear();
 		EXTRA.putAll(marks);
-		active = !colors.isEmpty() || !EXTRA.isEmpty();
+		updateActive();
 	}
 
 	public static void clear() {
 		colors.clear();
 		spare.clear();
-		active = !EXTRA.isEmpty();
+		updateActive();
 	}
 
 	/** Colour for this entity id, or 0. */
@@ -69,6 +97,15 @@ public final class MobGlow {
 			c = colors.get(entity.getId());
 			if (c == null && !EXTRA.isEmpty()) {
 				c = EXTRA.get(entity.getId());
+			}
+			if (c == null && !PARTY.isEmpty()) {
+				c = PARTY.get(entity.getId());
+			}
+			if (!OUTLINE.isEmpty()) {
+				int o = OUTLINE.get(entity.getId());
+				if (o != 0) {
+					state.outlineColor = o & 0xFFFFFF; // vanilla glowing outline: drawn through blocks
+				}
 			}
 		}
 		state.setData(COLOR, c == null ? NONE : c);

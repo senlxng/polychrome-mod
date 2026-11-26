@@ -14,6 +14,9 @@ import java.util.regex.Pattern;
 public final class PickaxeAbility {
 	private static final Pattern USED = Pattern.compile("You used your (.+?) Pickaxe Ability!");
 	private static final Pattern READY = Pattern.compile("Your (.+?) is now available!");
+	/** Hypixel's answer when you click too early ("This ability is on cooldown for 12s."). */
+	private static final Pattern ON_COOLDOWN = Pattern.compile(
+			"^(This ability|Your pickaxe ability) is on cooldown for (\\d+(?:\\.\\d+)?)s\\.?$");
 	public static final long DEFAULT_COOLDOWN_MS = 120_000;
 
 	private final Map<String, Long> cooldown = new HashMap<>();
@@ -44,6 +47,29 @@ public final class PickaxeAbility {
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * Seconds left from a "... is on cooldown for 12s." line, or -1 if it isn't one.
+	 * {@link #isPickaxeCooldownLine} says whether it names the pickaxe ability for sure.
+	 */
+	public static double cooldownSeconds(String line) {
+		Matcher m = ON_COOLDOWN.matcher(line.trim());
+		return m.matches() ? Double.parseDouble(m.group(2)) : -1;
+	}
+
+	public static boolean isPickaxeCooldownLine(String line) {
+		Matcher m = ON_COOLDOWN.matcher(line.trim());
+		return m.matches() && m.group(1).startsWith("Your pickaxe");
+	}
+
+	/** Hypixel said how long is left: line the clock up with it. */
+	public void syncRemaining(long remainingMs, long now) {
+		if (ability == null) {
+			return;
+		}
+		ready = remainingMs <= 0;
+		usedAt = now + remainingMs - cooldownMs(ability);
 	}
 
 	public String ability() {

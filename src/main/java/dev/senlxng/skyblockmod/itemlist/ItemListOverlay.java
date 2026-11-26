@@ -81,6 +81,15 @@ public final class ItemListOverlay {
 	private static String hoverId;
 	private static long hoverSince;
 	private static int testHoverSlot = -1;
+	/** List item under the mouse this frame (for the compare key), or null. */
+	private static String hoveredListId;
+	private int lastMx;
+	private int lastMy;
+	// Compare popup text, rebuilt when the picks change
+	private static int compareVersion = -1;
+	private static final List<Compare.Row> COMPARE_ROWS = new ArrayList<>();
+	private static ItemStack compareSourceA;
+	private static ItemStack compareSourceB;
 
 	// ---- This screen ----
 	private final AbstractContainerScreen<?> screen;
@@ -223,13 +232,18 @@ public final class ItemListOverlay {
 
 	private void render(GuiGraphicsExtractor g, int mx, int my) {
 		layout();
-		if (!shown()) {
-			return;
+		lastMx = mx;
+		lastMy = my;
+		hoveredListId = null;
+		if (shown()) {
+			long start = System.nanoTime();
+			draw(g, mx, my);
+			long took = System.nanoTime() - start;
+			renderNanos = renderNanos == 0 ? took : renderNanos * 0.9 + took * 0.1;
 		}
-		long start = System.nanoTime();
-		draw(g, mx, my);
-		long took = System.nanoTime() - start;
-		renderNanos = renderNanos == 0 ? took : renderNanos * 0.9 + took * 0.1;
+		if (module.isEnabled() && Compare.first() != null) {
+			drawCompare(g);
+		}
 	}
 
 	/** Smoothed time one frame of the panel takes (nanoseconds); shown by the smoke test. */
@@ -238,6 +252,14 @@ public final class ItemListOverlay {
 	private void draw(GuiGraphicsExtractor g, int mx, int my) {
 		ItemDb db = ItemRepository.db();
 		refreshResults(db);
+		if (module.hideMenuWhileSearching() && search.isFocused()) {
+			// Typing a search: cover the menu behind so only the list is in view
+			g.nextStratum();
+			g.fill(0, 0, x0 - 4, screen.height, 0xF00C0C10);
+			coveredFrames++;
+			g.centeredText(font, "Searching...  Enter or Esc to go back", (x0 - 4) / 2, screen.height / 2 - 4,
+					Theme.TEXT_DIM);
+		}
 		g.fill(x0 - 4, 0, screen.width, screen.height, 0x60000000);
 		// No "is the button still down?" check here: Minecraft only tracks that while no
 		// screen is open, so it always says "up" in menus. The release event ends the drag.
@@ -319,6 +341,7 @@ public final class ItemListOverlay {
 			g.fill(x1 + 1, GRID_Y, x1 + 2, GRID_Y + trackH, 0x30FFFFFF);
 			g.fill(x1 + 1, barY, x1 + 2, barY + barH, Theme.ACCENT);
 		}
+		hoveredListId = hovered;
 		if (hovered != null) {
 			drawTooltip(g, tooltipStack(db, hovered), tipX, tipY);
 		} else {
@@ -752,6 +775,10 @@ public final class ItemListOverlay {
 		if (!shown() || !insidePanel(mx, my) || infoId != null) {
 			return true;
 		}
+		if (InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_LSHIFT)
+				&& dev.senlxng.skyblockmod.ui.TooltipWindow.active(System.currentTimeMillis())) {
+			return true; // Shift + wheel scrolls a long tooltip (Tooltip Scroll)
+		}
 		scrollRow = Math.max(0, Math.min(maxScroll(), scrollRow - (int) Math.signum(sy) * 2));
 		return false;
 	}
@@ -767,6 +794,17 @@ public final class ItemListOverlay {
 			} else {
 				search.keyPressed(e); // typing must not trigger inventory keys (E, Q, 1-9)
 			}
+			return false;
+		}
+		if (Compare.first() != null && (e.isEscape() && Compare.ready() || e.key() == module.compareKey() && Compare.ready())) {
+			Compare.clear();
+			return false;
+		}
+		if (e.key() == module.compareKey() && pickForCompare()) {
+			return false;
+		}
+		if (e.key() == module.compareKey() && Compare.first() != null) {
+			Compare.clear(); // pressed on nothing: forget the first pick
 			return false;
 		}
 		if (e.key() == module.toggleKey()) {
@@ -788,6 +826,132 @@ public final class ItemListOverlay {
 		return true;
 	}
 
+	// ------------------------------------------------------------------ compare
+
+	/** Adds the item under the mouse (list item or menu slot) to the comparison. */
+	private boolean pickForCompare() {
+		ItemDb db = ItemRepository.db();
+		if (hoveredListId != null && db.indexOf(hoveredListId) >= 0) {
+			if (ItemRepository.peekNeu(hoveredListId) == null) {
+				ItemRepository.neu(hoveredListId); // its stats come with the description
+			}
+			ItemStack st = ItemStacks.full(db, hoveredListId);
+			Compare.add(compareItem(st, hoveredListId));
+			return true;
+		}
+		net.minecraft.world.inventory.Slot slot = dev.senlxng.skyblockmod.ui.ContainerAccess.hoveredSlot(screen);
+		if (slot != null && !slot.getItem().isEmpty()) {
+			Compare.add(compareItem(slot.getItem(), null));
+			return true;
+		}
+		return false;
+	}
+
+	/** A comparison entry from a stack (copied: the menu may change). */
+	public static Compare.Item compareItem(ItemStack st, String listId) {
+		Component name = st.getHoverName();
+		int color = name.visit((style, text) -> style.getColor() != null && !text.isBlank()
+				? java.util.Optional.of(style.getColor().getValue()) : java.util.Optional.empty(),
+				net.minecraft.network.chat.Style.EMPTY).orElse(0xFFFFFF);
+		List<String> lore = new ArrayList<>();
+		var l = st.get(DataComponents.LORE);
+		if (l != null) {
+			for (Component c : l.lines()) {
+				lore.add(TextUtil.clean(c.getString()));
+			}
+		}
+		double value = dev.senlxng.skyblockmod.price.StackValue.each(st);
+		return new Compare.Item(TextUtil.clean(name.getString()), 0xFF000000 | color, lore, value, listId);
+	}
+
+	/** One picked: a hint at the bottom. Two: the side-by-side box in the middle. */
+	private void drawCompare(GuiGraphicsExtractor g) {
+		Compare.Item a = Compare.first();
+		Compare.Item b = Compare.second();
+		g.nextStratum();
+		if (b == null) {
+			String hint = "Comparing " + a.name() + " - press " + keyName(module.compareKey()) + " on another item";
+			int w = font.width(hint);
+			g.fill(4, screen.height - 18, 12 + w, screen.height - 4, 0xE0101014);
+			g.text(font, hint, 8, screen.height - 15, Theme.TEXT, false);
+			return;
+		}
+		ItemDb db = ItemRepository.db();
+		a = refreshPick(db, a, true);
+		b = refreshPick(db, b, false);
+		if (Compare.version() != compareVersion) {
+			compareVersion = Compare.version();
+			COMPARE_ROWS.clear();
+			COMPARE_ROWS.addAll(Compare.rows(a, b));
+		}
+		int rowsN = COMPARE_ROWS.size() + 1;
+		int labelW = 60;
+		int colW = Math.min(110, Math.max(70, (screen.width - 40 - labelW) / 3));
+		int w = labelW + colW * 3 + 16;
+		int h = 40 + rowsN * 11 + (COMPARE_ROWS.isEmpty() ? 11 : 0);
+		int bx = (screen.width - w) / 2;
+		int by = Math.max(4, (screen.height - h) / 2);
+		g.fill(bx, by, bx + w, by + h, 0xF0101014);
+		g.outline(bx, by, w, h, Theme.ACCENT);
+		int x = bx + 8;
+		int y = by + 6;
+		g.text(font, "Compare", x, y, Theme.ACCENT, false);
+		String close = "Esc / " + keyName(module.compareKey()) + " to close";
+		g.text(font, close, bx + w - 8 - font.width(close), y, Theme.TEXT_DISABLED, false);
+		y += 13;
+		g.text(font, cut(a.name(), colW - 4), x + labelW, y, a.color(), false);
+		g.text(font, cut(b.name(), colW - 4), x + labelW + colW, y, b.color(), false);
+		g.text(font, "Difference", x + labelW + colW * 2, y, Theme.TEXT_DIM, false);
+		y += 12;
+		for (Compare.Row r : COMPARE_ROWS) {
+			g.text(font, r.label(), x, y, Theme.TEXT_DIM, false);
+			g.text(font, r.a().isEmpty() ? "-" : r.a(), x + labelW, y, r.better() == 1 ? 0xFF7CFF7C : Theme.TEXT, false);
+			g.text(font, r.b().isEmpty() ? "-" : r.b(), x + labelW + colW, y, r.better() == 2 ? 0xFF7CFF7C : Theme.TEXT, false);
+			String d = Compare.diff(r.a(), r.b());
+			g.text(font, d, x + labelW + colW * 2, y, d.startsWith("+") ? 0xFF7CFF7C : 0xFFFF6B6B, false);
+			y += 11;
+		}
+		if (COMPARE_ROWS.isEmpty()) {
+			g.text(font, "No stats on these items", x, y, Theme.TEXT_DISABLED, false);
+			y += 11;
+		}
+		g.text(font, "Value", x, y, Theme.TEXT_DIM, false);
+		g.text(font, coins(a.value()), x + labelW, y, Theme.TEXT, false);
+		g.text(font, coins(b.value()), x + labelW + colW, y, Theme.TEXT, false);
+		if (!Double.isNaN(a.value()) && !Double.isNaN(b.value())) {
+			double d = b.value() - a.value();
+			g.text(font, (d >= 0 ? "+" : "-") + PriceFormat.coins(Math.abs(d), true), x + labelW + colW * 2, y,
+					d >= 0 ? 0xFF7CFF7C : 0xFFFF6B6B, false);
+		}
+	}
+
+	/** A list pick whose description has arrived since it was picked gets its stats now. */
+	private static Compare.Item refreshPick(ItemDb db, Compare.Item it, boolean first) {
+		if (it.listId() == null || db.indexOf(it.listId()) < 0) {
+			return it;
+		}
+		ItemStack st = ItemStacks.full(db, it.listId());
+		if (st == (first ? compareSourceA : compareSourceB)) {
+			return it;
+		}
+		if (first) {
+			compareSourceA = st;
+		} else {
+			compareSourceB = st;
+		}
+		Compare.Item now = compareItem(st, it.listId());
+		Compare.refresh(it, now);
+		return now;
+	}
+
+	private static String coins(double v) {
+		return Double.isNaN(v) ? "-" : PriceFormat.coins(v, true);
+	}
+
+	private static String keyName(int key) {
+		return key < 0 ? "?" : InputConstants.Type.KEYSYM.getOrCreate(key).getDisplayName().getString();
+	}
+
 	// ------------------------------------------------------------------ navigation
 
 	/** Shows one item's info and recipe (also used by the smoke test). */
@@ -802,6 +966,15 @@ public final class ItemListOverlay {
 	private static void back() {
 		infoId = HISTORY.isEmpty() ? null : HISTORY.pop();
 		recipeIndex = 0;
+	}
+
+	/** Frames in which the menu was covered for searching (smoke test). */
+	public static int coveredFrames;
+
+	/** Clicks into the search box, like a player would (smoke test). */
+	public void focusSearchForTest(boolean on) {
+		screen.setFocused(on ? search : null);
+		search.setFocused(on);
 	}
 
 	/** Sets the search text (smoke test). */

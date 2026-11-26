@@ -32,6 +32,7 @@ import java.util.Locale;
 public final class SkyblockContext {
 	private static final int SCOREBOARD_EVERY = 10;
 	private static final int TAB_EVERY = 20;
+	private static final int FAST_EVERY = 5;
 	private static final int MAX_SIDEBAR = 15; // what vanilla shows
 	private static final int MAX_TAB = 100;
 
@@ -88,10 +89,13 @@ public final class SkyblockContext {
 			return;
 		}
 		ticks++;
-		if (ticks % SCOREBOARD_EVERY != 0) {
+		// 0.5.2: on mining islands the sidebar + tab are read every 5 ticks, so commissions update fast
+		boolean fast = DATA.island == Island.DWARVEN_MINES || DATA.island == Island.CRYSTAL_HOLLOWS
+				|| DATA.island == Island.MINESHAFT;
+		if (ticks % (fast ? FAST_EVERY : SCOREBOARD_EVERY) != 0) {
 			return;
 		}
-		boolean readTab = ticks % TAB_EVERY == 0;
+		boolean readTab = fast || ticks % TAB_EVERY == 0;
 		update(mc.level.getScoreboard(), readTab ? mc.getConnection().getListedOnlinePlayers() : null);
 	}
 

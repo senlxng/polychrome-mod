@@ -2,7 +2,6 @@ package dev.senlxng.skyblockmod.mixin;
 
 import dev.senlxng.skyblockmod.highlight.MobGlow;
 import dev.senlxng.skyblockmod.visuals.EndVisuals;
-import dev.senlxng.skyblockmod.visuals.FocusMode;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,9 +24,6 @@ public abstract class LivingEntityRendererMixin {
 			EndVisuals.markMob(entity, state);
 		} else {
 			state.setData(EndVisuals.TINTED, Boolean.FALSE);
-		}
-		if (FocusMode.active) {
-			FocusMode.mark(entity, state);
 		}
 		MobGlow.mark(entity, state);
 	}

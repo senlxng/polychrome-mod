@@ -17,6 +17,7 @@ import dev.senlxng.skyblockmod.module.impl.EventCalendarModule;
 import dev.senlxng.skyblockmod.module.impl.DianaModule;
 import dev.senlxng.skyblockmod.module.impl.EggHuntModule;
 import dev.senlxng.skyblockmod.module.impl.CraftFlipModule;
+import dev.senlxng.skyblockmod.module.impl.RawCraftCostModule;
 import dev.senlxng.skyblockmod.module.impl.SnipesModule;
 import dev.senlxng.skyblockmod.module.impl.NetWorthModule;
 import dev.senlxng.skyblockmod.module.impl.MinionModule;
@@ -748,7 +749,7 @@ final class DevSmokeTest {
 				mc.player.connection.sendCommand("fill ^1 ^-1 ^5 ^6 ^4 ^6 stone");
 				mc.player.connection.sendCommand("summon villager ^3 ^ ^9 " + npcTags);
 				mc.player.connection.sendCommand("summon armor_stand ^3 ^2.3 ^9 " + String.format(stand, "Hidden Guy"));
-				mc.player.connection.sendCommand("polychrome waypoint add Test Spot");
+				mc.player.connection.sendCommand("po waypoint add Test Spot"); // the short alias (0.1.1)
 			}
 			case 66 -> { } // wait for a scan and a line-of-sight check
 			case 67 -> {
@@ -858,7 +859,10 @@ final class DevSmokeTest {
 			case 84 -> {
 				WaypointsModule wp = (WaypointsModule) ModuleManager.byId("waypoints");
 				boolean inq = dev.senlxng.skyblockmod.waypoint.WaypointService.all().stream()
-						.anyMatch(w -> w.source.equals("inquisitor") && w.name.equals("Tester: Inquisitor"));
+						.anyMatch(w -> w.source.equals("inquisitor") && w.name.equals("Tester: Inquisitor")
+								// since 0.5.1 Party Alerts (on by default) turns Diana mob shares into its own gold beacon
+								|| w.source.equals(dev.senlxng.skyblockmod.module.impl.PartyAlertsModule.SOURCE)
+								&& w.name.equals("Tester's Minos Inquisitor"));
 				boolean ok = wp.isEnabled() && wp.shownCount() >= 1 && inq;
 				Polychrome.LOGGER.info("[smoketest] waypoints {}: shown={}, inquisitor waypoint={}, still on={}",
 						ok ? "PASS" : "FAIL", wp.shownCount(), inq, wp.isEnabled());
@@ -1019,9 +1023,14 @@ final class DevSmokeTest {
 			}
 			case 95, 96, 97, 98 -> {
 				miningPowder += 1500; // mining: the Powders widget goes up
+				if (step == 98) {
+					miningGoblinDone = true; // 0.5.2: a commission finishes -> the done counter goes up
+				}
 				setMiningTab();
 				if (step == 96) { // this is case 95: SkyBlock is detected by now
 					ModuleManager.allowGameMessage(Component.literal("§aYou used your §6Mining Speed Boost §aPickaxe Ability!"), false);
+					// 0.5.2: clicking too early: Hypixel's "on cooldown" line is hidden
+					cooldownHidden = !ModuleManager.allowGameMessage(Component.literal("§cThis ability is on cooldown for 12s."), false);
 				}
 			}
 			case 99 -> {
@@ -1039,6 +1048,18 @@ final class DevSmokeTest {
 						&& alerts.stream().anyMatch(a -> a.startsWith("2x Powder started"));
 				Polychrome.LOGGER.info("[smoketest] mining {}: commissions box={}, zone learned={}, CH waypoint={}, event={}, gem blocks={}, alerts={}",
 						ok ? "PASS" : "FAIL", com.hudForTest().hasContent(), zone, chWp, ev, gems, alerts);
+				int comDone = com.counter().done();
+				String comTitle = com.hudForTest().lineForTest(0);
+				Polychrome.LOGGER.info("[smoketest] commissions 0.5.2 {}: done counter {} ('{}'), cooldown line hidden {}",
+						comDone == 1 && comTitle.startsWith("Commissions · 1 done") && cooldownHidden ? "PASS" : "FAIL",
+						comDone, comTitle.split("\n")[0], cooldownHidden);
+				com.counter().reset();
+				miningGoblinDone = false;
+				// 0.5.3: "Count" works without opening the menu (wiki numbers); in the Hollows Goblin Slayer is 13
+				String countLine = com.goals().progress("Goblin Slayer", 45, true, true);
+				Polychrome.LOGGER.info("[smoketest] commissions count {}: Goblin Slayer 45% -> '{}', Mithril Miner 50% -> '{}'",
+						"5/13".equals(countLine) && "175/350".equals(com.goals().progress("Mithril Miner", 50, true)) ? "PASS" : "FAIL",
+						countLine, com.goals().progress("Mithril Miner", 50, true));
 				shoot(mc, "mining");
 				logCosts(mc, "mining");
 				// The Fossil Excavator: all dirt, one fossil piece found, the cell right of it dug empty
@@ -1085,10 +1106,16 @@ final class DevSmokeTest {
 				mc.player.connection.sendCommand("execute at @s run summon armor_stand ^ ^1.5 ^4 " + String.format(stand, "pcboss2", "☠ Revenant Horror 2M❤"));
 				mc.player.connection.sendCommand("execute at @s run summon armor_stand ^ ^1.2 ^4 " + String.format(stand, "pcowner2", "Spawned by: " + me));
 				mc.player.connection.sendCommand("execute at @s run summon armor_stand ^ ^1.8 ^4 " + String.format(stand, "pcshield", "15 Hits"));
+				// "I hit" a mob where I stand (through the real Fabric attack event DPS listens to), then
+				// three of my numbers 3 blocks ahead and one other player's number 9 blocks ahead
+				net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.invoker().interact(
+						mc.player, mc.level, net.minecraft.world.InteractionHand.MAIN_HAND, mc.player, null);
 				for (int i = 0; i < 3; i++) {
 					mc.player.connection.sendCommand("execute at @s run summon armor_stand ^" + (i - 1) + " ^1 ^3 "
 							+ String.format(stand, "pcdmg", "✧12,345✧"));
 				}
+				mc.player.connection.sendCommand("execute at @s run summon armor_stand ^ ^1 ^9 "
+						+ String.format(stand, "pcdmg", "✧99,999✧"));
 				mc.player.connection.sendCommand("execute at @s run summon armor_stand ^2 ^0.5 ^2 " + String.format(stand, "pcbest", "[Lv1] Zombie 100❤"));
 				((BossFightModule) ModuleManager.byId("boss_fight")).setTestMode(true);
 				((DpsModule) ModuleManager.byId("dps")).setTestMode(true);
@@ -1110,9 +1137,9 @@ final class DevSmokeTest {
 				DropLogModule drops = (DropLogModule) ModuleManager.byId("drop_log");
 				var bp = ((BestiaryModule) ModuleManager.byId("bestiary")).bestiary().get("Zombie");
 				boolean dropOk = !drops.log().isEmpty() && drops.log().get(drops.log().size() - 1).item().equals("Scythe Blade");
-				boolean ok = fight.hudForTest().hasContent() && dps.fightTotal() >= 37_035 && dps.hudForTest().hasContent()
+				boolean ok = fight.hudForTest().hasContent() && dps.fightTotal() >= 37_035 && dps.fightTotal() < 99_999 && dps.hudForTest().hasContent()
 						&& dropOk && drops.hudForTest().hasContent() && bp.left == 2;
-				Polychrome.LOGGER.info("[smoketest] combat {}: boss box={}, dps total={}, drop logged={}, bestiary left={}",
+				Polychrome.LOGGER.info("[smoketest] combat {}: boss box={}, dps total={} (mine only, other player's 99,999 skipped), drop logged={}, bestiary left={}",
 						ok ? "PASS" : "FAIL", fight.hudForTest().hasContent(), dps.fightTotal(), dropOk, bp.left);
 				shoot(mc, "combat");
 				logCosts(mc, "combat");
@@ -1446,6 +1473,9 @@ final class DevSmokeTest {
 				((MinionModule) ModuleManager.byId("minions")).clearForTest(); // no readings left from earlier runs
 				econSnipes = sn.check(Map.of("HYPERION", 1e8), Map.of("HYPERION", 1e9), System.currentTimeMillis());
 				((CraftFlipModule) ModuleManager.byId("craft_flips")).offer("ENCHANTED_DIAMOND");
+				// 0.5.4: Raw Craft Cost starts loading the diamond recipes (Enchanted Diamond -> Diamond -> ...)
+				((RawCraftCostModule) ModuleManager.byId("raw_craft_cost")).linesFor(skyblockItem(
+						net.minecraft.world.item.Items.DIAMOND, 1, "§aEnchanted Diamond", "ENCHANTED_DIAMOND", null, null), true);
 			}
 			case 130 -> {
 				TradeModule tm = (TradeModule) ModuleManager.byId("trade");
@@ -1486,6 +1516,12 @@ final class DevSmokeTest {
 				boolean minionOk = mm.profitForTest() > 0 && mm.boxForTest().hasContent();
 				boolean flipOk = flipLine.startsWith("Craft: ");
 				boolean ok = snipeOk && tradeOk && nwOk && minionOk && flipOk && npc;
+				List<String> raw = ((RawCraftCostModule) ModuleManager.byId("raw_craft_cost")).linesFor(skyblockItem(
+						net.minecraft.world.item.Items.DIAMOND, 1, "§aEnchanted Diamond", "ENCHANTED_DIAMOND", null, null), true);
+				boolean rawOk = !raw.isEmpty() && raw.get(0).startsWith("Raw craft cost: ")
+						&& (raw.get(0).contains("working") || raw.stream().anyMatch(l -> l.contains("× ")))
+						&& raw.stream().noneMatch(l -> l.contains("Block of")); // diamonds aren't made from blocks
+				Polychrome.LOGGER.info("[smoketest] raw craft cost {}: {}", rawOk ? "PASS" : "FAIL", raw);
 				Polychrome.LOGGER.info("[smoketest] economy {}: snipe={} trade={} networth={} minion profit/day={} flip='{}' npc line={} | {}",
 						ok ? "PASS" : "FAIL", snipeOk, econTrade, econNetWorth, mm.profitForTest(), flipLine, npc, alerts);
 				shoot(mc, "minion");
@@ -1597,12 +1633,20 @@ final class DevSmokeTest {
 						+ "CustomNameVisible:1b,Tags:[\"pcring\",\"pcringtag\"],CustomName:\"☠ Revenant Horror 500k❤\"}");
 				mc.player.setXRot(35); // look down at it
 			}
-			case 137 -> mc.player.connection.sendCommand("data merge entity @e[tag=pcringtag,limit=1] {CustomName:\"☠ Revenant Horror 250k❤\"}");
+			case 137 -> {
+				mc.player.connection.sendCommand("data merge entity @e[tag=pcringtag,limit=1] {CustomName:\"☠ Revenant Horror 250k❤\"}");
+				// 0.5.3: the boss is knocked 3 blocks up; the ring must stay on the ground
+				mc.player.connection.sendCommand("execute as @e[tag=pcring] at @s run tp @s ~ ~3 ~");
+			}
 			case 138 -> {
 				SlayerRingModule ring = (SlayerRingModule) ModuleManager.byId("slayer_ring");
 				double f = ring.fractionForTest();
 				boolean ok = Math.abs(f - 0.5) < 0.01;
 				Polychrome.LOGGER.info("[smoketest] slayer ring {}: health fraction={} (250k of 500k)", ok ? "PASS" : "FAIL", f);
+				double gy = ring.groundForTest();
+				double my = ring.mobYForTest();
+				Polychrome.LOGGER.info("[smoketest] slayer ring ground {}: boss at y={} ring at y={}",
+						my - gy > 2.5 ? "PASS" : "FAIL", my, gy);
 				shoot(mc, "slayer-ring");
 				logCosts(mc, "slayer ring");
 				mc.player.connection.sendCommand("kill @e[tag=pcring]");
@@ -1817,25 +1861,302 @@ final class DevSmokeTest {
 				g.setEnabled(true);
 				g.setStrengthForTest(1);
 			}
-			case 155 -> {
-				// Focus Mode: a cow in front of us, then switch it on
-				mc.player.connection.sendCommand("tp @s 0.5 200 0.5 0 25");
-				ModuleManager.byId("focus_mode").setEnabled(true);
-				dev.senlxng.skyblockmod.visuals.FocusMode.litCount = 0;
-			}
-			case 156 -> {
-				var fm = (dev.senlxng.skyblockmod.module.impl.FocusModeModule) ModuleManager.byId("focus_mode");
-				boolean effect = fm.effectShowing();
-				float world = dev.senlxng.skyblockmod.visuals.FocusMode.worldFactor;
-				int lit = dev.senlxng.skyblockmod.visuals.FocusMode.litCount;
-				shoot(mc, "focus-mode");
-				fm.setEnabled(false);
-				boolean cleared = !fm.effectShowing();
-				Polychrome.LOGGER.info("[smoketest] focus mode {}: effect {} world {} entities lit {} cleared after off {}",
-						effect && world < 0.5f && lit > 0 && cleared ? "PASS" : "FAIL", effect, world, lit, cleared);
-				mc.player.connection.sendCommand("kill @e[tag=pcfocus]");
-			}
+			case 155 -> { } // (was Focus Mode, removed in 0.5.2)
+			case 156 -> mc.player.connection.sendCommand("kill @e[tag=pcfocus]");
 			case 157 -> {
+				// 0.5.0 Party Menu: a /pl list (I lead), someone leaves, someone joins; menu shows a Party button
+				var pm = (dev.senlxng.skyblockmod.module.impl.PartyModule) ModuleManager.byId("party");
+				pm.setTestMode(true);
+				String me = mc.player.getName().getString();
+				ModuleManager.allowGameMessage(Component.literal("§9§m------------------------\n§6Party Members (4)\n\n"
+						+ "§eParty Leader: §b[MVP§c+§b] " + me + " §a●\n§eParty Moderators: §a[VIP] Modgal §a●\n"
+						+ "§eParty Members: §7Plainjoe §c● §7Newbie §a●\n§9§m------------------------"), false);
+				ModuleManager.allowGameMessage(Component.literal("§7Newbie §ehas left the party."), false);
+				ModuleManager.allowGameMessage(Component.literal("§a[VIP] Amy §ejoined the party."), false);
+				mc.gui.setScreen(new MenuScreen(Category.PARTY, null));
+			}
+			case 158 -> {
+				boolean button = false;
+				for (var w : mc.gui.screen().children()) {
+					if (w instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals("Party")) {
+						button = true;
+					}
+				}
+				partyMenuButton = button;
+				shoot(mc, "menu-party");
+				mc.gui.setScreen(null);
+				mc.player.connection.sendCommand("poly party"); // opens the Party Menu (alias + new sub-command)
+			}
+			case 159 -> {
+				shoot(mc, "party-menu");
+				if (mc.gui.screen() instanceof dev.senlxng.skyblockmod.ui.PartyScreen ps) {
+					partyPressed = ps.pressForTest("Warp party") & ps.pressForTest("Kick Plainjoe"); // kick only arms
+				}
+			}
+			case 160 -> {
+				shoot(mc, "party-confirm");
+				var pm = (dev.senlxng.skyblockmod.module.impl.PartyModule) ModuleManager.byId("party");
+				var party = pm.party();
+				String me = mc.player.getName().getString();
+				boolean opened = mc.gui.screen() instanceof dev.senlxng.skyblockmod.ui.PartyScreen;
+				String status = "";
+				if (mc.gui.screen() instanceof dev.senlxng.skyblockmod.ui.PartyScreen ps) {
+					partyPressed &= ps.pressForTest("Kick Plainjoe"); // second click: sent
+					ps.pressForTest("Invite"); // empty name: nothing sent
+					status = ps.statusForTest();
+				}
+				boolean stateOk = party.inParty() && me.equals(party.leader()) && party.size() == 4
+						&& party.find("Newbie") == null && party.find("Amy") != null
+						&& party.find("Plainjoe").online() == dev.senlxng.skyblockmod.party.Party.Online.OFFLINE
+						&& party.find("Modgal").role() == dev.senlxng.skyblockmod.party.Party.Role.MODERATOR;
+				List<String> sent = List.copyOf(pm.sentForTest());
+				boolean sentOk = sent.equals(List.of("p warp", "p kick Plainjoe"));
+				Polychrome.LOGGER.info("[smoketest] party menu {}: state={} ({}) menu button={} opened by /poly party={} pressed={} sent={} status='{}'",
+						stateOk && sentOk && partyMenuButton && opened && partyPressed ? "PASS" : "FAIL",
+						stateOk, party, partyMenuButton, opened, partyPressed, sent, status);
+				pm.setTestMode(false);
+				party.clear();
+			}
+			case 161 -> {
+				// 0.5.1 Party Alerts + Highlights: a Diana mob share and a drop in party chat, my own dig,
+				// and a "Minos Inquisitor" (zombie + name stand) 5 blocks ahead
+				mc.gui.setScreen(null);
+				var pa = (dev.senlxng.skyblockmod.module.impl.PartyAlertsModule) ModuleManager.byId("party_alerts");
+				pa.setTestMode(true);
+				partyAlertsBefore = pa.alertCount();
+				var ph = (dev.senlxng.skyblockmod.module.impl.PartyHighlightsModule) ModuleManager.byId("party_highlights");
+				ph.setAnyIslandForTest(true);
+				ph.setForTest(2, false); // outline + unicolor, depth-tested
+				int x = mc.player.getBlockX();
+				int y = mc.player.getBlockY();
+				int z = mc.player.getBlockZ();
+				ModuleManager.allowGameMessage(Component.literal("§9Party §8> §b[MVP§c+§b] Modgal§f: x: " + (x + 20) + ", y: " + y
+						+ ", z: " + z + " | Minos Inquisitor"), false);
+				partyBeacon = false;
+				for (var w : dev.senlxng.skyblockmod.waypoint.WaypointService.all()) {
+					partyBeacon |= w.source.equals(dev.senlxng.skyblockmod.module.impl.PartyAlertsModule.SOURCE)
+							&& w.name.equals("Modgal's Minos Inquisitor");
+				}
+				partyWaypoints = dev.senlxng.skyblockmod.waypoint.WaypointService.all().stream()
+						.map(w -> w.source + ":" + w.name).toList().toString();
+				ModuleManager.allowGameMessage(Component.literal("§9Party §8> §a[VIP] Amy§f: RARE DROP! Chimera I"), false);
+				ModuleManager.allowGameMessage(Component.literal("§eUh oh! You dug out a Minos Inquisitor!"), false);
+				dev.senlxng.skyblockmod.highlight.MobGlow.drawnCount = 0;
+				String stand = "{Invisible:1b,NoGravity:1b,Marker:1b,CustomNameVisible:1b,Tags:[\"pcparty\"],CustomName:\"%s\"}";
+				mc.player.connection.sendCommand("execute at @s rotated ~ 0 run summon zombie ^ ^ ^5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"pcparty\"]}");
+				mc.player.connection.sendCommand("execute at @s rotated ~ 0 run summon armor_stand ^ ^2.3 ^5 "
+						+ String.format(stand, "[Lv750] ✿ Minos Inquisitor 40M/40M❤"));
+			}
+			case 162 -> {
+				var pa = (dev.senlxng.skyblockmod.module.impl.PartyAlertsModule) ModuleManager.byId("party_alerts");
+				var ph = (dev.senlxng.skyblockmod.module.impl.PartyHighlightsModule) ModuleManager.byId("party_highlights");
+				shoot(mc, "party-highlight");
+				partyZombie = null;
+				for (var e : mc.level.entitiesForRendering()) {
+					if (e instanceof net.minecraft.world.entity.monster.zombie.Zombie zz && zz.distanceTo(mc.player) < 8) {
+						partyZombie = zz;
+					}
+				}
+				boolean beacon = partyBeacon;
+				String first = pa.shareDug(mc);
+				String second = pa.shareDug(mc); // one share per dug mob
+				partyStep1 = "alerts=" + (pa.alertCount() - partyAlertsBefore) + " beacon=" + beacon + " diana found="
+						+ ph.dianaFoundForTest() + " boxes=" + ph.boxesDrawnForTest() + " tinted=" + dev.senlxng.skyblockmod.highlight.MobGlow.drawnCount
+						+ " outline while off=" + (partyZombie == null ? -1 : dev.senlxng.skyblockmod.highlight.MobGlow.outlineOf(partyZombie.getId()))
+						+ " share='" + first + "' again=" + second + " waypoints=" + partyWaypoints;
+				partyOk1 = pa.alertCount() - partyAlertsBefore == 2 && beacon && ph.dianaFoundForTest() == 1
+						&& ph.boxesDrawnForTest() >= 1 && dev.senlxng.skyblockmod.highlight.MobGlow.drawnCount > 0
+						&& partyZombie != null && dev.senlxng.skyblockmod.highlight.MobGlow.outlineOf(partyZombie.getId()) == 0
+						&& first != null && first.startsWith("pc x: ") && first.endsWith(" Minos Inquisitor") && second == null;
+				// A stone wall between us and the mob, then the opt-in through-walls mode
+				mc.player.connection.sendCommand("execute at @s rotated ~ 0 run fill ^-2 ^ ^3 ^2 ^3 ^3 stone");
+				ph.setForTest(0, true);
+			}
+			case 163 -> { } // let the highlight scan run with the new setting
+			case 164 -> {
+				shoot(mc, "party-through-walls");
+				int outlineOn = partyZombie == null ? 0 : dev.senlxng.skyblockmod.highlight.MobGlow.outlineOf(partyZombie.getId());
+				var ph = (dev.senlxng.skyblockmod.module.impl.PartyHighlightsModule) ModuleManager.byId("party_highlights");
+				ph.setForTest(0, false);
+				Polychrome.LOGGER.info("[smoketest] party alerts + highlights {}: {} | through walls on: outline={}",
+						partyOk1 && outlineOn != 0 ? "PASS" : "FAIL", partyStep1, Integer.toHexString(outlineOn));
+			}
+			case 165 -> {
+				var pa = (dev.senlxng.skyblockmod.module.impl.PartyAlertsModule) ModuleManager.byId("party_alerts");
+				var ph = (dev.senlxng.skyblockmod.module.impl.PartyHighlightsModule) ModuleManager.byId("party_highlights");
+				int outlineOff = partyZombie == null ? 0 : dev.senlxng.skyblockmod.highlight.MobGlow.outlineOf(partyZombie.getId());
+				Polychrome.LOGGER.info("[smoketest] through walls off again {}: outline={}", outlineOff == 0 ? "PASS" : "FAIL", outlineOff);
+				pa.setTestMode(false);
+				ph.setAnyIslandForTest(false);
+				ph.setForTest(0, false);
+				partyZombie = null;
+				dev.senlxng.skyblockmod.waypoint.WaypointService.removeSource(dev.senlxng.skyblockmod.module.impl.PartyAlertsModule.SOURCE);
+				mc.player.connection.sendCommand("kill @e[tag=pcparty]");
+				mc.player.connection.sendCommand("execute at @s rotated ~ 0 run fill ^-2 ^ ^3 ^2 ^3 ^3 air");
+			}
+			case 166 -> {
+				// 0.5.2 Etherwarp Preview: an AOTV (ethermerge, tuned 4) in hand, looking down at a stone floor
+				mc.player.connection.sendCommand("fill 199 220 199 201 220 201 stone");
+				mc.player.connection.sendCommand("fill 197 218 204 203 218 216 stone");
+				mc.player.connection.sendCommand("tp @s 200.5 221 200.5 0 30");
+				mc.player.connection.sendCommand("item replace entity @s weapon.mainhand with diamond_shovel"
+						+ "[custom_data={id:\"ASPECT_OF_THE_VOID\",ethermerge:1,tuned_transmission:4}]");
+				((dev.senlxng.skyblockmod.module.impl.EtherwarpModule) ModuleManager.byId("etherwarp")).setTestMode(true);
+			}
+			case 167 -> {
+				var ew = (dev.senlxng.skyblockmod.module.impl.EtherwarpModule) ModuleManager.byId("etherwarp");
+				shoot(mc, "etherwarp-valid");
+				etherValid = ew.statusForTest() == dev.senlxng.skyblockmod.utilities.Etherwarp.Status.VALID && ew.rangeForTest() == 61;
+				etherHit = ew.hitForTest();
+				etherText = "range=" + ew.rangeForTest() + " first=" + ew.statusForTest() + " at " + etherHit[0] + "," + etherHit[1] + "," + etherHit[2];
+				// One block two above the landing block: no room to stand
+				mc.player.connection.sendCommand("setblock " + etherHit[0] + " " + (etherHit[1] + 2) + " " + etherHit[2] + " stone");
+			}
+			case 168 -> {
+				var ew = (dev.senlxng.skyblockmod.module.impl.EtherwarpModule) ModuleManager.byId("etherwarp");
+				shoot(mc, "etherwarp-blocked");
+				boolean blocked = ew.statusForTest() == dev.senlxng.skyblockmod.utilities.Etherwarp.Status.BLOCKED;
+				Polychrome.LOGGER.info("[smoketest] etherwarp {}: {} then with a block 2 above: {} (frames drawn {})",
+						etherValid && blocked && ew.framesDrawnForTest() > 0 ? "PASS" : "FAIL", etherText, ew.statusForTest(),
+						ew.framesDrawnForTest());
+				ew.setTestMode(false);
+				mc.player.connection.sendCommand("setblock " + etherHit[0] + " " + (etherHit[1] + 2) + " " + etherHit[2] + " air");
+				mc.player.getInventory().setItem(mc.player.getInventory().getSelectedSlot(), ItemStack.EMPTY);
+				// Dwarven Carpets: 15 red + 5 white carpets on the floor ahead
+				mc.player.connection.sendCommand("fill 198 219 205 202 219 207 red_carpet");
+				mc.player.connection.sendCommand("fill 198 219 208 202 219 208 white_carpet");
+				// only carpets near Mithril / ores glow: one Prismarine (Mithril) block under them,
+				// and 3 carpets 8+ blocks away from it that must stay plain
+				mc.player.connection.sendCommand("setblock 200 218 206 prismarine");
+				mc.player.connection.sendCommand("fill 198 219 214 200 219 214 red_carpet");
+				((dev.senlxng.skyblockmod.module.impl.DwarvenCarpetsModule) ModuleManager.byId("dwarven_carpets")).setTestMode(true);
+			}
+			case 169 -> { } // a full sweep takes ~17 ticks
+			case 170 -> {
+				var dc = (dev.senlxng.skyblockmod.module.impl.DwarvenCarpetsModule) ModuleManager.byId("dwarven_carpets");
+				shoot(mc, "dwarven-carpets");
+				int shown = dc.shownCount();
+				Polychrome.LOGGER.info("[smoketest] dwarven carpets {}: carpets glowing {} (20 near Mithril, 3 isolated ones ignored)",
+						shown == 20 ? "PASS" : "FAIL", shown);
+				logCosts(mc, "etherwarp + carpets");
+				dc.setTestMode(false);
+				// Pickobulus Preview: looking down at the stone floor (test mode = sneaking with it ready)
+				mc.player.connection.sendCommand("tp @s 200.5 219 210.5 0 60"); // on the stone floor (z 204-216)
+				((dev.senlxng.skyblockmod.module.impl.PickobulusModule) ModuleManager.byId("pickobulus")).setTestMode(true);
+			}
+			case 171 -> {
+				var pk = (dev.senlxng.skyblockmod.module.impl.PickobulusModule) ModuleManager.byId("pickobulus");
+				shoot(mc, "pickobulus-preview");
+				int blocks = pk.blocksForTest();
+				int frames = pk.framesDrawnForTest();
+				Polychrome.LOGGER.info("[smoketest] pickobulus preview {}: blocks in the blast {} (frames drawn {})",
+						blocks > 0 && frames > 0 ? "PASS" : "FAIL", blocks, frames);
+				pk.setTestMode(false);
+				mc.player.connection.sendCommand("fill 197 218 204 203 219 216 air");
+				mc.player.connection.sendCommand("fill 199 220 199 201 220 201 air");
+			}
+			case 172 -> {
+				// 0.5.3 item list: heads get their real names, searching covers the menu, compare, long tooltips
+				var db = dev.senlxng.skyblockmod.itemlist.ItemRepository.db();
+				int heads = 0;
+				int badHeads = 0;
+				for (int i = 0; i < db.size() && heads < 300; i++) {
+					if (db.get(i).skin != null) {
+						ItemStack st = dev.senlxng.skyblockmod.itemlist.ItemStacks.get(db, i);
+						if (st.is(net.minecraft.world.item.Items.PLAYER_HEAD)) {
+							heads++;
+							String n = st.getHoverName().getString();
+							if (n.endsWith("'s Head") || !n.equals(db.get(i).name)) {
+								badHeads++;
+							}
+						}
+					}
+				}
+				Polychrome.LOGGER.info("[smoketest] item list heads {}: {} heads checked, {} wrong names",
+						heads > 0 && badHeads == 0 ? "PASS" : "FAIL", heads, badHeads);
+				// A chest screen (in creative the player inventory would open the creative screen, which has no list)
+				mc.gui.setScreen(new ContainerScreen(ChestMenu.threeRows(96, mc.player.getInventory(), new SimpleContainer(27)),
+						mc.player.getInventory(), Component.literal("Test Chest")));
+			}
+			case 173 -> {
+				var o = dev.senlxng.skyblockmod.itemlist.ItemListOverlay.current();
+				if (o != null) {
+					o.setQuery("sword");
+					o.focusSearchForTest(true);
+				}
+				dev.senlxng.skyblockmod.itemlist.ItemListOverlay.coveredFrames = 0;
+			}
+			case 174 -> {
+				shoot(mc, "item-list-search");
+				int covered = dev.senlxng.skyblockmod.itemlist.ItemListOverlay.coveredFrames;
+				Polychrome.LOGGER.info("[smoketest] item list search cover {}: menu covered for {} frames while typing",
+						covered > 0 ? "PASS" : "FAIL", covered);
+				var o = dev.senlxng.skyblockmod.itemlist.ItemListOverlay.current();
+				if (o != null) {
+					o.focusSearchForTest(false);
+					o.setQuery("");
+				}
+				// Compare two swords
+				dev.senlxng.skyblockmod.itemlist.Compare.clear();
+				dev.senlxng.skyblockmod.itemlist.Compare.add(dev.senlxng.skyblockmod.itemlist.ItemListOverlay.compareItem(
+						orderItem(net.minecraft.world.item.Items.IRON_SWORD, "§9Test Sword A", "§7Damage: §c+100", "§7Strength: §c+50",
+								"§7Crit Damage: §c+20%"), null));
+				dev.senlxng.skyblockmod.itemlist.Compare.add(dev.senlxng.skyblockmod.itemlist.ItemListOverlay.compareItem(
+						orderItem(net.minecraft.world.item.Items.DIAMOND_SWORD, "§5Test Sword B", "§7Damage: §c+120",
+								"§7Crit Damage: §c+10%", "§7Intelligence: §b+30"), null));
+				// A 60-line tooltip is cut to what fits
+				List<Component> tip = new ArrayList<>();
+				for (int i = 0; i < 60; i++) {
+					tip.add(Component.literal(i == 0 ? "Long Item" : "Line " + i));
+				}
+				ModuleManager.fireTooltip(orderItem(net.minecraft.world.item.Items.PAPER, "Long Item"), tip);
+				tooltipLines = tip.size();
+			}
+			case 175 -> {
+				shoot(mc, "compare");
+				var c = dev.senlxng.skyblockmod.itemlist.Compare.rows(dev.senlxng.skyblockmod.itemlist.Compare.first(),
+						dev.senlxng.skyblockmod.itemlist.Compare.second());
+				boolean ok = dev.senlxng.skyblockmod.itemlist.Compare.ready() && c.size() == 4 && c.get(0).better() == 2;
+				Polychrome.LOGGER.info("[smoketest] compare {}: {} stat rows, Dmg better on B={}", ok ? "PASS" : "FAIL",
+						c.size(), !c.isEmpty() && c.get(0).better() == 2);
+				Polychrome.LOGGER.info("[smoketest] tooltip scroll {}: 60 lines -> {} shown (screen fits {})",
+						tooltipLines < 60 && tooltipLines >= 6 ? "PASS" : "FAIL", tooltipLines,
+						dev.senlxng.skyblockmod.ui.TooltipWindow.fits(mc.getWindow().getGuiScaledHeight()));
+				dev.senlxng.skyblockmod.itemlist.Compare.clear();
+				mc.gui.setScreen(null);
+				// Powder Mining: a chest with crit particles in front of it, and a Worm spawn line
+				var pm = (dev.senlxng.skyblockmod.module.impl.PowderMiningModule) ModuleManager.byId("powder_mining");
+				pm.setTestMode(true);
+				var bp = mc.player.blockPosition();
+				chestPos = bp.offset(3, 0, 0);
+				mc.player.setYRot(-90); // face +X, toward the chest
+				mc.player.setXRot(25);
+				mc.player.connection.sendCommand("setblock " + chestPos.getX() + " " + chestPos.getY() + " " + chestPos.getZ() + " chest");
+				ModuleManager.allowGameMessage(Component.literal("§7§oYou hear the sound of something approaching..."), false);
+			}
+			case 176 -> mc.player.connection.sendCommand("particle minecraft:crit " + (chestPos.getX() - 0.1) + " "
+					+ (chestPos.getY() + 0.5) + " " + (chestPos.getZ() + 0.5) + " 0 0 0 0 4 force");
+			case 177 -> {
+				var pm = (dev.senlxng.skyblockmod.module.impl.PowderMiningModule) ModuleManager.byId("powder_mining");
+				shoot(mc, "chest-particles");
+				boolean ok = pm.framesWithBoxesForTest() > 0 && pm.wormsForTest() == 1
+						&& dev.senlxng.skyblockmod.ui.Alerts.recent().stream().anyMatch(a -> a.startsWith("Worm spawned"));
+				Polychrome.LOGGER.info("[smoketest] powder mining {}: frames with chest boxes {}, worms {}, chest block {}, spots {}",
+						ok ? "PASS" : "FAIL", pm.framesWithBoxesForTest(), pm.wormsForTest(),
+						mc.level.getBlockState(chestPos).getBlock(), java.util.Arrays.stream(dev.senlxng.skyblockmod.mining.ChestParticles.AT).filter(t -> t != 0).count());
+				pm.setTestMode(false);
+				mc.player.connection.sendCommand("setblock " + chestPos.getX() + " " + chestPos.getY() + " " + chestPos.getZ() + " air");
+				mc.player.setXRot(0);
+				mc.gui.setScreen(new dev.senlxng.skyblockmod.ui.GuideScreen(1));
+			}
+			case 178 -> {
+				shoot(mc, "guide");
+				String sum = dev.senlxng.skyblockmod.ui.GuideScreen.summaryForTest();
+				int lines = mc.gui.screen() instanceof dev.senlxng.skyblockmod.ui.GuideScreen gs ? gs.wrappedLinesForTest() : 0;
+				Polychrome.LOGGER.info("[smoketest] guide {}: {} (first chapter {} lines)",
+						sum.contains("Using Polychrome") && sum.contains("SkyBlock guide") && lines > 5 ? "PASS" : "FAIL", sum, lines);
+			}
+			case 179 -> {
 				mc.gui.setScreen(null);
 				// Put back every setting the test changed, so runs don't affect each other
 				NpcHighlightModule npc = (NpcHighlightModule) ModuleManager.byId("npc_highlight");
@@ -1861,6 +2182,17 @@ final class DevSmokeTest {
 					}
 				}
 				Polychrome.LOGGER.info("[smoketest] status {}: not seen {}", missing.isEmpty() ? "PASS" : "FAIL", missing);
+				// 0.1.1: /poly and /po reach the same sub-commands as /polychrome
+				var disp = net.fabricmc.fabric.api.client.command.v2.ClientCommands.getActiveDispatcher();
+				boolean aliasOk = disp != null;
+				for (String cmd : new String[] {"poly status", "po status", "poly waypoint clear", "po", "polychrome status", "po guide skyblock"}) {
+					if (disp != null) {
+						var parse = disp.parse(cmd, mc.player.connection.getSuggestionsProvider() instanceof net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource src ? src : null);
+						aliasOk &= !parse.getReader().canRead() && parse.getExceptions().isEmpty()
+								&& parse.getContext().build(cmd).getLastChild().getCommand() != null;
+					}
+				}
+				Polychrome.LOGGER.info("[smoketest] command aliases {}: /poly and /po parse like /polychrome", aliasOk ? "PASS" : "FAIL");
 				Polychrome.LOGGER.info("[smoketest] done");
 				mc.stop();
 			}
@@ -2175,6 +2507,14 @@ final class DevSmokeTest {
 	private static String qolCooldown = "";
 	private static int puzX;
 	private static int glossFrames;
+	private static boolean partyMenuButton;
+	private static boolean partyPressed;
+	private static int partyAlertsBefore;
+	private static boolean partyBeacon;
+	private static String partyWaypoints = "";
+	private static boolean partyOk1;
+	private static String partyStep1 = "";
+	private static net.minecraft.world.entity.Entity partyZombie;
 	private static int puzY;
 	private static int puzZ;
 	private static String puzResult = "";
@@ -2207,10 +2547,17 @@ final class DevSmokeTest {
 	}
 	private static SimpleContainer chronoBox;
 	private static long miningPowder;
+	private static boolean miningGoblinDone;
+	private static int tooltipLines;
+	private static net.minecraft.core.BlockPos chestPos = net.minecraft.core.BlockPos.ZERO;
+	private static boolean cooldownHidden;
+	private static boolean etherValid;
+	private static int[] etherHit = new int[3];
+	private static String etherText = "";
 
 	private static void setMiningTab() {
 		SkyblockContext.setTabForTest("§b§lArea: §7Crystal Hollows", " Server: §8mini45CD", " Profile: §aApple",
-				"§9§lCommissions:", " §fGoblin Slayer: §e45%", " §fJade Crystal Hunter: §aDONE",
+				"§9§lCommissions:", " §fGoblin Slayer: " + (miningGoblinDone ? "§aDONE" : "§e45%"), " §fJade Crystal Hunter: §aDONE",
 				"§9§lPowders:", " Mithril: §2" + miningPowder, " Gemstone: §d" + (miningPowder / 20));
 	}
 

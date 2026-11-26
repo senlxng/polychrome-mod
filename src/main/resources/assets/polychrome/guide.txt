@@ -1,0 +1,216 @@
+== Using Polychrome
+# Start here
+Polychrome is a helper mod for Hypixel SkyBlock. It only reads what the game already shows you (scoreboard, tab list, chat, items) plus public price websites. It never plays for you and never sends a chat message or command unless you press a key, click, or type a command.
+
+## The three things to remember
+- Right Shift opens the menu. Every feature is a card there: click a card to turn it on or off, click the gear to change its settings.
+- /polychrome hud lets you move and resize the on-screen boxes. Drag a box, scroll on it to change its size.
+- /polychrome guide opens this guide. /poly and /po are short for /polychrome.
+
+## Searching the menu
+Type in the menu's search box. It looks through feature names, their settings and commands, so typing "beam" or "price" finds every feature that has one.
+
+# The menu
+The left side lists groups (General, Items, Mining, Slayer...). A small dot marks the groups that are useful on the island you're on.
+- Click a card to switch the feature on or off.
+- Click the gear on a card to open its settings: switches, sliders, choices, colours and keys.
+- Hover a card or setting to read its full description.
+- Keys: click a key setting, then press the key you want. Esc clears it.
+- The Party button left of the search box opens the Party Menu.
+
+# On-screen boxes (HUD)
+Many features show a small box: skills, commissions, slayer, mining events, DPS and more.
+- /polychrome hud (or the HUD button in the menu) opens edit mode.
+- Drag a box to move it. Boxes snap to edges and to each other.
+- Scroll on a box to make it bigger or smaller. Right-click resets it.
+- A box only shows when it has something to say. A box with nothing to show stays hidden.
+
+# Item list
+Next to every chest or inventory there's a list of every SkyBlock item.
+- Type in the search box on top. While you type, the menu behind it is covered so the list is easy to read (setting "Hide menu while searching").
+- Search tricks: @legendary or @epic filters by rarity, @sword or @pickaxe by type. Words can be mixed: "@legendary sword".
+- Click an item to see its prices, NPC price and recipe. Click an ingredient to jump to it. Backspace or "< Back" goes back.
+- O hides or shows the list. Drag the list's left edge to make it wider or narrower.
+- Hover an item for a moment to see its full in-game description.
+
+# Comparing items
+Press C on one item, then C on another. A box opens with both items side by side: every stat, which one is higher (green) and the difference, plus what each is worth.
+- Works on items in the item list and on items in any menu (your inventory, a chest, the auction house).
+- Esc or C closes it. Press C on an empty spot to forget the first pick.
+- The key can be changed: Right Shift > Items > Item List > Compare key.
+
+# Long tooltips
+Some Hypixel items have descriptions taller than the screen. Polychrome shows as many lines as fit, with "▲ more" and "▼ more" lines, and you scroll through them with the mouse wheel while hovering the item. In the item list, hold Shift while scrolling (the wheel scrolls the list there).
+
+# Prices and item info
+- Item Prices adds bazaar, lowest BIN and average prices to tooltips. Hold Shift on a stack to see the price for the whole stack.
+- Item Info shows stats, enchants and what's missing in a short form.
+- Item Finder: /polychrome find <words> highlights matching items in menus. /polychrome find alone stops.
+- Storage: open your ender chest and backpacks once, then /polychrome storage shows them all, and /polychrome storage <words> tells you where an item is.
+
+# Mining
+- Commissions box: progress as percent or as a count (setting "Show progress as"), how far each area is with an arrow, the area's name floating where it is, and how many you've done with a per-hour rate.
+- Mining Events: which event is on and its time left. You get one small note per lobby, only when you're not already in the event's area.
+- Pickaxe: ability cooldown, the "on cooldown" chat spam hidden, a small note a few seconds before it's ready.
+- Pickobulus Preview: sneak with the ability ready to see the blocks it would break.
+- Etherwarp Preview: sneak holding an AOTV/AOTE with Etherwarp to see where you'd land (red = no room).
+- Dwarven Carpets: carpets near ores glow red so you don't mine into them.
+- Powder Mining: boxes around the particles on treasure chests, and an alert when a Worm spawns.
+- Crystal Hollows: places you walk into are saved as waypoints for this lobby.
+
+# Slayer and combat
+- Slayer Tracker: kills, XP to next level, time per boss and the RNG meter.
+- Slayer Health Ring: a ring on the ground around your boss that empties with its health. It stays on the ground when the boss is knocked up.
+- DPS counts only your own damage. Drop Log keeps your rare drops (/polychrome drops).
+- Mob Highlights: mobs you choose glow. Walls always hide them (Hypixel rules).
+
+# Waypoints and sharing
+- /polychrome waypoint add <name> saves your spot. /polychrome waypoint remove <name> deletes it.
+- Coordinates sent in party chat ("x: 1, y: 2, z: 3") become a waypoint for a minute.
+- /polychrome share [note] (or the share key) sends your own spot to party chat.
+- Waypoints may show through blocks (setting). Mobs and players never do.
+
+# Party
+- /polychrome party opens the Party Menu: members, leader, and one-click /p commands. One click = one command, nothing automatic.
+- Party Alerts shows what your party shares (Diana mobs, drops). Party Highlights marks party members (depth-tested unless you turn on the risky "through walls" setting).
+
+# Other islands
+- Garden: farming rates, pests, visitors, composter and Jacob's contests.
+- Dungeons: map, splits, puzzles, teammates' stats, chest profit.
+- Fishing: sea creatures, trophy fish, bobber timer, hotspots.
+- Events: event calendar, mayor perks (/polychrome mayor), Diana helper, Rift and Kuudra boxes.
+- Economy: craft flips (/polychrome flips), AH snipe watch list (notify only), net worth, minions.
+- Raw Craft Cost (Items): hover an item with a recipe to see what it costs from raw materials; Shift lists them.
+
+# Commands
+- /polychrome menu, /polychrome hud, /polychrome guide
+- /polychrome party, /polychrome storage [words], /polychrome session
+- /polychrome waypoint add|remove <name>, /polychrome share [note]
+- /polychrome find [words], /polychrome drops, /polychrome networth, /polychrome flips
+- /polychrome events, /polychrome mayor, /polychrome pets, /polychrome fishing
+- /polychrome slayer reset [all], /polychrome ch add <name>
+- /polychrome apikey <key>: your own Hypixel API key, for dungeon stats. It stays on your computer.
+- /polychrome capture: if something reads wrong, run this at that moment and send the file. It saves what Polychrome sees to config/polychrome/captures.
+- /polychrome status: which kinds of Hypixel text were recognised so far.
+
+== SkyBlock guide
+# How SkyBlock works
+SkyBlock is about growing stronger and richer step by step. You start on your own small island, then explore the Hub and other islands.
+- Skills (Farming, Mining, Combat, Foraging, Fishing, Enchanting, Alchemy, Taming, Carpentry...) level up as you do them. Each level gives permanent stats and coins.
+- Collections: gathering an item unlocks recipes for it. Check your collections in the SkyBlock Menu (the Nether Star in your hotbar).
+- Coins come from selling to NPCs, the Bazaar (raw materials, instant buy/sell or orders) and the Auction House (gear, pets, unique items).
+- Your SkyBlock level (shown in chat and the menu) sums up your progress and unlocks some content.
+
+## Where things are
+- Hub: Bazaar, Auction House, Community Center, banker, most shops and NPC quests.
+- SkyBlock Menu (Nether Star): skills, collections, recipes, pets, wardrobe, storage, quests.
+- /warp <place> takes you to islands you've unlocked. Fast travel scrolls unlock more.
+
+# First steps (new profile)
+## Goals for the first hours
+- Do the starter quests on your island and in the Hub: they give coins and teach the basics.
+- Build a few minions as soon as you can (a Cobblestone minion is the classic first one) and place them on your island. They work while you're away.
+- Get the beginner skills to level 5 to 10: farm crops in the Hub's farms, mine in the Gold Mine and Deep Caverns, fight in the Hub graveyard.
+- Craft simple gear from collections: leather or iron armour, a wooden or stone sword, a better pickaxe.
+
+## Money tips at the start
+- Sell raw materials on the Bazaar, not to NPCs: it usually pays far more.
+- Don't buy expensive gear yet. Put coins into minions and things that make more coins.
+- Keep coins in the Bank: it pays interest, and you lose part of your purse (not the bank) when you die.
+
+# Early game: getting set up
+## What to aim for
+- More minions and minion upgrades (fuel, compactors, bigger storage). Minion slots go up as you craft new minion types and tiers.
+- Better armour for what you do most. Common early picks are Farm Suit or Pumpkin armour for farming, Miner's Outfit or Lapis armour for mining, and armour sets from slayer or dungeons later.
+- A real weapon. Aspect of the End (teleport + damage) is a classic early buy; ask in game what's best right now, it changes with updates.
+- Accessories (talismans): many are cheap and each gives stats. Your accessory bag holds them.
+- Unlock the Deep Caverns, Spider's Den, The End and the Barn/Farming islands by levelling skills.
+
+## Habits that pay off
+- Do your daily things: minions, Bazaar orders, and visitors once you have a Garden.
+- Reforge your gear at the Blacksmith once it's worth it; enchant at an enchanting table with books.
+- Pets give big boosts. Get a pet for your main activity and level it.
+
+# The Garden
+The Garden unlocks early in your SkyBlock journey (look for it in the Hub / with /warp garden) and is one of the best steady money and XP sources.
+- Plant crops in plots, farm them with a farming tool. Tools level up and get counters.
+- Visitors come and ask for items; accepting gives copper, coins and Garden XP. Copper buys upgrades from SkyMart.
+- Pests appear while you farm. Kill them (a vacuum helps) for drops and to keep your crops growing fast.
+- Jacob's Farming Contests give medals and special items. Polychrome's Jacob box shows the next contest.
+- Farming Fortune is the main stat: more fortune = more crops.
+
+# Mining progression
+## Start
+- Gold Mine, then Deep Caverns. Mining level 12 opens the Dwarven Mines (after the short quest at the entrance).
+## Dwarven Mines
+- Do commissions (from the Emissaries or the King). They give Heart of the Mountain (HotM) XP and powder.
+- HotM is a skill tree. Early on take Mining Speed, Mining Fortune and Quick Forge, and unlock Pickobulus as your ability.
+- Mithril and Titanium are the main ores. Upgrade from pickaxes to drills when you can afford one.
+- The Forge (at the Dwarven Village) crafts drills, fuel tanks and gear. It takes real time.
+## Crystal Hollows
+- Opens with HotM 3 and an entry pass. Gemstones, powder mining (treasure chests, Worms and Scatha), and the Nucleus loot.
+- Powder (Mithril and Gemstone) levels up your HotM perks.
+## Glacite Tunnels
+- Later on: Glacite and Tungsten/Umber, Mineshafts and fossils. Bring cold resistance gear.
+
+# Combat and slayers
+## Building up
+- Level Combat in the Hub graveyard, Spider's Den and The End (Endermen and Zealots).
+- Armour sets matter most. A common path: early armour from collections, then dungeon or slayer sets.
+## Slayers
+- Start slayer quests at Maddox the Batphone (in the Hub tavern). Revenant Horror (zombie) is the easiest first slayer, then Tarantula, Sven (wolf), Voidgloom (enderman), Inferno Demonlord and Riftstalker.
+- Each tier needs more damage and defence. Slayer levels unlock strong gear and give stats.
+- RNG meter: every kill fills it a bit toward a rare drop you choose.
+- Bring healing (a wand or good regen) and do lower tiers until you kill them quickly.
+
+# Dungeons
+- Talk to Mort in the Dungeon Hub (Catacombs). Entrance floor first, then Floor 1, 2, 3...
+- Pick a class: Healer, Mage, Berserk, Archer or Tank. Your Catacombs level and class levels go up as you play.
+- Each run: find and kill the Blood Room mobs, collect secrets, open the boss room, beat the boss, then open reward chests. Better scores = better chests.
+- Dungeon gear (Stars, essence upgrades) is often the best gear for its price.
+- Join groups with the Party Finder in the Dungeon Hub. Polychrome shows each player's stats and gear.
+
+# Fishing
+- Any water works; special spots (lava in the Crimson Isle, the Backwater Bayou, hotspots) give better sea creatures.
+- Sea Creature Chance spawns creatures that drop rare items. Fishing Speed makes bites faster.
+- Trophy fishing (Crimson Isle lava) collects rare fish for rewards.
+- Good early rods: Prismarine, Sponge, then Rod of Champions / Challenging; later Rod of the Sea and Hellfire rods.
+
+# Foraging, Enchanting, Alchemy and others
+- Foraging: chop trees on the Park islands and Galatea. Axes with more Foraging Fortune and a good pet help.
+- Enchanting: XP from enchanting tables and the Experimentation Table (on your island) gives the best enchanting XP and rewards.
+- Alchemy: brew potions at a brewing stand. Good potions (God Potion, Booster Cookie effects) help everything.
+- Taming: level up pets. Carpentry: craft furniture and items. Runecrafting: combine runes.
+
+# Where to spend money first
+A rough order that works for most players. Adjust it to what you like to do.
+- 1. Minions and minion upgrades: they make coins for the rest of the game.
+- 2. One good tool for your main money activity (farming tool, drill, rod, or a weapon).
+- 3. Cheap accessories: lots of stats for very few coins.
+- 4. A pet that boosts your main activity.
+- 5. Armour for that activity, then reforges and enchant books.
+- 6. Booster Cookie: more stats and skill XP, no coins lost on death, and access to handy menus from anywhere. Many players buy one as soon as they can afford it.
+- Avoid: buying max gear too early, gambling on the auction house, buying from strangers outside the official AH/trade menu, and anyone asking for your login or offering "free coins".
+
+# Making money
+- Bazaar flipping: place buy orders lower and sell orders higher. Small steady profit.
+- Garden farming and visitors.
+- Mining: gemstones, Mithril, powder chests.
+- Slayers and dungeons once your gear is good: the rare drops sell well.
+- Craft flips: some recipes cost less than the result sells for. Polychrome's /polychrome flips lists the best ones it has seen.
+- Minions: always running in the background.
+
+# Stats explained
+- Health and Defense keep you alive. Effective health goes up fast with defence.
+- Strength and Crit Damage raise your hit damage; Crit Chance is how often you crit (aim near 100% for melee).
+- Intelligence raises mana and magic (ability) damage.
+- Speed makes you walk faster. Magic Find gives more rare drops. Pet Luck helps pet drops.
+- Ferocity gives extra hits. Attack Speed swings faster.
+- Fortune stats (Mining, Farming, Foraging) give more drops per block.
+
+# Mistakes to avoid
+- Selling to NPCs what sells for much more on the Bazaar.
+- Spending all your coins at once: keep some for minion upgrades and repairs.
+- Trading outside official menus or giving your account details to anyone. Hypixel staff never ask for them.
+- Using mods that automate playing: they get accounts banned. Polychrome only shows information.
+- Rushing late content without gear. Lower tiers and floors are faster profit until you're ready.

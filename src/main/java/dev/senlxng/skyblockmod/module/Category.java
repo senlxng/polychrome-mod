@@ -18,6 +18,7 @@ public enum Category {
 	VISUALS("Visuals", "Basics", "Glowing mobs and End visuals"),
 	QUESTS("Quests", "Basics", "Objectives and NPC markers", Island.HUB),
 	UTILITIES("Utilities", "Basics", "Zoom, fullbright, hotkeys, waypoints, safeguards"),
+	PARTY("Party", "Basics", "Party menu, party alerts and highlights", Island.HUB),
 	GARDEN("Garden", "Activities", "Farming, pests, visitors, contests", Island.GARDEN),
 	MINING("Mining", "Activities", "Commissions, powder, events, Crystal Hollows",
 			Island.DWARVEN_MINES, Island.CRYSTAL_HOLLOWS, Island.MINESHAFT, Island.GOLD_MINE, Island.DEEP_CAVERNS),

@@ -23,16 +23,20 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Slayer health ring: a clean gauge-style arc on the ground around your slayer boss, filled
  * by its health (green, yellow, red) with a dark track behind it and a gap at the back.
+ * It stays flat on the ground under the boss, also when the boss is knocked into the air.
  * Health comes from the boss's name tag; the fullest health seen counts as 100%. Drawn
  * depth-tested: walls hide it, like they hide the boss.
  */
 public final class SlayerRingModule extends Module implements TickListener, WorldRenderListener {
 	private static final int SEGMENTS = 64;
 
+	private static final int GROUND_SEARCH = 24;
+
+	// New ids (0.5.3): the old ones kept the old, thinner sizes in saved settings
 	private final NumberSetting size = add(new NumberSetting(
-			"size", "Size", "How far the ring sits from the boss", 1.0, 0.6, 2.0, 0.1, "x"));
+			"ring_size", "Size", "How far the ring sits from the boss", 1.2, 0.6, 3.0, 0.1, "x"));
 	private final NumberSetting thickness = add(new NumberSetting(
-			"thickness", "Thickness", "How wide the ring is", 0.22, 0.1, 0.5, 0.02, " blocks"));
+			"ring_width", "Width", "How wide the ring is", 0.5, 0.1, 1.2, 0.05, " blocks"));
 
 	private int tagId = -1;
 	private Entity mob;
@@ -42,6 +46,9 @@ public final class SlayerRingModule extends Module implements TickListener, Worl
 	private double shown = 1;
 	private long lastFrame;
 	private int ticks;
+	/** Top of the ground under the boss: the ring stays here when the boss is knocked up. */
+	private double groundY = Double.NaN;
+	private final net.minecraft.core.BlockPos.MutableBlockPos probe = new net.minecraft.core.BlockPos.MutableBlockPos();
 
 	// Filled in each frame for the geometry callback (no allocations)
 	private float cx;
@@ -68,11 +75,19 @@ public final class SlayerRingModule extends Module implements TickListener, Worl
 		mob = null;
 		tag = null;
 		tagId = -1;
+		groundY = Double.NaN;
 	}
 
 	@Override
 	public void onTick(Minecraft mc) {
-		if (++ticks % 5 != 0 || mc.level == null) {
+		if (mc.level == null) {
+			return;
+		}
+		Entity m = mob;
+		if (m != null && m.isAlive()) {
+			groundY = groundBelow(mc, m);
+		}
+		if (++ticks % 5 != 0) {
 			return;
 		}
 		if (SkyblockContext.slayerBoss().isEmpty() && !testMode) {
@@ -102,6 +117,25 @@ public final class SlayerRingModule extends Module implements TickListener, Worl
 		if (mob == null || !mob.isAlive()) {
 			mob = findMob(mc, tag);
 		}
+	}
+
+	/** Top of the first solid block at or under the mob's feet (its own Y if none is near). */
+	private double groundBelow(Minecraft mc, Entity m) {
+		double y = m.getY();
+		int bx = net.minecraft.util.Mth.floor(m.getX());
+		int bz = net.minecraft.util.Mth.floor(m.getZ());
+		int by = net.minecraft.util.Mth.floor(y);
+		for (int i = 0; i < GROUND_SEARCH; i++) {
+			probe.set(bx, by - i, bz);
+			var shape = mc.level.getBlockState(probe).getCollisionShape(mc.level, probe);
+			if (!shape.isEmpty()) {
+				double top = probe.getY() + shape.max(net.minecraft.core.Direction.Axis.Y);
+				if (top <= y + 0.01) {
+					return top;
+				}
+			}
+		}
+		return y;
 	}
 
 	/** The boss itself: the nearest living non-stand entity under its name tag. */
@@ -140,7 +174,8 @@ public final class SlayerRingModule extends Module implements TickListener, Worl
 				: HealthRing.ease(shown, HealthRing.fraction(health, maxSeen), dt);
 
 		cx = (float) (pos.x - cam.x);
-		cy = (float) (pos.y - cam.y) + 0.05f; // just above the ground
+		double gy = Double.isNaN(groundY) || groundY > pos.y + 0.01 ? pos.y : groundY;
+		cy = (float) (gy - cam.y) + 0.05f; // just above the ground, even when the boss is in the air
 		cz = (float) (pos.z - cam.z);
 		radius = (float) ((m.getBbWidth() * 0.5 + 0.55) * size.get());
 		width = (float) thickness.get();
@@ -204,6 +239,16 @@ public final class SlayerRingModule extends Module implements TickListener, Worl
 			mob = null;
 			tagId = -1;
 		}
+	}
+
+	/** The boss's feet height, NaN without one (smoke test). */
+	public double mobYForTest() {
+		return mob == null ? Double.NaN : mob.getY();
+	}
+
+	/** Height the ring is drawn at (smoke test). */
+	public double groundForTest() {
+		return groundY;
 	}
 
 	/** Health fraction the ring is aiming at, NaN without a boss (smoke test). */

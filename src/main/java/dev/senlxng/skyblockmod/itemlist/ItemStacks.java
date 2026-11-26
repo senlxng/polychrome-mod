@@ -225,6 +225,12 @@ public final class ItemStacks {
 				PropertyMap props = new PropertyMap(ImmutableMultimap.of("textures", new Property("textures", it.skin)));
 				stack.set(DataComponents.PROFILE, ResolvableProfile.createResolved(new GameProfile(uuid, "", props)));
 			}
+			if (stack.is(Items.PLAYER_HEAD)) {
+				// A head with a profile is named "<profile name>'s Head" by Minecraft, which wins
+				// over ITEM_NAME (and our profile has no name: "'s Head"). A custom name wins over both.
+				stack.set(DataComponents.CUSTOM_NAME, Component.literal(it.name)
+						.withStyle(Style.EMPTY.withItalic(false).withColor(Rarity.color(it.tier) & 0xFFFFFF)));
+			}
 		} catch (Throwable t) {
 			QuietLog.warnOnce("item-stack", "Could not fully build item " + it.id, t);
 		}

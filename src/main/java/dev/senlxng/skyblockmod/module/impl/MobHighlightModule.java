@@ -272,26 +272,8 @@ public final class MobHighlightModule extends Module implements TickListener, Lo
 		MobGlow.publish();
 	}
 
-	/** The mob the name stand floats over: closest sideways, with the stand a bit above its head. */
 	private LivingEntity mobUnder(Entity stand) {
-		LivingEntity best = null;
-		double bestScore = Double.MAX_VALUE;
-		for (LivingEntity m : mobs) {
-			double dx = m.getX() - stand.getX();
-			double dz = m.getZ() - stand.getZ();
-			double side = dx * dx + dz * dz;
-			double dy = stand.getY() - m.getY();
-			double h = m.getBbHeight();
-			if (side > 1.2 * 1.2 || dy < -0.5 || dy > h + 3.0) {
-				continue;
-			}
-			double score = side + Math.abs(dy - h) * 0.25;
-			if (score < bestScore) {
-				bestScore = score;
-				best = m;
-			}
-		}
-		return best;
+		return dev.senlxng.skyblockmod.highlight.NameTags.mobUnder(stand, mobs);
 	}
 
 	private void alert(Minecraft mc, String name, Entity mob, Vec3 me) {

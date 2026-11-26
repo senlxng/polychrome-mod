@@ -1,21 +1,36 @@
 package dev.senlxng.skyblockmod.module.impl;
 
 import dev.senlxng.skyblockmod.combat.CombatText;
+import dev.senlxng.skyblockmod.combat.DamageOwnership;
 import dev.senlxng.skyblockmod.hud.TextBoxElement;
 import dev.senlxng.skyblockmod.module.Category;
 import dev.senlxng.skyblockmod.module.Module;
 import dev.senlxng.skyblockmod.module.listener.TickListener;
+import dev.senlxng.skyblockmod.module.setting.BooleanSetting;
 import dev.senlxng.skyblockmod.module.setting.NumberSetting;
 import dev.senlxng.skyblockmod.skyblock.SkyblockContext;
 import dev.senlxng.skyblockmod.skyblock.TextUtil;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.FishingRodItem;
+import net.minecraft.world.item.Item;
 
 /**
  * Damage per second from the damage numbers that pop up when you hit things (each number tag
  * is counted once). Shows the last few seconds and the whole fight; hides when you stop.
+ *
+ * <p>Hypixel shows every player's damage numbers. With "Only my damage" (on by default) a
+ * number only counts when it appears right after one of your own hits, item abilities or
+ * arrows, close to where it happened ({@link DamageOwnership}). The attack / use callbacks only
+ * watch: they always PASS and never change what the click does.
  */
 public final class DpsModule extends Module implements TickListener {
 	private static final int CAP = 512;
@@ -24,6 +39,14 @@ public final class DpsModule extends Module implements TickListener {
 			"window", "Window", "DPS over this many recent seconds", 5, 2, 30, 1, " s"));
 	private final NumberSetting idle = add(new NumberSetting(
 			"idle", "Fight ends after", "A new fight starts after this long without damage", 10, 3, 60, 1, " s"));
+
+	private final BooleanSetting onlyMine = add(new BooleanSetting(
+			"only_mine", "Only my damage",
+			"Count a damage number only if it pops up right after your own hit, ability or arrow nearby."
+					+ " Off = every number near you (also other players')", true));
+
+	private static DpsModule instance;
+	private final DamageOwnership own = new DamageOwnership();
 
 	private final TextBoxElement hud = addHud(new TextBoxElement("dps", "DPS", 0.5f, 0.68f,
 			"DPS 1.23M · fight 12.3M in 0:10"));
@@ -40,6 +63,27 @@ public final class DpsModule extends Module implements TickListener {
 
 	public DpsModule() {
 		super("dps", "DPS", "Damage per second from your damage numbers", Category.COMBAT);
+		if (instance == null) {
+			instance = this;
+			// Only remember what you did; never changes what happens (always PASS)
+			AttackEntityCallback.EVENT.register((player, level, hand, target, hit) -> {
+				if (instance.isEnabled() && level.isClientSide() && player == Minecraft.getInstance().player) {
+					instance.own.recordHit(now(), target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ());
+				}
+				return InteractionResult.PASS;
+			});
+			UseItemCallback.EVENT.register((player, level, hand) -> {
+				if (instance.isEnabled() && level.isClientSide() && player == Minecraft.getInstance().player) {
+					Item item = player.getItemInHand(hand).getItem();
+					// Bows / crossbows / rods: their projectiles are followed instead
+					if (!player.getItemInHand(hand).isEmpty() && !(item instanceof BowItem)
+							&& !(item instanceof CrossbowItem) && !(item instanceof FishingRodItem)) {
+						instance.own.recordAbility(now(), player.getX(), player.getY() + 1, player.getZ());
+					}
+				}
+				return InteractionResult.PASS;
+			});
+		}
 	}
 
 	@Override
@@ -51,6 +95,7 @@ public final class DpsModule extends Module implements TickListener {
 	protected void onDisable() {
 		hud.clear();
 		seen.clear();
+		own.clear();
 		size = 0;
 	}
 
@@ -78,13 +123,23 @@ public final class DpsModule extends Module implements TickListener {
 			return;
 		}
 		if (SkyblockContext.onSkyblock() || testMode) {
+			long now = now();
+			boolean mineOnly = onlyMine.get();
+			if (mineOnly) {
+				// First your projectiles, so an arrow that lands this tick is known before its number
+				for (Entity e : mc.level.entitiesForRendering()) {
+					if (e instanceof Projectile p && p.getOwner() == mc.player) {
+						own.trackProjectile(e.getId(), now, e.getX(), e.getY(), e.getZ());
+					}
+				}
+			}
 			for (Entity e : mc.level.entitiesForRendering()) {
 				if (e instanceof ArmorStand && e.hasCustomName() && !seen.contains(e.getId())
 						&& e.distanceToSqr(mc.player) < 16 * 16) {
 					seen.add(e.getId());
 					double d = CombatText.damage(TextUtil.clean(e.getCustomName().getString()));
-					if (!Double.isNaN(d) && d > 0) {
-						addDamage(d, now());
+					if (!Double.isNaN(d) && d > 0 && (!mineOnly || own.isMine(now, e.getX(), e.getY(), e.getZ()))) {
+						addDamage(d, now);
 					}
 				}
 			}

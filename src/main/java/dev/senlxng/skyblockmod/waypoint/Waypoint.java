@@ -11,8 +11,16 @@ public final class Waypoint {
 	public final int color;
 	/** System.currentTimeMillis() when it disappears; 0 = never. */
 	public final long expiresAt;
+	/** Only the name and distance (no box, no beam): for big areas, like a commission's zone. */
+	public final boolean textOnly;
 
 	public Waypoint(String name, String source, double x, double y, double z, int color, long expiresAt) {
+		this(name, source, x, y, z, color, expiresAt, false);
+	}
+
+	public Waypoint(String name, String source, double x, double y, double z, int color, long expiresAt,
+			boolean textOnly) {
+		this.textOnly = textOnly;
 		this.name = name;
 		this.source = source;
 		this.x = x;

@@ -35,19 +35,27 @@ By senlxng.
 | ✅ | Commissions: progress with distance and arrow to each place (learned as you walk), beam to the nearest |
 | ✅ | Powder Tracker: Mithril, Gemstone and Glacite powder per hour |
 | ✅ | Mining Events: which event is on and its time left; a key tells your party |
+| ✅ | Powder Mining: boxes on treasure chest particles, Worm spawn alert |
+| ✅ | Tooltip Scroll: long tooltips fit on screen and scroll with the wheel |
+| ✅ | Guide: `/polychrome guide`, how to use the mod and a SkyBlock progression guide |
 | ✅ | Crystal Hollows: per-lobby waypoints (found places, `/polychrome ch add`, party-shared) |
 | ✅ | Fossil Helper: marks a good next cell in the Fossil Excavator |
 | ✅ | Gemstone Highlight: outlines gemstone blocks you can see in their colour (no x-ray) |
-| ✅ | Pickaxe & Drill: ability cooldown (learned), drill fuel and parts, low-fuel warning |
+| ✅ | Pickaxe & Drill: ability cooldown (learned), drill fuel and parts, low-fuel warning; hides "on cooldown for Xs" spam; a quiet note 3 s before it's ready |
+| ✅ | Pickobulus Preview: sneak with Pickobulus ready to see the area the blast would mine |
+| ✅ | Etherwarp Preview: sneak with an AOTV / AOTE (Etherwarp merged) to see where you'd land |
+| ✅ | Dwarven Carpets: carpets near Mithril / ores in the Dwarven Mines glow red on all sides |
 | ✅ | Slayer Tracker: now also the RNG meter (stored XP, goal, bosses to go) |
 | ✅ | Inventory search: type in the item list's search box and matching items light up in your inventory and chests |
 | ✅ | Storage Overview: every ender chest page and backpack in one searchable screen (`/polychrome storage`) |
+| ✅ | Party Menu: your party (leader crown, online dots) with one-click `/p` commands (`/poly party`, Right Shift menu, or a key) |
+| ✅ | Party Alerts: alert + sound + gold beacon when your party shares a Diana mob, alert on party RNG drops, one-key share of your own Diana mob |
+| ✅ | Party Highlights: party members and Diana mobs outlined and/or tinted (through walls only if you turn that on, at your own risk) |
 | ✅ | Cooldowns: every item ability on cooldown in one box with bars |
 | ✅ | Session Summary: coins, skill XP and rare drops per session, shown when you come back (`/polychrome session`) |
 | ✅ | Tab List: Hypixel's tab list as clean cards while you hold Tab |
 | ✅ | Reduce Motion (off by default): slow-motion arm swing, no bobbing/hurt shake/flashes, calm menus |
 | ✅ | Glossy Look (on by default): clean, smooth surfaces that slightly reflect the world around them |
-| ✅ | Focus Mode (off until you turn it on): darker world, fully lit mobs and players, a soft glossy screen look |
 | ✅ | Slayer Health Ring: a 3D gauge on the ground around your slayer boss, filled by its health |
 | ✅ | Boss Fight: fight timer and best time, boss health per second, attack warnings (Twinclaws, Voidgloom beacon), shield/attunement tips |
 | ✅ | DPS: damage per second from your damage numbers |
@@ -75,6 +83,7 @@ By senlxng.
 | ✅ | Rune Helper: rune price per level, fusion profit, rune on gear |
 | ✅ | Item Prices also shows the NPC sell price |
 | ✅ | Craft Flips: ingredient cost vs sell price on tooltips; best flips seen in menus (`/polychrome flips`) |
+| ✅ | Raw Craft Cost: what an item costs from raw materials, plates / refined / enchanted parts broken down too; Shift lists the materials |
 | ✅ | AH Snipe Alerts: chat alert when a BIN is far under its usual price (never buys); watch list |
 | ✅ | Net Worth: by category (purse, bank, inventory, armour, storage, wardrobe, pets, accessories) |
 | ✅ | Minion Profit: items/coins/profit per day next to the minion menu, fuel and upgrades included; measured rate |
@@ -145,7 +154,8 @@ With **Item List** turned on:
 ./gradlew build
 ```
 
-The mod ends up in `build/libs/polychrome-0.1.0+26.2.jar`.
+The mod ends up in `build/libs/polychrome-0.1.1-alpha+26.2.jar` (the name follows `mod_version` in
+`gradle.properties`; see "How versions work" in `docs/PLAN.md`).
 
 If Java 25 isn't installed, either install it once:
 
@@ -176,6 +186,11 @@ Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
 ## Use
 
 - **Right Shift** opens the menu (change it in Options → Controls → Polychrome).
+- **`/polychrome guide`** explains every part of the mod, and has a SkyBlock guide (how the game
+  works, what to do at each stage, where to spend money first). `/polychrome guide skyblock`
+  opens the SkyBlock tab.
+- **Tooltip Scroll** (Items tab): tooltips taller than the screen show what fits with
+  "▲ N more / ▼ N more"; scroll with the mouse wheel while hovering (Shift + wheel in the item list).
 - The sidebar groups the tabs under **Basics**, **Activities** and **Combat**; the number is how
   many features a tab has. A small pink dot marks tabs that fit the island you're on, and the
   menu opens on that tab when you've moved to a new island. Scroll the sidebar if it doesn't
@@ -231,6 +246,11 @@ Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
   - Type to search by name. Filters: `@legendary`, `@sword`, `@rarity:epic`, `@category:helmet`
     (a prefix is enough, e.g. `@leg`). Plain words also match the category, so
     `@legendary sword` works. Right-click the search box to clear it, Ctrl+F to jump to it.
+    While you type, the chest or inventory behind is covered so the list is easy to read
+    (setting "Hide menu while searching").
+  - **Compare**: press **C** on an item (in the list or any menu), then **C** on another: a box
+    shows both side by side with every stat, which is higher (green), the difference and what
+    each is worth. Esc or C closes it. The key is a setting.
   - Scroll with the mouse wheel. Hover an item for its tooltip: the in-game description plus
     prices. Bazaar items show the price of one; hold **Shift** for a stack of 64. The description is downloaded from the NEU item repo the first time you rest
     the mouse on an item (about a quarter of a second), then kept for a week; until then the
@@ -270,6 +290,7 @@ Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
     `waypoint clear` turns off all on this island.
   - `/polychrome menu` and `/polychrome hud` open the menu and HUD edit mode;
     `/polychrome slayer reset` starts a new slayer session; `/polychrome capture` saves a capture; `/polychrome status` shows what's been recognised.
+  - Short names: `/poly` and `/po` work exactly like `/polychrome` (e.g. `/po status`).
   - These commands run in your game only; they are never sent to Hypixel.
 - **Quest Tracker** (Quests tab, on by default): your scoreboard objective, the slayer quest
   and its progress, and objectives you just finished (shown for a minute). Movable in Edit HUD.
@@ -417,13 +438,22 @@ Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
     "Other", and the cheapest next enchant (Harvesting, Sunder, Turbo) by coins per fortune.
 - **Mining** (Mining tab, all on by default; boxes show on Dwarven Mines, Crystal Hollows and
   Mineshafts). Turn on the **Commissions** and **Powders** tab widgets in `/tab` if they're off.
-  - **Commissions**: each commission with its progress; once you've walked through a zone
-    (e.g. Lava Springs), its commissions get a distance and an arrow, and a green beam marks
-    the nearest unfinished one. Zone spots are learned and saved.
+  - **Commissions**: each commission with its progress as a percent, or (setting "Show progress
+    as: Count") as a count like "112/250". The counts come from the wiki and work straight away;
+    opening the Commissions menu corrects any that changed. Raffle and Goblin Raid have no count.
+    Each commission's area (Lava Springs, Royal Mines, Cliffside Veins, Rampart's Quarry, Upper
+    Mines...) gets a distance, an arrow and its name floating where it is (text only, no beam), straight away (built-in spots
+    for the Dwarven Mines areas, learned while walking for the others). The title counts the
+    commissions you finished this session with a quick rate: "Commissions · 12 done · 8.4/hr".
+    Updates within a quarter of a second of the tab list changing.
   - **Powder Tracker**: powder per hour for each kind you're gaining (pauses after 60 s
     without powder; reset key in settings).
-  - **Mining Events**: "2x Powder · 12m left" at the top while an event is on in your lobby,
-    with a title when one starts. Set "Tell party key" to send it to party chat.
+  - **Mining Events**: "2x Powder · 12m left" at the top while an event is on in your lobby.
+    A small note when one starts: once per lobby, and not when you're already in the event's
+    area. If the event names an area, its name floats there (text only). Commission names like
+    "Goblin Raid Slayer" no longer count as an event. Set "Tell party key" to send it to party chat.
+  - **Powder Mining**: a small box around the particles on treasure chests (where to click),
+    and a title + ping when a Worm (or Scatha) spawns in the Crystal Hollows.
   - **Crystal Hollows**: walking into Mines of Divan, Jungle Temple, Goblin Queen's Den, Lost
     Precursor City, Khazad-dûm, Fairy Grotto, Dragon's Lair... adds a purple waypoint there.
     `/polychrome ch add <name>` marks your spot, `/polychrome ch clear` removes them, and
@@ -436,7 +466,19 @@ Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
     Walls hide the outlines; no x-ray. Each gem can be switched off (Opal is off by default).
   - **Pickaxe & Drill**: "Mining Speed Boost · 1m 52s" after you use it, "ready" when it's
     back (the real cooldown is learned from Hypixel's messages). Holding a drill: fuel and
-    parts, and a warning under 10% fuel.
+    parts, and a warning under 10% fuel. Clicking too early no longer fills chat with "This
+    ability is on cooldown for 12s." (hidden; its number keeps the countdown exact). A small
+    grey "Pickobulus ready in 3s" and a quiet tick warn you just before it's back (seconds
+    adjustable).
+  - **Pickobulus Preview**: sneak while holding a pickaxe or drill with Pickobulus and the
+    ability ready: the blocks the blast would reach glow orange where you're looking (blast
+    radius 2 and throw range 30 are settings, so you can match what you see in game). Walls
+    hide it.
+  - **Etherwarp Preview** (Utilities): sneak with an Aspect of the Void / End that has
+    Etherwarp merged (or an Etherwarp Conduit): the block you'd land on glows green, or red
+    when there's no room to stand. Tuned Transmission adds range.
+  - **Dwarven Carpets**: carpets near Mithril, Titanium, ores or gemstone glass glow red on
+    every side (a soft red box with bright edges). Walls hide it.
 - **Combat / Slayer**:
   - **Slayer Tracker** (as before: bosses, XP/hour, drops, profit) now shows your **RNG meter**:
     "RNG 25% (12.3k / 50k) ~40 bosses". Stored XP comes from the quest summary after each
@@ -445,14 +487,19 @@ Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
     like a gauge with a gap at the back (away from you). It fills with the boss's health
     (green when full, yellow at half, red when low) over a dark track, and slides smoothly
     when it takes damage. Health comes from the boss's name tag; the fullest it has been
-    counts as 100%. Walls hide it like they hide the boss. Settings: size and thickness.
+    counts as 100%. It stays flat on the ground under the boss, also when the boss is knocked
+    into the air. Walls hide it like they hide the boss. Settings: size and width.
   - **Boss Fight** (Slayer tab): during your slayer boss: time since it spawned, your best
     time for that boss and tier, health lost per second and roughly how long it has left, and
     tips from the tags over the boss (Voidgloom "15 hits" shield, Inferno attunement). Urgent
     ones (Riftstalker Twinclaws, a Voidgloom beacon near you) get a title and a ping. Kill
     times are saved; a new best is announced in chat.
   - **DPS** (Combat tab): damage per second over the last 5 s and the fight total, from the
-    damage numbers your hits show. Hides when you stop hitting.
+    damage numbers your hits show. Hides when you stop hitting. **Only my damage** (on): a
+    number only counts if it pops up right after your own hit (within 5 blocks of that mob,
+    1 s), item ability (12 blocks around you, 2 s) or arrow (4 blocks from where it was last
+    seen, 1 s), so other players' damage numbers aren't added. Another player hitting the same
+    mob in that same second can still slip in.
   - **Drop Log** (Combat tab): every RARE / VERY RARE / CRAZY RARE / PET DROP with the time
     and its value; the last few show in a box for 10 minutes. `/polychrome drops` lists the
     last 10 with dates and the total; `/polychrome drops clear` empties it.
@@ -562,6 +609,15 @@ Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
     25%)" (ingredients at bazaar instant-buy, result at bazaar sell / lowest BIN). Items in
     menus you open (bazaar, auction house, ...) are checked slowly in the background;
     `/polychrome flips` lists the best ones found so far (setting: minimum profit).
+  - **Raw Craft Cost** (Items tab, 0.5.4): hover an item with a crafting or Forge recipe:
+    "Raw craft cost: 12.3M". Every part that is itself crafted or forged is counted from what
+    it's made of, all the way down: a Mithril Plate = the Golden Plate's ingredients (Enchanted
+    Gold Blocks -> gold, Refined Diamond -> diamonds, Glacite Jewels) + Refined Mithril's +
+    Refined Titanium's + an Enchanted Iron Block's. Hold Shift for the raw materials (count and
+    cost each, top 10). Parts are at bazaar instant-buy (else lowest BIN); an item with several
+    recipes uses its cheapest. Setting "Break down": Everything (raw, default) or Only when
+    cheaper (a part that costs less to buy is bought). Recipes come from the NEU repo and are
+    downloaded the first time a part is needed ("working it out…" meanwhile).
   - **AH Snipe Alerts**: each minute, when prices refresh, items whose cheapest BIN is far under
     their usual price get a chat line + ping ("Snipe: Hyperion at 600M, usually 1B (-40%)").
     Defaults: at least 40% and 5M under, 2 alerts a minute, each item once an hour. Only a
@@ -595,19 +651,38 @@ Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
   - **Tab List** (HUD): hold Tab on SkyBlock and Hypixel's tab list shows as tidy cards (Area,
     Skills, Stats, Pet, ...) in columns, with colours kept. The player list shrinks to
     "Players (n)" (setting: show names). Off SkyBlock the normal tab list shows.
+  - **Party Menu** (Party tab, on): Polychrome follows your Hypixel party from the party
+    lines in chat (someone joins / leaves / is kicked, transfer, promote, disconnect, party
+    chat) and from the `/pl` list (green ● online, red ● offline). It only reads chat. Open the
+    menu with `/poly party` (or `/po party`, `/polychrome party`), the **Party** button next
+    to the search box in the Right Shift menu, or the **Party Menu key** (unbound; set it in the
+    module's settings). It lists the members (♔ leader, ◆ moderators, "you"), and every button
+    sends exactly one command when you click it: **Refresh list** `/pl`, **Warp party**
+    `/p warp`, **Invite** `/p invite <name>`, **Promote**, **Transfer**, **Kick** `/p ... <name>`,
+    **Leave** `/p leave`, **Disband** `/p disband`. Transfer, Kick, Leave and Disband turn into
+    "Sure?" first: click again within 3 s (setting "Confirm risky actions"). Leader buttons
+    show when you lead (or when the leader isn't known yet: press Refresh list). After a
+    restart the list is empty until something happens in the party or you press Refresh list.
+  - **Party Alerts** (Party tab, on): when someone in your party posts a Diana mob with
+    coordinates (Minos Inquisitor / "inq", Champion, Hunter, Gaia Construct, Siamese Lynxes,
+    Minotaur; "x: 1, y: 70, z: 2", "x:1 y:70 z:2 | inq", "Inquisitor at 1 70 2" all work) you get
+    a title, a ping and a gold beacon there for 90 s (beacons are drawn by the Waypoints module).
+    When someone posts an RNG / rare drop (RARE DROP!, CRAZY RARE DROP!, PRAY TO RNGESUS, Chimera,
+    Daedalus Stick...) you get a title and a ping. Your own messages never alert. After you dig
+    out a Diana mob yourself, click the chat line or press the **Share my Diana mob** key (unbound)
+    within 60 s: it sends one `/pc x: .., y: .., z: .. <mob>` (once per mob).
+  - **Party Highlights** (Party tab, on): players in your party (the Party Menu must be on) and
+    Diana mobs within 48 blocks get a thin outline box and/or a flat colour (Style: Outline,
+    Unicolor, Both; colours per kind). Walls hide them like the mob itself. The setting
+    **Through walls [Use at Own Risk — Hypixel Disallowed]** is off; turned on, it shows them
+    through blocks with Minecraft's glow outline. Hypixel does not allow that and it can get your
+    account banned, so it's your call.
 - **Glossy Look** (Visuals tab, **on by default**): a clean, polished world. Busy block
   textures are smoothed (edges between blocks and objects stay sharp), and surfaces softly
   reflect what's around them, more at shallow angles like real gloss: a floor far ahead
   mirrors more than the one under your feet. "Shine": Subtle / Glossy / Mirror. Your hand,
   HUD and menus aren't touched. Off while a shader pack is on (it says so once). Tuning
   numbers live in `tools/glossy/make_effects.py` (edit, run, rebuild).
-- **Focus Mode** (Visuals tab, **off by default**; switch it on in the menu or bind "Toggle key"):
-  like End Visuals but anywhere. The world fades darker (setting "World brightness", default
-  45%), every mob and player is drawn fully lit ("Entity
-  brightness", "Players too"; Hypixel's armour-stand name tags are left alone), and a light
-  screen effect gives a clean, slightly glossy look: soft glow on bright things, crisp edges,
-  a little more contrast and a faint vignette ("Glossy look"). Entities are drawn normally,
-  never through walls. With a shader pack on, the glossy effect is skipped (it says so once).
 - **Reduce Motion** (Visuals tab, **off by default**: turn it on for long, calmer sessions):
   - Your arm swings in slow motion (setting: 0.25x to 1x, default 0.5x). Only the look
     changes; your clicks and attacks are sent exactly as before. "Others too" slows other
