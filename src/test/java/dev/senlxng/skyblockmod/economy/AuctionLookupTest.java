@@ -40,6 +40,8 @@ class AuctionLookupTest {
 		assertEquals(ForgeFlips.Category.GEAR, ForgeFlips.categoryOf("DIVAN_HELMET"));
 		assertEquals(45360, ForgeFlips.withQuickForge(64800, 20)); // 30% faster
 		assertEquals(64800, ForgeFlips.withQuickForge(64800, 0));
+		assertEquals(21, ForgeFlips.withQuickForge(30, 20)); // a 30 s forge with maxed Quick Forge
+		assertEquals(0.30, ForgeFlips.quickForgeCut(20), 1e-9);
 		assertEquals("18h", ForgeFlips.time(64800));
 		assertEquals("2d 12h", ForgeFlips.time(216000));
 	}

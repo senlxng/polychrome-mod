@@ -1133,7 +1133,8 @@ Asked for after the rollback to 0.5.1 (the earlier 0.5.2–0.6.1 round is in doc
   category tabs (All / Materials / Drill parts / Tools / Gear / Other) + "Sort: … ▾" opening a
   menu (Max profit, Profit / hour, What I can afford (purse), Shortest, Longest, Cheapest). Left:
   list with icon + profit. Right: raw cost, buy-the-parts cost, sells for, profit, forge time with
-  Quick Forge from HOTM, profit/h, "How many" box (calculator) with totals, top raw parts.
+  Quick Forge (setting: from HOTM, maxed -30% until /hotm is read; or always maxed; or off; the
+  details show "30s -30% Quick Forge" under the time; the 30 s NEU times are real), profit/h, "How many" box (calculator) with totals, top raw parts.
   ~95 built-in forge ids; Forge-menu items with a forge recipe are learned. Rounded corners (2 px,
   fills) only here, as asked.
 - **Calculator** (`ui/Calc` pure + CalculatorModule, Utilities): any focused EditBox (item list,

@@ -60,6 +60,10 @@ import java.util.Set;
 public final class ForgeHelperModule extends Module implements TickListener, ScreenListener {
 	private final BooleanSetting inMenu = add(new BooleanSetting(
 			"in_menu", "Around the Forge menu", "Show the helper's panels around the Forge menu", true));
+	private final dev.senlxng.skyblockmod.module.setting.ChoiceSetting quickForge = add(
+			new dev.senlxng.skyblockmod.module.setting.ChoiceSetting("quick_forge", "Quick Forge",
+					"Forge times with the HOTM perk that makes the Forge faster (-30% when maxed)", 0,
+					"From my HOTM (else maxed)", "Maxed (-30%)", "Off"));
 	private final BooleanSetting hideList = add(new BooleanSetting(
 			"hide_item_list", "Hide the item list there", "The item list makes room for the helper in the Forge menu", true));
 
@@ -333,13 +337,24 @@ public final class ForgeHelperModule extends Module implements TickListener, Scr
 		return out;
 	}
 
-	/** Your Quick Forge level from the HOTM menu (0 if not seen). */
-	static int quickForgeLevel() {
-		if (ModuleManager.byId("hotm") instanceof HotmModule h && h.isEnabled()) {
-			var s = h.treeForTest().perks().get("quick forge");
-			return s == null ? 0 : s.level;
-		}
-		return 0;
+	/**
+	 * The Quick Forge level the times use: your level from the HOTM menu (maxed, 20, until the
+	 * menu has been read), always maxed, or none, by the setting.
+	 */
+	int quickForgeLevel() {
+		return switch (quickForge.index()) {
+			case 1 -> 20;
+			case 2 -> 0;
+			default -> {
+				if (ModuleManager.byId("hotm") instanceof HotmModule h && h.isEnabled()) {
+					var s = h.treeForTest().perks().get("quick forge");
+					if (s != null) {
+						yield s.level;
+					}
+				}
+				yield 20;
+			}
+		};
 	}
 
 	// ------------------------------------------------------------------ smoke test

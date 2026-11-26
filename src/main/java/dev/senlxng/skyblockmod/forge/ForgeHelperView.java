@@ -276,8 +276,15 @@ public final class ForgeHelperView {
 		y = line(g, font, "Buy parts", money(r.buyPartsCost()), GOLD, x, y, w);
 		y = line(g, font, "Sells", money(r.sell()), GOLD, x, y, w);
 		y = line(g, font, "Profit", r.priced() ? signed(r.profit()) + more : "?", r.profit() >= 0 ? GREEN : RED, x, y, w);
-		String timeLabel = source.quickForge() > 0 ? "Time (QF " + source.quickForge() + ")" : "Time";
-		y = line(g, font, timeLabel, ForgeFlips.time(r.seconds()), Theme.TEXT, x, y, w);
+		double cut = ForgeFlips.quickForgeCut(source.quickForge());
+		y = line(g, font, "Forge time", ForgeFlips.time(r.seconds()), Theme.TEXT, x, y, w);
+		if (cut > 0) {
+			// The time without the perk, and how much Quick Forge takes off
+			long base = Math.round(r.seconds() / (1 - cut));
+			g.text(font, font.plainSubstrByWidth(ForgeFlips.time(base) + " -" + Math.round(cut * 100) + "% Quick Forge", w),
+					x + 4, y, 0xFF8AD0FF, false);
+			y += 11;
+		}
 		y = line(g, font, "Per hour", Double.isNaN(r.perHour()) ? "?" : signed(r.perHour()), Theme.TEXT, x, y, w);
 		if (r.unpriced() > 0) {
 			g.text(font, r.unpriced() + " part" + (r.unpriced() == 1 ? "" : "s") + " without a price", x, y, RED, false);

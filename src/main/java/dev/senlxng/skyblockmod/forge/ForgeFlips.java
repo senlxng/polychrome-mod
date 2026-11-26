@@ -131,11 +131,15 @@ public final class ForgeFlips {
 	 * level 20 (the wiki's numbers). {@code level} 0 = none / unknown.
 	 */
 	public static long withQuickForge(long seconds, int level) {
+		return Math.round(seconds * (1 - quickForgeCut(level)));
+	}
+
+	/** How much faster Quick Forge makes the Forge: 0 to 0.30 (30% at level 20). */
+	public static double quickForgeCut(int level) {
 		if (level <= 0) {
-			return seconds;
+			return 0;
 		}
-		double cut = level >= 20 ? 0.30 : 0.10 + 0.005 * level;
-		return Math.round(seconds * (1 - cut));
+		return level >= 20 ? 0.30 : 0.10 + 0.005 * level;
 	}
 
 	/** "6h", "1d 6h", "45m", "30s". */
