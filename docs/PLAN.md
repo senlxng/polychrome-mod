@@ -44,7 +44,10 @@ Polychrome uses `MAJOR.MINOR.PATCH` version numbers, with `-alpha` / `-beta` whi
 | `0.5.4-alpha` | Raw Craft Cost on tooltips (plates / refined parts broken down to raw materials) | 🔨 built, waiting for feedback |
 | `0.5.5-alpha` | Glacite round: Hide Snow, Glacite Map, Commission Blocks outlines | 🔨 built, being tested |
 | `0.5.6-alpha` | Mining Routes: mark Etherwarp/AOTV blocks in order, save / load / share routes | 🔨 built, being tested |
-| `0.5.7-alpha` | HOTM powder, area outlines + tint, Forge Helper, calculator in search boxes, clickable snipes, Shift tooltip scroll | 🔨 built, waiting for feedback |
+| `0.5.7-alpha` | HOTM powder, area outlines + tint, Forge Helper, calculator in search boxes, clickable snipes, Shift tooltip scroll | 🔨 built, tested (feedback → 0.5.8) |
+| `0.5.8-alpha` | Forge Helper round 2: smaller resizable panels, icon tabs, bookmarks, "Can make", 3×3 / furnace recipe view + tree, item tooltips | 🔨 built, tested (feedback → 0.5.9) |
+| `0.5.9-alpha` | Tooltips on top of the Forge Helper; Tooltip Scroll down to one line on any tooltip | 🔨 built, tested (feedback → 0.5.10) |
+| `0.5.10-alpha` | Slot Locker, pets in the item list, item list search off by default, Glacite Map shows tunnels + works on the whole island | 🔨 built, waiting for feedback |
 | `0.6.x-beta` | Live Hypixel parser fixes & stabilisation | later |
 | `1.0.0` | First full public release | later |
 
@@ -1149,6 +1152,65 @@ Asked for after the rollback to 0.5.1 (the earlier 0.5.2–0.6.1 round is in doc
 - Unverified live: HOTM lore format ("Level X/Y", "Cost" line, Reset item lines) and formulas;
   the forge ids list; Forge menu titles; Coflnet's active-BIN endpoint and whether /viewauction
   needs a Booster Cookie; whether Hypixel's sign search reads a replaced line.
+
+### 0.5.8-alpha — Forge Helper round 2 (2026-11-27)
+- Asked for: side panels resizable and generally smaller; clicking an item shows a crafting
+  tree, a 3×3 for crafting and a furnace for the Forge; bookmarks; nicer tabs; only show
+  craftable items; item tooltips drawn over the helper when hovering items.
+- Panels now as tall as the menu (not the whole screen), 120 / 136 px by default; drag the outer
+  edge of either side (accent line on hover) to resize, 90–260 px, saved in module data.
+- Tabs are one row of item icons (All, Materials, Drill parts, Tools, Gear, Other, Bookmarks)
+  with a tooltip each; "☐/✔ Can make" chip: only rows with a price whose "Requires: HotM N"
+  (NEU crafttext, `ForgeFlips.hotmNeeded`) your tier meets (`HotmTree.tier` from "Tier N" items
+  marked UNLOCKED; unknown = price only); "⇅ sort" button still opens the sort menu.
+- Bookmarks: right-click a row, or the ☆ in the details; ★ in the list; Bookmarks tab.
+- Details: profit / raw cost / sells / time, then "Recipe" (3×3 grid for crafting, inputs + arrow
+  + flame + result for the Forge, with forge time) or "Tree" (`forge/RecipeTree` pure: indented
+  parts, Forge ones blue, scrolls). Click a part to see how it's made, ◀ goes back.
+  "How many" calculator pinned to the bottom (root item only).
+- Tooltips: hovering a list row, a recipe slot, a tree line, the header icon or a tab shows the
+  item's tooltip via `setTooltipForNextFrame` (drawn on top of everything).
+- Tests: RecipeTreeTest (2), HotmTreeTest +1. Smoke 186–189: select Mithril Plate, click into
+  Golden Plate, tree view; screenshots `forge-helper`, `forge-part`, `forge-tree`.
+- Unverified live: the HOTM "Tier N" item lore ("UNLOCKED").
+
+### 0.5.9-alpha — Tooltips on top (2026-11-27)
+- Asked for: item tooltips in the Forge menu always on top of the helper; Tooltip Scroll able to
+  scroll until one line is left.
+- Cause: `Screen.extractRenderStateWithTooltipAndSubtitles` = background, extractRenderState,
+  `extractDeferredElements` (the queued tooltip); Fabric's afterExtract runs after all of it, so
+  panels drawn there cover the tooltip, and `setTooltipForNextFrame` from there is a frame late
+  (under the panels). Fix: `ui/TooltipNow` (from the item list's old drawTooltip) draws a tooltip
+  at once on a new stratum. The Forge Helper draws its own item / tab tooltips with it last, and
+  re-draws the Forge menu's hovered-slot tooltip on top of its panels.
+- Tooltip Scroll (`ui/TooltipWindow`): any tooltip can be scrolled (not only ones taller than
+  the screen) until one line is left under the name; a tooltip that fits and isn't scrolled is
+  untouched; Shift still jumps to the bottom of a cut tooltip.
+- Tests: TooltipWindowTest +1 (one line left, short tooltips).
+
+### 0.5.10-alpha — Slot Locker + list fixes (2026-11-28)
+- **Slot Locker** (top priority, Utilities, on): `utilities/SlotLockRules` (pure: bit mask over the
+  41 player inventory slots, `blocksClick` for PICKUP / QUICK_MOVE / THROW / SWAP) + `SlotLock`
+  (state, `blocksInput` for the mixin, `tick` eats the drop key while the held slot is locked) +
+  `SlotLockModule` (key L over a slot, padlock + dim on locked slots in container screens, padlock
+  on the hotbar HUD, saved in the module data as `locked`). 9th mixin: `MultiPlayerGameModeMixin`
+  on `handleContainerInput` HEAD (every inventory/chest click goes through it). Double-click
+  (PICKUP_ALL) is blocked while a locked slot holds the same item as the hand.
+- **Pets in the item list**: Hypixel's item API has none. `itemlist/PetCatalog` builds one entry
+  per pet and rarity from the NEU repo's `constants/petnums.json` (cached 7 days, own thread
+  `Polychrome-Pets`); head textures come from each pet's NEU file (cached in
+  `cache/pet_skins.json`); descriptions get `{STRENGTH}` / `{0}` filled in for level 100.
+- **Search box not focused on open**: the box used to take focus by itself when a screen opened
+  (so E didn't close the inventory and the menu was covered). `wantFocus` now only turns on from a
+  click or Ctrl+F; a focus it didn't ask for is removed in render and on the first key.
+- **Glacite Map**: by default works on the whole Dwarven Mines island (the zone names in the
+  tunnels vary; setting "Only in the Base Camp and Glacite Tunnels" narrows it), also draws the
+  tunnels you walked (dark grey, `GlaciteGrid` cell value 100), counts ores, and says how it works
+  while empty.
+- Tests: SlotLockRulesTest (6), PetCatalogTest (5), OreKindTest +1. Smoke 173 (search off, pets),
+  190–191 (slot lock; screenshot `slot-lock`).
+- Unverified live: pet names / rarities against Hypixel's real pet menu, the lock on Hypixel's
+  menus (SkyBlock menu slots are not inventory slots, so they are never locked).
 
 ## Later
 

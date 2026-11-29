@@ -16,7 +16,7 @@ public final class ForgeScreen extends net.minecraft.client.gui.screens.Screen {
 
 	@Override
 	protected void init() {
-		view.layout(font, width, height, 0, 30, 0, 0);
+		view.layout(font, width, height, width / 2, 28, 0, height - 34);
 		addRenderableWidget(view.amount);
 	}
 
@@ -36,6 +36,16 @@ public final class ForgeScreen extends net.minecraft.client.gui.screens.Screen {
 			setFocused(null);
 		}
 		return view.click(e.x(), e.y(), e.button()) || super.mouseClicked(e, doubleClick);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
+		return view.drag(e.x(), e.y()) || super.mouseDragged(e, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent e) {
+		return view.release() || super.mouseReleased(e);
 	}
 
 	@Override

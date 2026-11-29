@@ -28,6 +28,11 @@ public final class ItemDb {
 		}
 	}
 
+	/** Every item, in list order. */
+	public List<SkyItem> list() {
+		return List.of(items);
+	}
+
 	public int size() {
 		return items.length;
 	}

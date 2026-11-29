@@ -57,4 +57,14 @@ class HotmTreeTest {
 		assertEquals(89_000, tot.spent[1]);
 		assertEquals(500, tot.spent[2]);
 	}
+
+	@Test
+	void tierFromTheMenu() {
+		HotmTree t = new HotmTree();
+		assertFalse(t.read("Tier 8", List.of("LOCKED", "Requires 1,234 HOTM XP")));
+		assertEquals(-1, t.tier);
+		assertTrue(t.read("Tier 6", List.of("Rewards", "UNLOCKED")));
+		assertTrue(t.read("Tier 7", List.of("UNLOCKED")));
+		assertEquals(7, t.tier);
+	}
 }

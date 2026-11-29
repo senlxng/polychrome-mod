@@ -84,6 +84,8 @@ Some Hypixel items have descriptions taller than the screen. Polychrome shows as
 - Calculator: type a sum like 64*5 in any search box or Hypixel sign; end it with = to use the answer.
 - Mining Routes: look at a block and press N to add it to your route (numbers, lines, next point in green). /polychrome route save <name>, load, list, export/import.
 - Glacite: Hide Snow (Visuals), Glacite Map (HUD map of ores/gems in the Base Camp and tunnels), Commission Blocks (outlines the ore your commissions need).
+- Glacite Map: a small map on your screen (move it with /polychrome hud). It starts empty and fills in as you walk: ores and gems you look at get a coloured dot, tunnels you walked get dark grey. It is saved, so it is still there next time.
+- Slot Locker (Utilities): in your inventory, point at a slot and press L. A padlock appears and that item can't be dropped (Q), moved, shift-clicked or swapped. Press L again to unlock.
 - Raw Craft Cost (Items): hover an item with a recipe to see what it costs from raw materials; Shift lists them.
 
 # Commands

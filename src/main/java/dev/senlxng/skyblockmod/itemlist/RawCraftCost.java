@@ -53,7 +53,7 @@ public final class RawCraftCost {
 	}
 
 	/** Makes more items than it uses (a block -> 9 ingots): going up, not down to raw materials. */
-	static boolean uncrafts(Recipe r) {
+	public static boolean uncrafts(Recipe r) {
 		int in = 0;
 		if (r.isCrafting()) {
 			for (Recipe.Ingredient ing : r.grid()) {

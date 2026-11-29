@@ -26,6 +26,7 @@ By senlxng.
 | ✅ | Item Finder: `/polychrome find <words>` highlights matching items in menus and your inventory |
 | ✅ | Party Finder: "Missing: Healer, Tank" on listed parties |
 | ✅ | Safeguards: blocks clicks that would destroy Inferno Minion Fuel (hold Alt to allow) |
+| ✅ | Slot Locker: point at an inventory slot and press L to lock it; a locked item can't be dropped, moved, shift-clicked or swapped |
 | ✅ | Farming Tracker (Garden): crops and coins per hour (pauses when idle), crop milestone and Garden level bars with time left, speed/yaw/pitch box |
 | ✅ | Pests (Garden): spawn alert, pests per plot, beams over infested plots; pests glow green |
 | ✅ | Visitors (Garden): offer cost vs. reward and coins per copper in the tooltip; who's waiting |
@@ -395,6 +396,13 @@ Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
   **Inferno Minion Fuel** (and "Pickup Minion" while that fuel is in) are blocked, because
   taking it out destroys it. Hold **Left Alt** (setting) to do it anyway. It only ever stops a
   click; it never clicks for you.
+- **Slot Locker** (Utilities tab, on by default): in your inventory (or any chest screen), point
+  at one of your own slots and press **L** (setting). A padlock is drawn on it, also on the hotbar
+  while you play. A locked slot's item can't be dropped (Q / Ctrl+Q, or dragging it out of the
+  window), picked up, shift-clicked, or swapped with a number key, and a double-click can't gather
+  it into your hand. Press L on it again to unlock. The locks are saved. It only blocks clicks;
+  it never clicks for you. (A mixin on `MultiPlayerGameMode.handleContainerInput` is the one place
+  every click goes through; the drop key with no screen open is eaten in the tick.)
 - **Status:** `/polychrome status` lists every kind of Hypixel text Polychrome reads
   (scoreboard, tab list, skill XP, item data, prices, boss bar, slayer chat and tags, bazaar
   chat and menu, dungeon map, secrets, reward chests) with ✔ and when it was last recognised,

@@ -105,6 +105,8 @@ public final class ItemListOverlay {
 	private boolean fits;
 	private boolean dragging;
 	private int dragCols;
+	/** True only after the player clicked the search box (or pressed Ctrl+F); it never starts focused. */
+	private boolean wantFocus;
 
 	// Info view hit boxes, set while drawing
 	private int backX1;
@@ -137,6 +139,7 @@ public final class ItemListOverlay {
 		current = o;
 		o.layout();
 		Screens.getWidgets(screen).add(o.search);
+		o.setSearchFocus(false); // Minecraft may give the only text box the focus when the screen opens
 		ScreenEvents.afterExtract(screen).register((s, g, mx, my, pt) -> o.render(g, mx, my));
 		ScreenMouseEvents.allowMouseClick(screen).register((s, e) -> o.allowClick(e));
 		ScreenMouseEvents.allowMouseDrag(screen).register((s, e, dx, dy) -> o.allowDrag(e));
@@ -233,7 +236,21 @@ public final class ItemListOverlay {
 
 	// ------------------------------------------------------------------ drawing
 
+	/** Gives the search box focus, or takes it away. Only the player's own click or Ctrl+F turns it on. */
+	private void setSearchFocus(boolean on) {
+		wantFocus = on;
+		search.setFocused(on);
+		if (on) {
+			screen.setFocused(search);
+		} else if (screen.getFocused() == search) {
+			screen.setFocused(null);
+		}
+	}
+
 	private void render(GuiGraphicsExtractor g, int mx, int my) {
+		if (search.isFocused() && !wantFocus) {
+			setSearchFocus(false);
+		}
 		layout();
 		lastMx = mx;
 		lastMy = my;
@@ -359,14 +376,7 @@ public final class ItemListOverlay {
 	 * from the item the normal way, so other mods' tooltip lines (Item Prices) are included.
 	 */
 	private void drawTooltip(GuiGraphicsExtractor g, ItemStack stack, int x, int y) {
-		List<Component> lines = Screen.getTooltipFromItem(Minecraft.getInstance(), stack);
-		List<ClientTooltipComponent> parts = new ArrayList<>(lines.size() + 1);
-		for (Component line : lines) {
-			parts.add(ClientTooltipComponent.create(line.getVisualOrderText()));
-		}
-		stack.getTooltipImage().ifPresent(img -> parts.add(parts.isEmpty() ? 0 : 1, ClientTooltipComponent.create(img)));
-		g.nextStratum();
-		g.tooltip(font, parts, x, y, DefaultTooltipPositioner.INSTANCE, stack.get(DataComponents.TOOLTIP_STYLE));
+		dev.senlxng.skyblockmod.ui.TooltipNow.item(g, font, stack, x, y);
 	}
 
 	/**
@@ -724,8 +734,7 @@ public final class ItemListOverlay {
 			return false;
 		}
 		if (insideSearch(mx, my)) {
-			screen.setFocused(search);
-			search.setFocused(true);
+			setSearchFocus(true);
 			search.mouseClicked(e, false);
 			if (e.button() == 1) {
 				search.setValue(""); // right-click clears, like in many item list mods
@@ -733,8 +742,7 @@ public final class ItemListOverlay {
 			return false;
 		}
 		if (search.isFocused()) {
-			search.setFocused(false);
-			screen.setFocused(null);
+			setSearchFocus(false);
 		}
 		if (!insidePanel(mx, my)) {
 			return true;
@@ -791,10 +799,12 @@ public final class ItemListOverlay {
 		if (!module.isEnabled()) {
 			return true;
 		}
+		if (search.isFocused() && !wantFocus) {
+			setSearchFocus(false); // it got focus by itself, not from the player
+		}
 		if (search.isFocused() && search.visible) {
 			if (e.isEscape() || e.key() == InputConstants.KEY_RETURN) {
-				search.setFocused(false);
-				screen.setFocused(null);
+				setSearchFocus(false);
 			} else {
 				search.keyPressed(e); // typing must not trigger inventory keys (E, Q, 1-9)
 			}
@@ -819,8 +829,7 @@ public final class ItemListOverlay {
 			return true;
 		}
 		if (e.key() == InputConstants.KEY_F && e.hasControlDown()) {
-			screen.setFocused(search);
-			search.setFocused(true);
+			setSearchFocus(true);
 			return false;
 		}
 		if (infoId != null && e.key() == InputConstants.KEY_BACKSPACE) {
@@ -977,8 +986,12 @@ public final class ItemListOverlay {
 
 	/** Clicks into the search box, like a player would (smoke test). */
 	public void focusSearchForTest(boolean on) {
-		screen.setFocused(on ? search : null);
-		search.setFocused(on);
+		setSearchFocus(on);
+	}
+
+	/** Does the search box have focus? (smoke test) */
+	public boolean searchFocusedForTest() {
+		return search.isFocused();
 	}
 
 	/** Sets the search text (smoke test). */

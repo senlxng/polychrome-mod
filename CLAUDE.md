@@ -21,8 +21,10 @@ particle boxes + worm alert, `/polychrome guide`), built. `0.5.4-alpha` (Raw Cra
 broken down to raw materials, `itemlist/RawCraftCost` + `RawCraftCostModule`, Shift = parts), built. `0.5.5-alpha`
 (Hide Snow, Glacite Map HUD, Commission Blocks outlines), built, being tested. `0.5.6-alpha` (Mining
 Routes: N marks blocks, numbered route with lines, `/polychrome route save|load|list|delete|new|undo|export|import`), built.
-**Current: `0.5.7-alpha`** (HOTM Powder, area outline + tint, Forge Helper with slightly rounded panels, calculator in
-search boxes / signs, clickable snipes, Shift tooltip scroll fix), built, waiting for feedback; then
+`0.5.7-alpha` (HOTM Powder, area outline + tint, Forge Helper with slightly rounded panels, calculator in
+search boxes / signs, clickable snipes, Shift tooltip scroll fix), built. `0.5.8-alpha` (Forge Helper round 2:
+resizable smaller panels, icon tabs, bookmarks, Can make, 3×3 / furnace recipe + tree, tooltips), built. `0.5.9-alpha` (tooltips on top of the Forge Helper via `ui/TooltipNow`, Tooltip Scroll down to one line), built. **Current: `0.5.10-alpha`**
+(Slot Locker `utilities/SlotLock*` + `MultiPlayerGameModeMixin`, pets in the item list `itemlist/PetCatalog`, item list search not focused on open, Glacite Map tunnels), built, waiting for feedback; then
 back to `0.1.2-alpha`…`0.4.1-alpha` in order. (2026-11-22: a 0.5.2–0.6.1 round was built and then rolled back to
 0.5.1 on request, see the "0.5.2–0.6.1 round" row in `docs/TRIED.md`; don't redo it unless asked.)
 
@@ -65,7 +67,7 @@ revert (latest: the Fast Travel Map, 2026-11-19, reverted after the first live l
   Only client-received data + public APIs. Sending chat/commands only on a key press, a click or a command.
 - Performance first: no allocations in tick/render hot paths, network off-thread, cache
   everything, throttle scans. Disabled modules have no listeners.
-- Prefer Fabric API events. 8 mixins (0.5.5: + WeatherEffectRenderer.extractRenderState TAIL for Hide Snow;
+- Prefer Fabric API events. 9 mixins (0.5.10: + MultiPlayerGameMode.handleContainerInput HEAD for the Slot Locker; 0.5.5: + WeatherEffectRenderer.extractRenderState TAIL for Hide Snow;
   the particle mixin also has a HEAD cancel for snow particles): lightmap + living entity renderer (End Visuals,
   Fullbright), camera FOV + mouse (Zoom), ClientPacketListener.handleParticleEvent TAIL (Diana
   spade trail + Powder Mining chest particles; one boolean check each when not listening), LivingEntity.getCurrentSwingDuration (Reduce
@@ -85,13 +87,13 @@ key lives in `run/config` / the game instance's config only, never in `src`.
 Java 25 isn't installed system-wide; use the JDK left in Horizon's folder (just a Java location):
 ```
 export JAVA_HOME="$HOME/Library/Application Support/horizon-launcher/minecraft/runtime/java-runtime-epsilon/mac-os-arm64/java-runtime-epsilon/jre.bundle/Contents/Home"
-./gradlew build            # compile + 291 unit tests + jar -> build/libs/polychrome-<mod_version>+26.2.jar
+./gradlew build            # compile + 305 unit tests + jar -> build/libs/polychrome-<mod_version>+26.2.jar
 ./gradlew runSmokeTest     # ~2 min, real game: checks every feature, screenshots run/screenshots/
 ./gradlew runSmokeTest -Pcompat   # same + Sodium/Lithium/ImmediatelyFast/Iris (dev only, localRuntime)
 ```
 - Read smoke results with: `grep -E "\[smoketest\]" <log>`; every line should say PASS, plus a
   `cost (...)` line with per-module µs.
-- Smoke test = `DevSmokeTest.java` (steps 0–188, one per 40 ticks; enabled by
+- Smoke test = `DevSmokeTest.java` (steps 0–190, one per 40 ticks; enabled by
   `-Dpolychrome.smoketest=true`). It creates `run/saves/New World` each run: delete it by its
   exact path (a glob `rm -rf run/saves/*` is blocked by a safety check). It restores the
   settings it changes.
@@ -176,6 +178,12 @@ Minecraft jar: `.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged
   `GardenState.tick()`/`onChat`), `SkyblockContext.tabLine/tabIndented` (setTabForTest pins a
   fake tab), `price/ItemValue`, `hud/BarBoxElement`, `ui/Alerts`. Modules in Category.GARDEN:
   FarmingTracker, Pests, Visitors, Composter, Jacob, FarmingFortune.
+- 0.5.10: `utilities/SlotLockRules` (pure) + `SlotLock` + SlotLockModule (L over a slot), `mixin/MultiPlayerGameModeMixin`
+  (9 mixins now), `itemlist/PetCatalog` + `ItemRepository.loadPets` (NEU petnums, own thread), `GlaciteGrid` open-tunnel cells.
+- 0.5.9: `ui/TooltipNow` (draw a tooltip now on a new stratum: panels drawn in afterExtract cover the queued one),
+  `TooltipWindow` scrolls any tooltip down to one line.
+- 0.5.8: `forge/RecipeTree` (pure), ForgeHelperView rewrite (resizable panels, icon tabs, bookmarks, recipe/tree),
+  `HotmTree.tier`, `ForgeFlips.hotmNeeded` + Category.BOOKMARKS.
 - 0.5.7: `render/RegionMesh` (pure) + `RegionDraw` (patch outlines + tint), `mining/HotmTree` (pure) + HotmModule,
   `forge/` (ForgeFlips pure, ForgeHelperView) + ForgeHelperModule + `ui/ForgeScreen` + `ui/Round` (rounded only there),
   `ui/Calc` (pure) + CalculatorModule, `economy/AuctionLookup` (snipe click), `ItemListOverlay.hiddenOn`.

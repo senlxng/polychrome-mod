@@ -79,6 +79,7 @@ public final class HotmModule extends Module implements TickListener, ScreenList
 			reset.add(v);
 		}
 		out.add("reset", reset);
+		out.addProperty("tier", tree.tier);
 	}
 
 	@Override
@@ -103,6 +104,9 @@ public final class HotmModule extends Module implements TickListener, ScreenList
 				}
 				tree.read(name, fake);
 			}
+		}
+		if (in.has("tier")) {
+			tree.tier = in.get("tier").getAsInt();
 		}
 		if (in.has("reset") && in.get("reset").isJsonArray() && in.getAsJsonArray("reset").size() == 3) {
 			for (int i = 0; i < 3; i++) {

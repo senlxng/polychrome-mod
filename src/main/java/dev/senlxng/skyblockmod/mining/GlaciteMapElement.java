@@ -21,6 +21,8 @@ public final class GlaciteMapElement extends HudElement {
 	/** The texture to draw, null until the module made it. */
 	public Identifier texture;
 	public boolean active;
+	/** How many ore columns the map knows (0 = nothing seen yet: a hint is shown). */
+	public int known;
 	public String title = "Glacite Map";
 
 	public GlaciteMapElement() {
@@ -53,6 +55,12 @@ public final class GlaciteMapElement extends HudElement {
 		if (texture != null && !preview) {
 			g.blit(RenderPipelines.GUI_TEXTURED, texture, 2, top, 0, 0, PX, PX, PX, PX);
 		}
+		if (!preview && known == 0) {
+			// Empty at first: say how it works instead of showing a blank box
+			g.centeredText(font, "Walk through the tunnels:", 2 + PX / 2, top + 36, 0xFFDDDDDD);
+			g.centeredText(font, "the ores you look at", 2 + PX / 2, top + 48, 0xFFDDDDDD);
+			g.centeredText(font, "show up here.", 2 + PX / 2, top + 60, 0xFFDDDDDD);
+		}
 		// You, in the middle, pointing where you look (north is up)
 		Minecraft mc = Minecraft.getInstance();
 		float yaw = mc.player == null || preview ? 180 : mc.player.getViewYRot(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
@@ -74,5 +82,6 @@ public final class GlaciteMapElement extends HudElement {
 			g.fill(x, y + 1, x + 6, y + 7, LEGEND[i].color);
 			g.text(font, LEGEND[i].label, x + 9, y, 0xFFDDDDDD, false);
 		}
+		g.text(font, known + " ores", w - 3 - font.width(known + " ores"), 2, 0xFFAAAAAA, false);
 	}
 }

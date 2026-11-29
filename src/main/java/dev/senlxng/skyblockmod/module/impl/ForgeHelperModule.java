@@ -70,7 +70,12 @@ public final class ForgeHelperModule extends Module implements TickListener, Scr
 	private final Set<String> learned = new LinkedHashSet<>();
 	private final Set<String> checking = new LinkedHashSet<>();
 	private List<ForgeFlips.Row> rows = List.of();
-	private final Map<String, List<String>> partsCache = new HashMap<>();
+	private final Map<String, List<dev.senlxng.skyblockmod.forge.RecipeTree.Line>> treeCache = new HashMap<>();
+	private final Map<String, double[]> costCache = new HashMap<>();
+	private final Set<String> bookmarks = new LinkedHashSet<>();
+	private boolean onlyCanMake;
+	private int leftWidth = 120;
+	private int rightWidth = 136;
 	private int pricesSeen = -1;
 	private int ticks;
 	private ForgeHelperView overlay;
@@ -89,13 +94,73 @@ public final class ForgeHelperModule extends Module implements TickListener, Scr
 		}
 
 		@Override
-		public List<String> parts(String id) {
-			return partsCache.computeIfAbsent(id, ForgeHelperModule::topParts);
+		public int quickForge() {
+			return quickForgeLevel();
 		}
 
 		@Override
-		public int quickForge() {
-			return quickForgeLevel();
+		public int hotmTier() {
+			return ModuleManager.byId("hotm") instanceof HotmModule h && h.isEnabled() ? h.treeForTest().tier : -1;
+		}
+
+		@Override
+		public Set<String> bookmarks() {
+			return bookmarks;
+		}
+
+		@Override
+		public void toggleBookmark(String id) {
+			if (!bookmarks.remove(id)) {
+				bookmarks.add(id);
+			}
+			ConfigManager.markDirty();
+		}
+
+		@Override
+		public boolean onlyCanMake() {
+			return onlyCanMake;
+		}
+
+		@Override
+		public void setOnlyCanMake(boolean v) {
+			onlyCanMake = v;
+			ConfigManager.markDirty();
+		}
+
+		@Override
+		public Recipe recipe(String id) {
+			return dev.senlxng.skyblockmod.forge.RecipeTree.recipeFor(id, ForgeHelperModule::recipes, ItemValue::buyById);
+		}
+
+		@Override
+		public List<dev.senlxng.skyblockmod.forge.RecipeTree.Line> tree(String id) {
+			return treeCache.computeIfAbsent(id, k ->
+					dev.senlxng.skyblockmod.forge.RecipeTree.of(k, ForgeHelperModule::recipes, ItemValue::buyById));
+		}
+
+		@Override
+		public double[] costs(String id) {
+			return costCache.computeIfAbsent(id, k -> {
+				RawCraftCost.Result r = RawCraftCost.of(k, ForgeHelperModule::recipes, ItemValue::buyById, false);
+				return new double[] {r == null || r.parts().isEmpty() ? Double.NaN : r.cost(), ItemValue.buyById(k)};
+			});
+		}
+
+		@Override
+		public int leftWidth() {
+			return leftWidth;
+		}
+
+		@Override
+		public int rightWidth() {
+			return rightWidth;
+		}
+
+		@Override
+		public void saveWidths(int left, int right) {
+			leftWidth = left;
+			rightWidth = right;
+			ConfigManager.markDirty();
 		}
 	};
 
@@ -123,6 +188,12 @@ public final class ForgeHelperModule extends Module implements TickListener, Scr
 		JsonArray a = new JsonArray();
 		learned.forEach(a::add);
 		out.add("learned", a);
+		JsonArray b = new JsonArray();
+		bookmarks.forEach(b::add);
+		out.add("bookmarks", b);
+		out.addProperty("only_can_make", onlyCanMake);
+		out.addProperty("left_width", leftWidth);
+		out.addProperty("right_width", rightWidth);
 	}
 
 	@Override
@@ -133,6 +204,15 @@ public final class ForgeHelperModule extends Module implements TickListener, Scr
 				learned.add(e.getAsString());
 			}
 		}
+		bookmarks.clear();
+		if (in.has("bookmarks") && in.get("bookmarks").isJsonArray()) {
+			for (JsonElement e : in.getAsJsonArray("bookmarks")) {
+				bookmarks.add(e.getAsString());
+			}
+		}
+		onlyCanMake = in.has("only_can_make") && in.get("only_can_make").getAsBoolean();
+		leftWidth = in.has("left_width") ? in.get("left_width").getAsInt() : 120;
+		rightWidth = in.has("right_width") ? in.get("right_width").getAsInt() : 136;
 	}
 
 	static boolean isForgeMenu(Screen s) {
@@ -159,8 +239,14 @@ public final class ForgeHelperModule extends Module implements TickListener, Scr
 				ContainerAccess.imageWidth(cs), ContainerAccess.imageHeight(cs));
 		Screens.getWidgets(screen).add(v.amount);
 		ScreenEvents.afterExtract(screen).register((s, g, mx, my, pt) -> {
-			if (isEnabled()) {
-				v.render(g, mc.font, mx, my);
+			if (!isEnabled()) {
+				return;
+			}
+			boolean ownTip = v.render(g, mc.font, mx, my);
+			// The menu's own item tooltip was drawn before the panels: draw it again, on top
+			var hovered = ContainerAccess.hoveredSlot(cs);
+			if (!ownTip && v.visible() && hovered != null && hovered.hasItem() && cs.getMenu().getCarried().isEmpty()) {
+				dev.senlxng.skyblockmod.ui.TooltipNow.item(g, mc.font, hovered.getItem(), mx, my);
 			}
 		});
 		ScreenMouseEvents.allowMouseClick(screen).register((s, e) -> {
@@ -179,6 +265,8 @@ public final class ForgeHelperModule extends Module implements TickListener, Scr
 			}
 			return !v.click(e.x(), e.y(), e.button());
 		});
+		ScreenMouseEvents.allowMouseDrag(screen).register((s, e, dx, dy) -> !(isEnabled() && v.drag(e.x(), e.y())));
+		ScreenMouseEvents.allowMouseRelease(screen).register((s, e) -> !(isEnabled() && v.release()));
 		ScreenMouseEvents.allowMouseScroll(screen).register((s, mx, my, sx, sy) ->
 				!(isEnabled() && v.scroll(mx, my, sy != 0 ? sy : sx)));
 		ScreenKeyboardEvents.allowKeyPress(screen).register((s, e) -> {
@@ -311,31 +399,13 @@ public final class ForgeHelperModule extends Module implements TickListener, Scr
 			// While some deeper recipes are still downloading, the cost so far is shown with "…"
 			out.add(new ForgeFlips.Row(id, name, ForgeFlips.categoryOf(id), raw.parts().isEmpty() ? Double.NaN : raw.cost(),
 					buyParts, ItemValue.sellById(id), ForgeFlips.withQuickForge(forge.durationSeconds(), qf), raw.unpriced(),
-					raw.loading()));
+					raw.loading(), ForgeFlips.hotmNeeded(r.item().craftText())));
 		}
 		rows = out; // a new list: the view re-sorts
-		partsCache.clear();
+		treeCache.clear();
+		costCache.clear();
 	}
 
-	private static List<String> topParts(String id) {
-		RawCraftCost.Result r = RawCraftCost.of(id, ForgeHelperModule::recipes, ItemValue::buyById, false);
-		List<String> out = new ArrayList<>();
-		if (r == null) {
-			return out;
-		}
-		for (int i = 0; i < r.parts().size() && i < 8; i++) {
-			RawCraftCost.Part p = r.parts().get(i);
-			if (p.id().equals("SKYBLOCK_COIN")) {
-				out.add("Coins  " + PriceFormat.coins(p.count(), true));
-				continue;
-			}
-			SkyItem item = ItemRepository.db().byId(p.id());
-			String name = item == null ? p.id() : TextUtil.clean(item.name);
-			String count = p.count() >= 10_000 ? TextUtil.formatCompact(p.count()) : TextUtil.formatNumber(p.count());
-			out.add(count + "× " + name + "  " + (Double.isNaN(p.cost()) ? "?" : PriceFormat.coins(p.cost(), true)));
-		}
-		return out;
-	}
 
 	/**
 	 * The Quick Forge level the times use: your level from the HOTM menu (maxed, 20, until the

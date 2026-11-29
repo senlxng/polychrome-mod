@@ -30,7 +30,8 @@ public final class QuestTracker {
 	/** Feeds the latest scoreboard values. */
 	public void update(String objectiveText, String boss, String progress, long now) {
 		String obj = objectiveText == null ? "" : objectiveText;
-		if (!objective.isEmpty() && !obj.equals(objective)) {
+		// "Kill Endermen 0/5" -> "Kill Endermen 1/5" is the same objective with new progress, not a finished one
+		if (!objective.isEmpty() && !base(obj).equals(base(objective))) {
 			addDone(objective, now); // the old objective was finished
 		}
 		objective = obj;
@@ -63,16 +64,26 @@ public final class QuestTracker {
 		}
 	}
 
+	private static final java.util.regex.Pattern PROGRESS = java.util.regex.Pattern.compile(
+			"\\(?\\s*\\d[\\d,.]*\\s*/\\s*\\d[\\d,.]*\\s*\\)?|\\(?\\d+(\\.\\d+)?%\\)?");
+
+	/** The objective without its progress ("Kill Endermen (3/5)" -> "Kill Endermen"), to tell objectives apart. */
+	static String base(String text) {
+		return PROGRESS.matcher(text).replaceAll("").replaceAll("\\s+", " ").trim();
+	}
+
 	private void slayerEvent(String text, long now) {
 		slayerEvent = text;
 		slayerEventAt = now;
 	}
 
 	private void addDone(String text, long now) {
-		int existing = done.indexOf(text);
-		if (existing >= 0) {
-			done.remove(existing);
-			doneAt.remove(existing);
+		String key = base(text);
+		for (int i = done.size() - 1; i >= 0; i--) {
+			if (base(done.get(i)).equals(key)) { // same objective at another progress: keep only the latest
+				done.remove(i);
+				doneAt.remove(i);
+			}
 		}
 		done.add(0, text);
 		doneAt.add(0, now);

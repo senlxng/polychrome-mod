@@ -125,7 +125,7 @@ public final class ItemStacks {
 		try {
 			List<Component> lines = new ArrayList<>(neu.item().lore().size() + 1);
 			for (String line : neu.item().lore()) {
-				lines.add(legacy(line));
+				lines.add(legacy(PetCatalog.fill(id, line))); // pets: {STRENGTH} etc. at level 100
 			}
 			lines.add(Component.literal(id).withStyle(Style.EMPTY.withItalic(false).withColor(ChatFormatting.DARK_GRAY)));
 			s.set(DataComponents.LORE, new ItemLore(lines));

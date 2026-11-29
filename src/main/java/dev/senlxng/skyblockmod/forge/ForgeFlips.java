@@ -32,7 +32,8 @@ public final class ForgeFlips {
 			"SPICY_GOBLIN_OMELETTE", "PESTO_GOBLIN_OMELETTE", "SUNNY_SIDE_GOBLIN_OMELETTE", "BLUE_CHEESE_GOBLIN_OMELETTE");
 
 	public enum Category {
-		ALL("All"), MATERIALS("Materials"), PARTS("Drill parts"), TOOLS("Tools"), GEAR("Gear"), OTHER("Other");
+		ALL("All"), MATERIALS("Materials"), PARTS("Drill parts"), TOOLS("Tools"), GEAR("Gear"), OTHER("Other"),
+		BOOKMARKS("Bookmarks");
 
 		public final String label;
 
@@ -54,7 +55,13 @@ public final class ForgeFlips {
 
 	/** One forgeable item, worked out from its recipe and today's prices. */
 	public record Row(String id, String name, Category category, double rawCost, double buyPartsCost, double sell,
-			long seconds, int unpriced, boolean loading) {
+			long seconds, int unpriced, boolean loading, int hotm) {
+		/** No HOTM requirement. */
+		public Row(String id, String name, Category category, double rawCost, double buyPartsCost, double sell,
+				long seconds, int unpriced, boolean loading) {
+			this(id, name, category, rawCost, buyPartsCost, sell, seconds, unpriced, loading, 0);
+		}
+
 		/** A row whose recipes are all loaded. */
 		public Row(String id, String name, Category category, double rawCost, double buyPartsCost, double sell,
 				long seconds, int unpriced) {
@@ -105,9 +112,22 @@ public final class ForgeFlips {
 	 * (they can't be compared). AFFORD keeps only what costs at most {@code purse}.
 	 */
 	public static List<Row> view(List<Row> rows, Category cat, Sort sort, double purse) {
+		return view(rows, cat, sort, purse, java.util.Set.of(), false, -1);
+	}
+
+	/**
+	 * Like {@link #view(List, Category, Sort, double)}, plus: BOOKMARKS shows the bookmarked ones;
+	 * {@code onlyCanMake} keeps rows with a price whose HOTM tier you have ({@code hotmTier} -1 =
+	 * tier unknown: not checked).
+	 */
+	public static List<Row> view(List<Row> rows, Category cat, Sort sort, double purse, java.util.Set<String> bookmarks,
+			boolean onlyCanMake, int hotmTier) {
 		List<Row> out = new ArrayList<>();
 		for (Row r : rows) {
-			if (cat != Category.ALL && r.category() != cat) {
+			if (cat == Category.BOOKMARKS ? !bookmarks.contains(r.id()) : cat != Category.ALL && r.category() != cat) {
+				continue;
+			}
+			if (onlyCanMake && (!r.priced() || hotmTier >= 0 && r.hotm() > hotmTier)) {
 				continue;
 			}
 			if (sort == Sort.AFFORD && (Double.isNaN(purse) || !(r.rawCost() <= purse))) {
@@ -124,6 +144,15 @@ public final class ForgeFlips {
 		};
 		out.sort(Comparator.comparing((Row r) -> !r.priced()).thenComparing(by).thenComparing(Row::name));
 		return out;
+	}
+
+	/** "Requires: Mithril X & HotM 5" -> 5; 0 when no HOTM tier is needed. */
+	public static int hotmNeeded(String craftText) {
+		if (craftText == null) {
+			return 0;
+		}
+		java.util.regex.Matcher m = java.util.regex.Pattern.compile("HotM (\\d+)").matcher(craftText);
+		return m.find() ? Integer.parseInt(m.group(1)) : 0;
 	}
 
 	/**

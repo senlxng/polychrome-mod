@@ -16,6 +16,8 @@ public final class GlaciteGrid {
 	public static final int HALF = 512;
 	public static final int SIZE = HALF * 2;
 	private static final OreKind[] KINDS = OreKind.values();
+	/** A column with no ore where you can stand or walk (air at head height): the tunnels themselves. */
+	private static final byte OPEN = 100;
 
 	private final byte[] cells = new byte[SIZE * SIZE];
 	private boolean dirty;
@@ -31,16 +33,26 @@ public final class GlaciteGrid {
 			return null;
 		}
 		int v = cells[(z + HALF) * SIZE + x + HALF];
-		return v == 0 ? null : KINDS[v - 1];
+		return v == 0 || v == OPEN ? null : KINDS[v - 1];
+	}
+
+	/** True if the column was seen as an open tunnel (and had no ore). */
+	public boolean isOpen(int x, int z) {
+		return inside(x, z) && cells[(z + HALF) * SIZE + x + HALF] == OPEN;
 	}
 
 	/** Sets column (x, z) (null = nothing there any more). Outside the grid: ignored. */
 	public void set(int x, int z, OreKind k) {
+		set(x, z, k, false);
+	}
+
+	/** Sets column (x, z): the ore seen there, or if none, whether it is an open tunnel. */
+	public void set(int x, int z, OreKind k, boolean open) {
 		if (!inside(x, z)) {
 			return;
 		}
 		int i = (z + HALF) * SIZE + x + HALF;
-		byte v = (byte) (k == null ? 0 : k.ordinal() + 1);
+		byte v = (byte) (k != null ? k.ordinal() + 1 : open ? OPEN : 0);
 		if (cells[i] != v) {
 			cells[i] = v;
 			dirty = true;
@@ -66,8 +78,19 @@ public final class GlaciteGrid {
 		version++;
 	}
 
-	/** How many columns hold something. */
+	/** How many columns hold an ore or gemstone. */
 	public int count() {
+		int n = 0;
+		for (byte b : cells) {
+			if (b != 0 && b != OPEN) {
+				n++;
+			}
+		}
+		return n;
+	}
+
+	/** How many columns were seen at all (ore or open tunnel). */
+	public int seen() {
 		int n = 0;
 		for (byte b : cells) {
 			if (b != 0) {
@@ -95,7 +118,7 @@ public final class GlaciteGrid {
 			return false;
 		}
 		for (byte b : in) {
-			if (b < 0 || b > KINDS.length) {
+			if (b < 0 || (b > KINDS.length && b != OPEN)) {
 				return false;
 			}
 		}

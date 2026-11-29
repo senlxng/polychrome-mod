@@ -36,13 +36,18 @@ public final class GlaciteMapModule extends Module implements TickListener {
 	private static final Identifier TEX = Identifier.fromNamespaceAndPath(Polychrome.MOD_ID, "glacite_map");
 	private static final int Y_HALF = 12;
 	private static final int PX = GlaciteMapElement.PX;
+	private static final int OPEN_COLOR = 0xFF3A4656;
 
 	private final ChoiceSetting zoom = add(new ChoiceSetting(
 			"zoom", "Zoom", "How much of the tunnels the map shows", 1, "Close (64 blocks)", "Normal (128 blocks)", "Far (256 blocks)"));
 	private final NumberSetting range = add(new NumberSetting(
 			"range", "Scan range", "How far around you the map fills in", 40, 16, 64, 4, " blocks"));
-	private final BooleanSetting everywhere = add(new BooleanSetting(
-			"everywhere", "All of the Dwarven Mines", "Also show the map outside the Base Camp and Glacite Tunnels", false));
+	private final BooleanSetting tunnelsOnly = add(new BooleanSetting(
+			"tunnels_only", "Only in the Base Camp and Glacite Tunnels",
+			"Show the map only in the Base Camp and the Glacite Tunnels, not in the rest of the Dwarven Mines", false));
+
+	private final BooleanSetting anywhere = add(new BooleanSetting(
+			"anywhere", "Show on every island", "Draw the map on any island (to try it out; it only fills in where there are ores)", false));
 
 	private final GlaciteMapElement hud = addHud(new GlaciteMapElement());
 	private final GlaciteGrid grid = new GlaciteGrid();
@@ -61,6 +66,7 @@ public final class GlaciteMapModule extends Module implements TickListener {
 	private boolean loaded;
 	private int ticks;
 	private boolean testMode;
+	private boolean hinted;
 
 	public GlaciteMapModule() {
 		super("glacite_map", "Glacite Map", "A map of the ores and gemstones in the Base Camp and Glacite Tunnels",
@@ -86,15 +92,42 @@ public final class GlaciteMapModule extends Module implements TickListener {
 		save();
 	}
 
-	private boolean active() {
-		if (testMode) {
+	/** True on the Dwarven Mines island (the Glacite Tunnels are part of it). */
+	private static boolean inMines() {
+		Island i = SkyblockContext.island();
+		if (i == Island.DWARVEN_MINES) {
 			return true;
 		}
-		if (SkyblockContext.island() != Island.DWARVEN_MINES) {
+		String name = SkyblockContext.islandName().toLowerCase(java.util.Locale.ROOT);
+		return i == Island.UNKNOWN && (name.contains("dwarven") || name.contains("glacite"));
+	}
+
+	private boolean active() {
+		if (testMode || anywhere.get()) {
+			return true;
+		}
+		if (!inMines()) {
 			return false;
 		}
+		// The zone names in the tunnels vary (Glacite Walkway, Fossil Research Center, ...), so by default
+		// the map works on the whole Dwarven Mines island; the setting narrows it down.
 		String z = SkyblockContext.zone();
-		return everywhere.get() || z.contains("Glacite") || z.contains("Base Camp");
+		return !tunnelsOnly.get() || z.contains("Glacite") || z.contains("Base Camp") || z.contains("Fossil");
+	}
+
+	/** What /polychrome glacitemap prints: why the map is (not) showing. */
+	public java.util.List<String> status() {
+		java.util.List<String> out = new java.util.ArrayList<>();
+		out.add("Glacite Map is " + (isEnabled() ? "ON" : "OFF (turn it on in the menu: Mining tab)") + ".");
+		out.add("Island: " + SkyblockContext.island().displayName + " (tab says \"" + SkyblockContext.islandName()
+				+ "\"), zone: \"" + SkyblockContext.zone() + "\".");
+		boolean on = active();
+		out.add(on ? "It is drawn now (right side of the screen; /polychrome hud moves it). Ore columns known: " + grid.count()
+				+ ", tunnel columns seen: " + (grid.seen() - grid.count()) + "."
+				: "It is hidden here: it only shows in the Dwarven Mines island (Base Camp + Glacite Tunnels)"
+						+ (tunnelsOnly.get() ? ", and \"Only in the Base Camp and Glacite Tunnels\" is on for this zone" : "")
+						+ ". Turn on \"Show on every island\" in its settings to try it elsewhere.");
+		return out;
 	}
 
 	@Override
@@ -102,6 +135,15 @@ public final class GlaciteMapModule extends Module implements TickListener {
 		ClientLevel level = mc.level;
 		boolean on = level != null && mc.player != null && active();
 		hud.active = on;
+		if (on && !hinted && !testMode) {
+			hinted = true; // once per game start: say where the map is, so it isn't missed
+			mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+					"[Polychrome] Glacite Map is on (right side of your screen, /polychrome hud moves it). It fills in as you walk. /polychrome glacitemap explains it.")
+					.withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+		}
+		if (ticks % 20 == 0) {
+			hud.known = grid.count();
+		}
 		if (++ticks % 1200 == 0) {
 			save(); // a minute at most of new map is lost if the game crashes
 		}
@@ -132,13 +174,15 @@ public final class GlaciteMapModule extends Module implements TickListener {
 				continue; // not loaded: keep what the map knows
 			}
 			OreKind best = null;
+			// Where you can walk (air at your feet or head height): the tunnels, drawn dark
+			boolean open = level.getBlockState(pos.set(x, cy, z)).isAir() || level.getBlockState(pos.set(x, cy + 1, z)).isAir();
 			for (int y = cy - Y_HALF; y <= cy + Y_HALF; y++) {
 				OreKind o = OreBlocks.of(level.getBlockState(pos.set(x, y, z)).getBlock());
 				if (o != null && (best == null || o.ordinal() < best.ordinal()) && touchesAir(level, x, y, z)) {
 					best = o; // gemstones come first in OreKind, so a gem beats the ore around it
 				}
 			}
-			grid.set(x, z, best);
+			grid.set(x, z, best, open);
 		}
 	}
 
@@ -175,7 +219,7 @@ public final class GlaciteMapModule extends Module implements TickListener {
 			for (int x = 0; x < PX; x++) {
 				int wx = px + (int) Math.floor((x - PX / 2) * step);
 				OreKind k = grid.get(wx, wz);
-				img.setPixel(x, y, k == null ? 0 : k.color);
+				img.setPixel(x, y, k != null ? k.color : grid.isOpen(wx, wz) ? OPEN_COLOR : 0);
 			}
 		}
 		texture.upload();

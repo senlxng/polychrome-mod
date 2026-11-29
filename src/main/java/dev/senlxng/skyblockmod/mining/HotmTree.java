@@ -91,6 +91,9 @@ public final class HotmTree {
 	}
 
 	private final Map<String, Seen> seen = new HashMap<>();
+	/** Your HOTM tier (highest "Tier N" item marked UNLOCKED), -1 = not seen. */
+	public int tier = -1;
+	private static final Pattern TIER = Pattern.compile("^Tier (\\d+)$");
 	/** Exact powder spent from the Reset item, -1 = not seen. */
 	public final long[] resetSpent = {-1, -1, -1};
 
@@ -100,6 +103,7 @@ public final class HotmTree {
 
 	public void clear() {
 		seen.clear();
+		tier = -1;
 		java.util.Arrays.fill(resetSpent, -1);
 	}
 
@@ -121,6 +125,17 @@ public final class HotmTree {
 				}
 			}
 			return any;
+		}
+		Matcher tm = TIER.matcher(name.trim());
+		if (tm.matches()) {
+			for (String l : lore) {
+				String t = l.trim();
+				if (t.startsWith("UNLOCKED") || t.contains("You have unlocked")) {
+					tier = Math.max(tier, Integer.parseInt(tm.group(1)));
+					return true;
+				}
+			}
+			return false;
 		}
 		Matcher lv = LEVEL.matcher(lore.get(0).trim());
 		if (!lv.find()) {

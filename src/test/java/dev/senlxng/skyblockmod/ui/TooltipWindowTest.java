@@ -59,4 +59,35 @@ class TooltipWindowTest {
 		TooltipWindow.apply(again, h, 200);
 		assertEquals("line 36", again.get(16).getString());
 	}
+
+	@Test
+	void scrollsUntilOneLineIsLeft() {
+		TooltipWindow.reset();
+		int h = 200;
+		List<Component> l = lore(40);
+		TooltipWindow.apply(l, h, 0);
+		for (int i = 0; i < 30; i++) {
+			assertTrue(TooltipWindow.scroll(-1, 50));
+		}
+		List<Component> end = lore(40);
+		TooltipWindow.apply(end, h, 100);
+		assertEquals(4, end.size()); // name, "▲ 38 more", the last line, "(end)"
+		assertEquals("▲ 38 more", end.get(1).getString());
+		assertEquals("line 39", end.get(2).getString());
+		// A short tooltip that fits can be scrolled too
+		TooltipWindow.reset();
+		List<Component> small = lore(6);
+		TooltipWindow.apply(small, h, 200);
+		assertEquals(6, small.size(), "not scrolled: untouched");
+		assertTrue(TooltipWindow.scroll(-1, 220));
+		List<Component> scrolled = lore(6);
+		TooltipWindow.apply(scrolled, h, 240);
+		assertEquals("▲ 3 more", scrolled.get(1).getString());
+		assertEquals("line 4", scrolled.get(2).getString());
+		assertTrue(TooltipWindow.scroll(-1, 260));
+		List<Component> last = lore(6);
+		TooltipWindow.apply(last, h, 280);
+		assertEquals("line 5", last.get(2).getString());
+		assertEquals(4, last.size());
+	}
 }

@@ -21,8 +21,8 @@ public final class TooltipWindow {
 	private static int keyHash;
 	private static int keySize = -1;
 	private static int maxOffset;
-	/** When a cut tooltip was last built: the wheel only scrolls it while it's on screen. */
-	private static long cutAt;
+	/** When a tooltip was last shown: the wheel only scrolls it while it's on screen. */
+	private static long shownAt;
 
 	private TooltipWindow() {
 	}
@@ -32,7 +32,11 @@ public final class TooltipWindow {
 		return Math.max(6, (guiHeight - EXTRA) / LINE);
 	}
 
-	/** Cuts {@code lines} in place if they don't fit. */
+	/**
+	 * Cuts {@code lines} in place: to what fits when the tooltip is taller than the screen, and to
+	 * what's left after scrolling. You can scroll until one line is left under the item's name,
+	 * on any tooltip (asked for in 0.5.9). A tooltip that fits and isn't scrolled is untouched.
+	 */
 	public static void apply(List<Component> lines, int guiHeight, long now) {
 		int fit = fits(guiHeight);
 		int n = lines.size();
@@ -42,54 +46,54 @@ public final class TooltipWindow {
 		int hash = lines.get(0).getString().hashCode();
 		// Same item, more lines (Shift added its lines at the bottom): show the bottom at once
 		boolean grew = hash == keyHash && keySize > 0 && n > keySize;
-		if (n <= fit) {
-			keyHash = hash; // remembered, so pressing Shift on it can jump to the new lines
-			keySize = n;
-			return;
-		}
 		if (hash != keyHash || n != keySize) {
 			keyHash = hash;
 			keySize = n;
 			offset = 0;
 		}
-		int body = n - 1;              // everything under the name
-		int window = fit - 3;          // name + "▲" + "▼" lines take three
-		maxOffset = Math.max(0, body - window);
-		if (grew) {
-			offset = maxOffset;
+		int body = n - 1;                        // everything under the name
+		boolean cut = n > fit;
+		int window = cut ? fit - 3 : body;       // name + "▲" + "▼" lines take three
+		maxOffset = Math.max(0, body - 1);       // scroll until one line is left
+		if (grew && cut) {
+			offset = Math.max(0, body - window);
 		}
 		offset = Math.max(0, Math.min(offset, maxOffset));
+		shownAt = now;
+		if (!cut && offset == 0) {
+			return;
+		}
+		int count = Math.min(window, body - offset);
 		Component name = lines.get(0);
-		List<Component> keep = new java.util.ArrayList<>(lines.subList(1 + offset, 1 + offset + window));
+		List<Component> keep = new java.util.ArrayList<>(lines.subList(1 + offset, 1 + offset + count));
 		int above = offset;
-		int below = body - offset - window;
+		int below = body - offset - count;
 		lines.clear();
 		lines.add(name);
 		lines.add(Component.literal(above > 0 ? "▲ " + above + " more" : "").withStyle(ChatFormatting.DARK_GRAY));
 		lines.addAll(keep);
 		lines.add(Component.literal(below > 0 ? "▼ " + below + " more  (scroll)" : "  (end)").withStyle(ChatFormatting.DARK_GRAY));
-		cutAt = now;
 	}
 
-	/** Mouse wheel: moves the window if a cut tooltip is showing. True = the scroll was used. */
+	/** Mouse wheel: moves the window if a tooltip is showing. True = the scroll was used. */
 	public static boolean scroll(double amount, long now) {
-		if (now - cutAt > 150 || maxOffset == 0) {
+		if (now - shownAt > 150 || maxOffset == 0) {
 			return false;
 		}
 		offset = Math.max(0, Math.min(maxOffset, offset - (int) Math.signum(amount) * STEP));
 		return true;
 	}
 
-	/** True while a cut tooltip is on screen (the item list then lets Shift+wheel scroll it). */
+	/** True while a scrollable tooltip is on screen (the item list then lets Shift+wheel scroll it). */
 	public static boolean active(long now) {
-		return now - cutAt <= 150 && maxOffset > 0;
+		return now - shownAt <= 150 && maxOffset > 0;
 	}
 
 	public static void reset() {
 		offset = 0;
 		keySize = -1;
 		maxOffset = 0;
-		cutAt = 0;
+		shownAt = 0;
 	}
 
 	/** Lines skipped at the top right now (smoke test). */

@@ -292,7 +292,14 @@ public final class PolychromeCommand {
 								.then(argument("name", StringArgumentType.greedyString())
 										.executes(c -> route(c, r -> r.importClipboard(Minecraft.getInstance(),
 												StringArgumentType.getString(c, "name")))))))
-				.then(literal("glacitemap").then(literal("clear").executes(c -> {
+				.then(literal("glacitemap").executes(c -> {
+					if (ModuleManager.byId("glacite_map") instanceof dev.senlxng.skyblockmod.module.impl.GlaciteMapModule map) {
+						for (String line : map.status()) {
+							say(c, line, ChatFormatting.LIGHT_PURPLE);
+						}
+					}
+					return 1;
+				}).then(literal("clear").executes(c -> {
 					if (ModuleManager.byId("glacite_map") instanceof dev.senlxng.skyblockmod.module.impl.GlaciteMapModule map) {
 						map.clear();
 					}

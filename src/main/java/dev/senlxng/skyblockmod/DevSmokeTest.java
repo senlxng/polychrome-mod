@@ -2086,6 +2086,16 @@ final class DevSmokeTest {
 			}
 			case 173 -> {
 				var o = dev.senlxng.skyblockmod.itemlist.ItemListOverlay.current();
+				Polychrome.LOGGER.info("[smoketest] item list search off on open {}: focused={}",
+						o != null && !o.searchFocusedForTest() ? "PASS" : "FAIL", o != null && o.searchFocusedForTest());
+				int pets = 0;
+				var petDb = dev.senlxng.skyblockmod.itemlist.ItemRepository.db();
+				for (int i = 0; i < petDb.size(); i++) {
+					if ("PET".equals(petDb.get(i).category) && petDb.get(i).id.contains(";")) {
+						pets++;
+					}
+				}
+				Polychrome.LOGGER.info("[smoketest] item list pets {}: {} pet entries (needs network the first time)", pets > 20 ? "PASS" : "FAIL", pets);
 				if (o != null) {
 					o.setQuery("sword");
 					o.focusSearchForTest(true);
@@ -2245,7 +2255,13 @@ final class DevSmokeTest {
 				mc.gui.setScreen(new ContainerScreen(ChestMenu.sixRows(101, mc.player.getInventory(), forge),
 						mc.player.getInventory(), Component.literal("The Forge")));
 			}
-			case 186 -> ((ForgeHelperModule) ModuleManager.byId("forge_helper")).rebuildNowForTest();
+			case 186 -> {
+				ForgeHelperModule fh = (ForgeHelperModule) ModuleManager.byId("forge_helper");
+				fh.rebuildNowForTest();
+				if (fh.overlayForTest() != null) {
+					fh.overlayForTest().selectForTest("MITHRIL_PLATE");
+				}
+			}
 			case 187 -> {
 				ForgeHelperModule fh = (ForgeHelperModule) ModuleManager.byId("forge_helper");
 				fh.rebuildNowForTest();
@@ -2257,11 +2273,77 @@ final class DevSmokeTest {
 				boolean listHidden = dev.senlxng.skyblockmod.itemlist.ItemListOverlay.hiddenOn == mc.gui.screen();
 				boolean calc = v != null && dev.senlxng.skyblockmod.ui.Calc.eval(v.amount.getValue()) == 6;
 				boolean ok = hotmOk && v != null && v.visible() && listHidden && calc && fh.rowCount() >= 0;
-				Polychrome.LOGGER.info("[smoketest] forge + hotm {}: hotm={} quick forge={} helper shown={} rows={} first={} item list hidden={} calc={}",
+				Polychrome.LOGGER.info("[smoketest] forge + hotm {}: hotm={} quick forge={} helper shown={} rows={} first={} item list hidden={} calc={} left width={}",
 						ok ? "PASS" : "FAIL", hotmOk, dev.senlxng.skyblockmod.forge.ForgeFlips.withQuickForge(3600, 20),
-						v != null && v.visible(), fh.rowCount(), v == null ? List.of() : v.firstIdsForTest(3), listHidden, calc);
+						v != null && v.visible(), fh.rowCount(), v == null ? List.of() : v.firstIdsForTest(3), listHidden, calc,
+						v == null ? 0 : v.leftWidthForTest());
+				forgePartOk = v != null && v.openPartForTest("GOLDEN_PLATE");
 			}
 			case 188 -> {
+				shoot(mc, "forge-part");
+				var v = ((ForgeHelperModule) ModuleManager.byId("forge_helper")).overlayForTest();
+				forgePartOk &= v != null && "GOLDEN_PLATE".equals(v.currentForTest());
+				if (v != null) {
+					v.selectForTest("MITHRIL_PLATE");
+					v.treeModeForTest(true);
+				}
+			}
+			case 189 -> {
+				shoot(mc, "forge-tree");
+				var v = ((ForgeHelperModule) ModuleManager.byId("forge_helper")).overlayForTest();
+				if (v != null) {
+					v.treeModeForTest(false);
+				}
+				Polychrome.LOGGER.info("[smoketest] forge recipe view {}: clicked into Golden Plate={}", forgePartOk ? "PASS" : "FAIL", forgePartOk);
+			}
+			case 190 -> {
+				// 0.5.10: Slot Locker. Lock hotbar slot 5 (holding a diamond), try to drop / move it, and open a chest to look at the padlock
+				var inv = mc.player.getInventory();
+				inv.setItem(5, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+				inv.setItem(6, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, 3));
+				dev.senlxng.skyblockmod.utilities.SlotLock.setMask(0);
+				if (!dev.senlxng.skyblockmod.utilities.SlotLock.locked(5)) {
+					dev.senlxng.skyblockmod.utilities.SlotLock.toggle(5);
+				}
+				var menu = mc.player.containerMenu;
+				int lockedId = -1;
+				int freeId = -1;
+				for (int i = 0; i < menu.slots.size(); i++) {
+					var sl = menu.slots.get(i);
+					if (sl.container == inv && sl.getContainerSlot() == 5) {
+						lockedId = i;
+					} else if (sl.container == inv && sl.getContainerSlot() == 6) {
+						freeId = i;
+					}
+				}
+				int before = dev.senlxng.skyblockmod.utilities.SlotLock.blocked;
+				var cid = menu.containerId;
+				boolean dropBlocked = dev.senlxng.skyblockmod.utilities.SlotLock.blocksInput(cid, lockedId, 1,
+						net.minecraft.world.inventory.ContainerInput.THROW, mc.player);
+				boolean moveBlocked = dev.senlxng.skyblockmod.utilities.SlotLock.blocksInput(cid, lockedId, 0,
+						net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, mc.player);
+				boolean swapBlocked = dev.senlxng.skyblockmod.utilities.SlotLock.blocksInput(cid, freeId, 5,
+						net.minecraft.world.inventory.ContainerInput.SWAP, mc.player);
+				boolean freeOk = !dev.senlxng.skyblockmod.utilities.SlotLock.blocksInput(cid, freeId, 1,
+						net.minecraft.world.inventory.ContainerInput.THROW, mc.player);
+				// The real click path (the mixin): a throw on the locked slot must leave the item where it is
+				mc.gameMode.handleContainerInput(cid, lockedId, 1, net.minecraft.world.inventory.ContainerInput.THROW, mc.player);
+				boolean kept = inv.getItem(5).getCount() == 3;
+				int blockedNow = dev.senlxng.skyblockmod.utilities.SlotLock.blocked - before;
+				Polychrome.LOGGER.info("[smoketest] slot lock {}: drop blocked={} shift-click blocked={} swap into locked blocked={} free slot ok={} item kept after real click={} blocked count={}",
+						dropBlocked && moveBlocked && swapBlocked && freeOk && kept && blockedNow >= 4 ? "PASS" : "FAIL",
+						dropBlocked, moveBlocked, swapBlocked, freeOk, kept, blockedNow);
+				mc.gui.setScreen(new ContainerScreen(ChestMenu.threeRows(95, inv, new SimpleContainer(27)), inv,
+						Component.literal("Test Chest")));
+			}
+			case 191 -> {
+				shoot(mc, "slot-lock");
+				mc.gui.setScreen(null);
+				dev.senlxng.skyblockmod.utilities.SlotLock.setMask(0);
+				mc.player.getInventory().setItem(5, net.minecraft.world.item.ItemStack.EMPTY);
+				mc.player.getInventory().setItem(6, net.minecraft.world.item.ItemStack.EMPTY);
+			}
+			case 192 -> {
 				mc.gui.setScreen(null);
 				// Put back every setting the test changed, so runs don't affect each other
 				NpcHighlightModule npc = (NpcHighlightModule) ModuleManager.byId("npc_highlight");
@@ -2609,6 +2691,7 @@ final class DevSmokeTest {
 	private static int snowBefore;
 	private static String routeSaved = "";
 	private static boolean hotmOk;
+	private static boolean forgePartOk;
 	private static String routeLoaded = "";
 	private static double dianaX;
 	private static int qolFinder;

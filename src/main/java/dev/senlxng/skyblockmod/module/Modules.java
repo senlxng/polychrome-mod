@@ -22,6 +22,7 @@ import dev.senlxng.skyblockmod.module.impl.ItemPricesModule;
 import dev.senlxng.skyblockmod.module.impl.ChatModule;
 import dev.senlxng.skyblockmod.module.impl.WaypointsModule;
 import dev.senlxng.skyblockmod.module.impl.SafeguardsModule;
+import dev.senlxng.skyblockmod.module.impl.SlotLockModule;
 import dev.senlxng.skyblockmod.module.impl.ItemFinderModule;
 import dev.senlxng.skyblockmod.module.impl.CooldownsModule;
 import dev.senlxng.skyblockmod.module.impl.SessionModule;
@@ -184,6 +185,7 @@ public final class Modules {
 		ModuleManager.register(new CommandHotkeysModule());
 		ModuleManager.register(new WaypointsModule());
 		ModuleManager.register(new SafeguardsModule());
+		ModuleManager.register(new SlotLockModule());
 		ModuleManager.register(new CooldownsModule());
 		ModuleManager.register(new StorageModule());
 		ModuleManager.register(new SessionModule());

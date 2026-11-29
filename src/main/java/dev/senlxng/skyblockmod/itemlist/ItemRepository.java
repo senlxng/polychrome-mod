@@ -53,7 +53,15 @@ public final class ItemRepository {
 	public record NeuResult(Status status, NeuItem item) {
 	}
 
+	private static final URI PETNUMS_URI = URI.create(
+			"https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/petnums.json");
+	private static final long PETS_MAX_AGE_MS = 7 * 24 * 3600_000L;
+	private static final long SKINS_MAX_AGE_MS = 30 * 24 * 3600_000L;
+
 	private static volatile ItemDb db = ItemDb.EMPTY;
+	/** Hypixel's items, and the pets added from the NEU repo; the list shows both. */
+	private static java.util.List<SkyItem> baseItems = java.util.List.of();
+	private static java.util.List<SkyItem> petItems = java.util.List.of();
 	private static volatile int version;
 	private static final Map<String, NeuResult> NEU = new ConcurrentHashMap<>();
 
@@ -89,6 +97,7 @@ public final class ItemRepository {
 				}
 			}
 			loadCache();
+			startPets();
 		});
 	}
 
@@ -103,6 +112,11 @@ public final class ItemRepository {
 		}
 		io.shutdownNow();
 		io = null;
+		synchronized (ItemRepository.class) {
+			baseItems = java.util.List.of();
+			petItems = java.util.List.of();
+		}
+		PetCatalog.setNums(null);
 		db = ItemDb.EMPTY;
 		NEU.clear();
 		fetching = false;
@@ -195,8 +209,148 @@ public final class ItemRepository {
 	}
 
 	private static void publish(ItemDb parsed) {
-		db = parsed;
+		synchronized (ItemRepository.class) {
+			baseItems = parsed.list();
+			rebuild();
+		}
+	}
+
+	/** Builds the list from Hypixel's items plus the pets. Nothing is shown before Hypixel's items are in. */
+	private static synchronized void rebuild() {
+		if (!running || baseItems.isEmpty()) {
+			return;
+		}
+		if (petItems.isEmpty()) {
+			db = new ItemDb(baseItems);
+		} else {
+			java.util.List<SkyItem> all = new java.util.ArrayList<>(baseItems.size() + petItems.size());
+			all.addAll(baseItems);
+			all.addAll(petItems);
+			db = new ItemDb(all);
+		}
 		version++;
+	}
+
+	// ---- Pets (Hypixel's item list has none) ----
+
+	/** Pets load on their own thread: the head textures take a while to fetch the first time. */
+	private static void startPets() {
+		Thread t = new Thread(ItemRepository::loadPets, "Polychrome-Pets");
+		t.setDaemon(true);
+		t.start();
+	}
+
+	private static void loadPets() {
+		try {
+			com.google.gson.JsonObject nums = readPetnums();
+			if (nums == null || !running) {
+				return;
+			}
+			PetCatalog.setNums(nums);
+			Path skinFile = cacheDir().resolve("pet_skins.json");
+			java.util.Map<String, String> skins = readSkins(skinFile);
+			synchronized (ItemRepository.class) {
+				petItems = PetCatalog.items(nums, skins);
+				rebuild();
+			}
+			boolean changed = false;
+			for (String type : PetCatalog.types(nums)) {
+				if (!running) {
+					return;
+				}
+				String id = PetCatalog.bestId(nums, type);
+				if (skins.containsKey(type) || id == null) {
+					continue;
+				}
+				String skin = fetchSkin(id);
+				if (skin != null) { // null = network trouble: try again next start
+					skins.put(type, skin);
+					changed = true;
+				}
+			}
+			if (changed && running) {
+				writeAtomically(skinFile, new com.google.gson.Gson().toJson(skins).getBytes(StandardCharsets.UTF_8));
+				synchronized (ItemRepository.class) {
+					petItems = PetCatalog.items(nums, skins);
+					rebuild();
+				}
+			}
+			Polychrome.LOGGER.info("Added {} pets to the item list", petItems.size());
+		} catch (Throwable t) {
+			QuietLog.warnOnce("pets", "Could not add pets to the item list (" + t + ")", null);
+		}
+	}
+
+	private static com.google.gson.JsonObject readPetnums() {
+		Path file = cacheDir().resolve("petnums.json");
+		try {
+			boolean fresh = Files.exists(file)
+					&& System.currentTimeMillis() - Files.getLastModifiedTime(file).toMillis() < PETS_MAX_AGE_MS;
+			if (!fresh) {
+				HttpClient c = client;
+				if (c != null) {
+					try {
+						HttpResponse<byte[]> r = c.send(HttpRequest.newBuilder(PETNUMS_URI).timeout(Duration.ofSeconds(30))
+								.header("User-Agent", userAgent()).GET().build(), HttpResponse.BodyHandlers.ofByteArray());
+						if (r.statusCode() == 200) {
+							writeAtomically(file, r.body());
+						}
+					} catch (IOException | InterruptedException e) {
+						// fall back to an older copy below
+						if (e instanceof InterruptedException) {
+							Thread.currentThread().interrupt();
+						}
+					}
+				}
+			}
+			if (Files.exists(file)) {
+				return com.google.gson.JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+			}
+		} catch (Exception e) {
+			QuietLog.warnOnce("petnums", "Could not read the pet list (" + e + ")", null);
+		}
+		return null;
+	}
+
+	private static java.util.Map<String, String> readSkins(Path file) {
+		java.util.Map<String, String> out = new java.util.HashMap<>();
+		try {
+			if (Files.exists(file)
+					&& System.currentTimeMillis() - Files.getLastModifiedTime(file).toMillis() < SKINS_MAX_AGE_MS) {
+				for (var e : com.google.gson.JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8))
+						.getAsJsonObject().entrySet()) {
+					out.put(e.getKey(), e.getValue().getAsString());
+				}
+			}
+		} catch (Exception e) {
+			out.clear(); // broken file: fetch again
+		}
+		return out;
+	}
+
+	/** The head texture of one pet from its NEU file; "" when there is none (so it isn't asked again), null on network trouble. */
+	private static String fetchSkin(String id) {
+		HttpClient c = client;
+		String file = neuFileName(id);
+		if (c == null || file == null) {
+			return null;
+		}
+		try {
+			HttpResponse<String> r = c.send(HttpRequest.newBuilder(URI.create(NEU_URL + file + ".json"))
+					.timeout(Duration.ofSeconds(20)).header("User-Agent", userAgent()).GET().build(),
+					HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+			if (r.statusCode() == 200) {
+				var o = com.google.gson.JsonParser.parseString(r.body()).getAsJsonObject();
+				String skin = o.has("nbttag") ? PetCatalog.skinFromNbt(o.get("nbttag").getAsString()) : null;
+				return skin == null ? "" : skin;
+			}
+			return r.statusCode() == 404 ? "" : null;
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		} catch (Exception e) {
+			// network trouble or a file we can't read
+		}
+		return null;
 	}
 
 	// ---- NEU item files (recipes) ----

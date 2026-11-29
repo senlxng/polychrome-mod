@@ -10,6 +10,7 @@
 		"LivingEntityRendererMixin",
 		"LivingEntitySwingMixin",
 		"MouseHandlerMixin",
+		"MultiPlayerGameModeMixin",
 		"WeatherEffectRendererMixin"
 	],
 	"injectors": {

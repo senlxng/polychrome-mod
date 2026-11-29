@@ -53,6 +53,21 @@ class QuestTrackerTest {
 	}
 
 	@Test
+	void progressChangesDoNotListEveryStep() {
+		QuestTracker t = new QuestTracker();
+		t.update("Kill Endermen 0/5", "", "", 0);
+		t.update("Kill Endermen 1/5", "", "", 1000);
+		t.update("Kill Endermen (2/5)", "", "", 2000);
+		List<String> lines = t.lines(3000);
+		assertEquals(List.of("Quests", "» Kill Endermen (2/5)"), lines);
+		t.update("Kill Endermen 5/5", "", "", 4000);
+		t.update("Talk to the Banker", "", "", 5000);
+		assertEquals(List.of("Quests", "» Talk to the Banker", "✔ Kill Endermen 5/5"), t.lines(6000));
+		t.onChat("OBJECTIVE COMPLETE\nKill Endermen", 6500);
+		assertEquals(1, t.lines(7000).stream().filter(l -> l.startsWith("✔")).count());
+	}
+
+	@Test
 	void chatMessages() {
 		QuestTracker t = new QuestTracker();
 		t.onChat("§6§l  OBJECTIVE COMPLETE\n§f  Talk to the Banker", 0);
