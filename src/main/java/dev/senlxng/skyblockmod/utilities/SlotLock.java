@@ -104,20 +104,19 @@ public final class SlotLock {
 		return false;
 	}
 
-	/** Every tick with no screen open: the drop key does nothing while the held slot is locked. */
-	public static void tick(Minecraft mc) {
-		if (!enabled || mask == 0 || mc.player == null || mc.gui.screen() != null) {
-			return;
+	/**
+	 * Asked by the drop mixin (Q / Ctrl+Q with no screen open) before the held item is dropped.
+	 * True = stop it. The mixin runs while the game reads its keys, before any tick listener.
+	 */
+	public static boolean blocksDrop(Player player) {
+		if (!enabled || mask == 0 || player == null) {
+			return false;
 		}
-		if (locked(mc.player.getInventory().getSelectedSlot())) {
-			boolean pressed = false;
-			while (mc.options.keyDrop.consumeClick()) {
-				pressed = true;
-			}
-			if (pressed) {
-				notice("Slot locked: the item can't be dropped");
-			}
+		boolean block = SlotLockRules.blocksDrop(mask, player.getInventory().getSelectedSlot());
+		if (block) {
+			notice("Slot locked: the item can't be dropped");
 		}
+		return block;
 	}
 
 	private static void notice(String text) {

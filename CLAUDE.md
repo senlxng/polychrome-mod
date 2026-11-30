@@ -67,7 +67,7 @@ revert (latest: the Fast Travel Map, 2026-11-19, reverted after the first live l
   Only client-received data + public APIs. Sending chat/commands only on a key press, a click or a command.
 - Performance first: no allocations in tick/render hot paths, network off-thread, cache
   everything, throttle scans. Disabled modules have no listeners.
-- Prefer Fabric API events. 9 mixins (0.5.10: + MultiPlayerGameMode.handleContainerInput HEAD for the Slot Locker; 0.5.5: + WeatherEffectRenderer.extractRenderState TAIL for Hide Snow;
+- Prefer Fabric API events. 10 mixins (0.5.10: + LocalPlayer.drop HEAD for the Slot Locker drop key, + MultiPlayerGameMode.handleContainerInput HEAD for the Slot Locker; 0.5.5: + WeatherEffectRenderer.extractRenderState TAIL for Hide Snow;
   the particle mixin also has a HEAD cancel for snow particles): lightmap + living entity renderer (End Visuals,
   Fullbright), camera FOV + mouse (Zoom), ClientPacketListener.handleParticleEvent TAIL (Diana
   spade trail + Powder Mining chest particles; one boolean check each when not listening), LivingEntity.getCurrentSwingDuration (Reduce
@@ -179,7 +179,7 @@ Minecraft jar: `.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged
   fake tab), `price/ItemValue`, `hud/BarBoxElement`, `ui/Alerts`. Modules in Category.GARDEN:
   FarmingTracker, Pests, Visitors, Composter, Jacob, FarmingFortune.
 - 0.5.10: `utilities/SlotLockRules` (pure) + `SlotLock` + SlotLockModule (L over a slot), `mixin/MultiPlayerGameModeMixin`
-  (9 mixins now), `itemlist/PetCatalog` + `ItemRepository.loadPets` (NEU petnums, own thread), `GlaciteGrid` open-tunnel cells.
+  (10 mixins now), `itemlist/PetCatalog` + `ItemRepository.loadPets` (NEU petnums, own thread), `GlaciteGrid` open-tunnel cells.
 - 0.5.9: `ui/TooltipNow` (draw a tooltip now on a new stratum: panels drawn in afterExtract cover the queued one),
   `TooltipWindow` scrolls any tooltip down to one line.
 - 0.5.8: `forge/RecipeTree` (pure), ForgeHelperView rewrite (resizable panels, icon tabs, bookmarks, recipe/tree),

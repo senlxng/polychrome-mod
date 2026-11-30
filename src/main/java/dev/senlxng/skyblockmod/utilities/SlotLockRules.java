@@ -32,6 +32,11 @@ public final class SlotLockRules {
 		return mask & ((1L << SLOTS) - 1);
 	}
 
+	/** The drop key with no screen open drops the held (selected hotbar) slot: stop it if that is locked. */
+	public static boolean blocksDrop(long mask, int selectedHotbarSlot) {
+		return isLocked(mask, selectedHotbarSlot);
+	}
+
 	/**
 	 * Should this container click be stopped? {@code inventorySlot} says the clicked slot is one of
 	 * the player's own inventory slots and {@code containerSlot} is its inventory number. For SWAP

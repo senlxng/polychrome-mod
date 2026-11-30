@@ -80,7 +80,6 @@ public final class SlotLockModule extends Module implements ScreenListener, Tick
 	@Override
 	public void onTick(Minecraft mc) {
 		SlotLock.messages = messages.get();
-		SlotLock.tick(mc);
 	}
 
 	// ------------------------------------------------------------------ inventory screens

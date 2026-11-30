@@ -9,6 +9,7 @@
 		"LightmapExtractorMixin",
 		"LivingEntityRendererMixin",
 		"LivingEntitySwingMixin",
+		"LocalPlayerMixin",
 		"MouseHandlerMixin",
 		"MultiPlayerGameModeMixin",
 		"WeatherEffectRendererMixin"

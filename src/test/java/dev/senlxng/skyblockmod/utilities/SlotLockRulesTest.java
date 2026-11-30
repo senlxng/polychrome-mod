@@ -56,6 +56,14 @@ class SlotLockRulesTest {
 	}
 
 	@Test
+	void dropKeyIsBlockedOnlyForTheLockedHeldSlot() {
+		long m = toggle(0, 3);
+		assertTrue(SlotLockRules.blocksDrop(m, 3), "Q on the locked held slot");
+		assertFalse(SlotLockRules.blocksDrop(m, 4));
+		assertFalse(SlotLockRules.blocksDrop(0, 3), "nothing locked");
+	}
+
+	@Test
 	void draggingAndCloningAreLeftAlone() {
 		long m = toggle(0, 7);
 		assertFalse(blocksClick(m, true, 7, QUICK_CRAFT, 0));
