@@ -100,8 +100,10 @@ export JAVA_HOME="$HOME/Library/Application Support/horizon-launcher/minecraft/r
 - Shader test: `run/shaderpacks/ComplementaryReimagined_r5.9.3.zip`; turn on by setting
   `shaderPack=ComplementaryReimagined_r5.9.3.zip` in `run/config/iris.properties` (currently
   empty = off), then run with `-Pcompat`.
-- Install for the user: copy the jar to
-  `~/Library/Application Support/horizon/instances/polychrome/mods/` (overwrite same name).
+- Install for the user: `tools/install.sh` (hakeroni + polychrome; or name the instances). It skips
+  an instance whose game is running: ask the user to close the game, then run it again. Never `cp`
+  over the jar: overwriting it under a running game crashed it twice (2026-11-29 and 11-30,
+  "ZipFile invalid LOC header" when a class was first used).
 - Long runs: redirect output to a log in the scratchpad and grep it (don't stream the game log).
 
 ## Versions
