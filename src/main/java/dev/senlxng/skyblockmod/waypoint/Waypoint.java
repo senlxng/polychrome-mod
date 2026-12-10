@@ -13,6 +13,8 @@ public final class Waypoint {
 	public final long expiresAt;
 	/** Only the name and distance (no box, no beam): for big areas, like a commission's zone. */
 	public final boolean textOnly;
+	/** Not an exact block but "around here": a flat 3x3 outline on the ground instead of a block. */
+	public final boolean area;
 
 	public Waypoint(String name, String source, double x, double y, double z, int color, long expiresAt) {
 		this(name, source, x, y, z, color, expiresAt, false);
@@ -20,7 +22,13 @@ public final class Waypoint {
 
 	public Waypoint(String name, String source, double x, double y, double z, int color, long expiresAt,
 			boolean textOnly) {
+		this(name, source, x, y, z, color, expiresAt, textOnly, false);
+	}
+
+	public Waypoint(String name, String source, double x, double y, double z, int color, long expiresAt,
+			boolean textOnly, boolean area) {
 		this.textOnly = textOnly;
+		this.area = area;
 		this.name = name;
 		this.source = source;
 		this.x = x;

@@ -1,6 +1,5 @@
 package dev.senlxng.skyblockmod.module.impl;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.senlxng.skyblockmod.module.Category;
 import dev.senlxng.skyblockmod.module.Module;
 import dev.senlxng.skyblockmod.module.listener.TickListener;
@@ -46,7 +45,7 @@ public final class FullbrightModule extends Module implements TickListener {
 	@Override
 	public void onTick(Minecraft mc) {
 		if (toggleKey.isBound()) {
-			boolean down = mc.gui.screen() == null && InputConstants.isKeyDown(mc.getWindow(), toggleKey.get());
+			boolean down = mc.gui.screen() == null && toggleKey.isDown(mc.getWindow());
 			if (down && !keyWasDown) {
 				active.set(!active.get());
 				if (mc.player != null) {

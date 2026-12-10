@@ -99,7 +99,14 @@ public class TextBoxElement extends HudElement {
 		g.fill(0, 0, w, h, backgroundAlpha << 24);
 		g.fill(0, 0, 2, h, accent);
 		for (int i = 0; i < n; i++) {
-			g.text(font, src[i], PAD, PAD + i * LINE_H, i == 0 ? Theme.TEXT : Theme.TEXT_DIM, true);
+			if (preview || !drawLine(g, font, i, PAD, PAD + i * LINE_H)) {
+				g.text(font, src[i], PAD, PAD + i * LINE_H, i == 0 ? Theme.TEXT : Theme.TEXT_DIM, true);
+			}
 		}
+	}
+
+	/** A subclass may draw line i itself (e.g. animated); return true if it did. */
+	protected boolean drawLine(GuiGraphicsExtractor g, Font font, int line, int x, int y) {
+		return false;
 	}
 }

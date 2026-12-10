@@ -14,6 +14,7 @@ import dev.senlxng.skyblockmod.module.setting.ColorSetting;
 import dev.senlxng.skyblockmod.module.setting.KeySetting;
 import dev.senlxng.skyblockmod.module.setting.NumberSetting;
 import dev.senlxng.skyblockmod.npc.NpcLocations;
+import dev.senlxng.skyblockmod.party.PartyActivity;
 import dev.senlxng.skyblockmod.render.WorldShapes;
 import dev.senlxng.skyblockmod.skyblock.Island;
 import dev.senlxng.skyblockmod.skyblock.TextUtil;
@@ -124,7 +125,7 @@ public final class WaypointsModule extends Module implements TickListener, World
 			return;
 		}
 		String line = TextUtil.clean(message.getString());
-		if (inquisitor.get() && line.contains("You dug out a Minos Inquisitor") && !PartyAlertsModule.offersDianaShare()) {
+		if (inquisitor.get() && "Minos Inquisitor".equals(PartyActivity.dugOut(line)) && !PartyAlertsModule.offersDianaShare()) {
 			offerInquisitorShare(); // Party Alerts (0.5.1) offers it for every Diana mob when it's on
 		}
 		if (!shared.get() || !SharedCoords.parse(line, !sharedAnyChat.get(), parsed)) {
@@ -179,7 +180,7 @@ public final class WaypointsModule extends Module implements TickListener, World
 	@Override
 	public void onTick(Minecraft mc) {
 		boolean down = shareKey.isBound() && mc.gui.screen() == null
-				&& InputConstants.isKeyDown(mc.getWindow(), shareKey.get());
+				&& shareKey.isDown(mc.getWindow());
 		if (down && !keyWasDown) {
 			shareMySpot(mc, "");
 		}
@@ -218,7 +219,7 @@ public final class WaypointsModule extends Module implements TickListener, World
 					break;
 				}
 				if (e.waypoint && e.island.equalsIgnoreCase(island)) {
-					n = put(n, me, maxSq, e.name, e.x, e.y, e.z, savedColor.get(), 0, now, false);
+					n = put(n, me, maxSq, e.name, e.x, e.y, e.z, savedColor.get(), 0, now, false, false);
 				}
 			}
 		}
@@ -226,7 +227,7 @@ public final class WaypointsModule extends Module implements TickListener, World
 			if (n >= MAX_SHOWN) {
 				break;
 			}
-			n = put(n, me, maxSq, w.name, w.x, w.y, w.z, w.color, w.expiresAt, now, w.textOnly);
+			n = put(n, me, maxSq, w.name, w.x, w.y, w.z, w.color, w.expiresAt, now, w.textOnly, w.area);
 		}
 		for (int i = n; i < shown; i++) {
 			text[i] = null;
@@ -235,7 +236,7 @@ public final class WaypointsModule extends Module implements TickListener, World
 	}
 
 	private int put(int n, Vec3 me, double maxSq, String name, double x, double y, double z, int color,
-			long expiresAt, long now, boolean onlyText) {
+			long expiresAt, long now, boolean onlyText, boolean area) {
 		// Saved spots are where you stood (feet); mark the block under them
 		double bx = Math.floor(x);
 		double by = Math.floor(y) - 1;
@@ -248,6 +249,7 @@ public final class WaypointsModule extends Module implements TickListener, World
 		textColor[n] = onlyText ? color | 0xFF000000 : 0xFFFFFFFF;
 		WorldShapes.Marker m = markers[n];
 		m.color = color | 0xFF000000;
+		m.area = area;
 		m.beamHeight = beam.get() ? (float) beamHeight.get() : 0;
 		wx[n] = bx;
 		wy[n] = by;

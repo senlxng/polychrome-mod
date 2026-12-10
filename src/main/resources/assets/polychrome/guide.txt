@@ -46,16 +46,22 @@ Some Hypixel items have descriptions taller than the screen. Polychrome shows as
 - Item Prices adds bazaar, lowest BIN and average prices to tooltips. Hold Shift on a stack to see the price for the whole stack.
 - Item Info shows stats, enchants and what's missing in a short form.
 - Item Finder: /polychrome find <words> highlights matching items in menus. /polychrome find alone stops.
-- Storage: open your ender chest and backpacks once, then /polychrome storage shows them all, and /polychrome storage <words> tells you where an item is.
+- Storage: open your ender chest and backpacks once, then /polychrome storage (or its Open key) shows them all side by side, and /polychrome storage <words> tells you where an item is. An open ender chest page, backpack or the Storage menu shows all your pages on one big screen: use the open one as usual, click another page to open it, search at the top. "Normal view" (top-left) goes back to the plain menu.
+- No Fire Overlay: no flames over your screen while you burn (Visuals).
+- Dark Menus (Visuals) makes every chest and inventory menu dark. GUI Scale (General) allows half steps like 2.5.
+- Chat Copy: open chat (T) and click the small ⧉ beside a message to copy its text.
+- Updates: when a newer Polychrome is built, chat says so with [Update] (or /polychrome update). Click it, then quit and press Play.
+- Spam: click the ✖ beside a message to hide it and every message like it (only the numbers differ). [Undo] or /polychrome filter undo brings it back. General > Chat > Hide repeats hides the exact same message shown again soon after.
+- Keys: in the menu, click a key box, hold one to three keys together (like Shift + G), then let go.
 
 # Mining
 - Commissions box: progress as percent or as a count (setting "Show progress as"), how far each area is with an arrow, the area's name floating where it is, and how many you've done with a per-hour rate.
 - Mining Events: which event is on and its time left. You get one small note per lobby, only when you're not already in the event's area.
-- Pickaxe: ability cooldown, the "on cooldown" chat spam hidden, a small note a few seconds before it's ready.
+- Pickaxe: ability cooldown, the "on cooldown" chat spam hidden, a small note a few seconds before it's ready, a faint bar right of the crosshair.
 - Pickobulus Preview: sneak with the ability ready to see the blocks it would break.
 - Etherwarp Preview: sneak holding an AOTV/AOTE with Etherwarp to see where you'd land (red = no room).
 - Dwarven Carpets: carpets near ores glow red so you don't mine into them.
-- Powder Mining: boxes around the particles on treasure chests, and an alert when a Worm spawns.
+- Powder Mining: boxes around the particles on treasure chests, a "Worm" title ("Scatha!" under it for a Scatha), the worm spawn cooldown and last worm, and a faint bar left of the crosshair.
 - Crystal Hollows: places you walk into are saved as waypoints for this lobby.
 
 # Slayer and combat
@@ -72,31 +78,35 @@ Some Hypixel items have descriptions taller than the screen. Polychrome shows as
 
 # Party
 - /polychrome party opens the Party Menu: members, leader, and one-click /p commands. One click = one command, nothing automatic.
-- Party Alerts shows what your party shares (Diana mobs, drops). Party Highlights marks party members (depth-tested unless you turn on the risky "through walls" setting).
+- Party Alerts shows what your party shares (Diana mobs, drops). Auto-share rare finds is off: if you turn it on, your rare Diana mobs are sent to party chat by themselves, at your own risk (Hypixel doesn't clearly allow it). Party Highlights marks party members (depth-tested unless you turn on the risky "through walls" setting).
 
 # Other islands
 - Garden: farming rates, pests, visitors, composter and Jacob's contests.
 - Dungeons: map, splits, puzzles, teammates' stats, chest profit.
 - Fishing: sea creatures, trophy fish, bobber timer, hotspots.
 - Events: event calendar, mayor perks (/polychrome mayor), Diana helper, Rift and Kuudra boxes.
+- Diana: in the Hub, use your spade once. A white beam with a flat square is a guess. Hold the spade near a burrow to mark its exact block: green start, red mob, gold treasure. The box shows where to go next.
 - Economy: craft flips (/polychrome flips), AH snipe watch list (notify only), net worth, minions.
 - Forge Helper: open the Forge (or /polychrome forge) to see what is most profitable to forge from raw materials. HOTM Powder: open /hotm to see powder spent and left to max.
+- AH Same as Last (Economy): when you set an auction's price, click "Same as last" above Done to type the price you used last, or "Last Biohazard" for the last price of the same set. Then press Done yourself.
 - Calculator: type a sum like 64*5 in any search box or Hypixel sign; end it with = to use the answer.
 - Mining Routes: look at a block and press N to add it to your route (numbers, lines, next point in green). /polychrome route save <name>, load, list, export/import.
-- Glacite: Hide Snow (Visuals), Glacite Map (HUD map of ores/gems in the Base Camp and tunnels), Commission Blocks (outlines the ore your commissions need).
-- Glacite Map: a small map on your screen (move it with /polychrome hud). It starts empty and fills in as you walk: ores and gems you look at get a coloured dot, tunnels you walked get dark grey. It is saved, so it is still there next time.
+- Routes menu: /polychrome routes. Built-in Mineshaft and Glacite Tunnels routes; in a Mineshaft the right one loads by itself. Import Skyblocker / Skytils codes from the clipboard.
+- Mining Mode (Mining): Hard Stone becomes one flat grey and every gemstone one flat colour of its own, so gems stand out. Set a Toggle key in its settings to flip it on and off. Pick the Hard Stone colour there too.
+- Glacite: Hide Snow (Visuals), Commission Blocks (outlines the ore your commissions need).
 - Slot Locker (Utilities): in your inventory, point at a slot and press L. A padlock appears and that item can't be dropped (Q), moved, shift-clicked or swapped. Press L again to unlock.
+- Rule Hotkeys (Utilities): /polychrome hotkeys. Make your own keys from blocks like Scratch: "when key G is pressed, if on island Dwarven Mines and holding drill, send command /warp forge, else send /warp hub". Click "is" to make a block "not", click "and" to make it "or", ▾ to change a block, + to add one. Any /command works. The glowing block is what the key does right now.
 - Raw Craft Cost (Items): hover an item with a recipe to see what it costs from raw materials; Shift lists them.
 
 # Commands
 - /polychrome menu, /polychrome hud, /polychrome guide
-- /polychrome party, /polychrome storage [words], /polychrome session
+- /polychrome party, /polychrome storage [words], /polychrome session, /polychrome hotkeys
 - /polychrome waypoint add|remove <name>, /polychrome share [note]
 - /polychrome find [words], /polychrome drops, /polychrome networth, /polychrome flips
 - /polychrome events, /polychrome mayor, /polychrome pets, /polychrome fishing
 - /polychrome slayer reset [all], /polychrome ch add <name>
 - /polychrome apikey <key>: your own Hypixel API key, for dungeon stats. It stays on your computer.
-- /polychrome capture: if something reads wrong, run this at that moment and send the file. It saves what Polychrome sees to config/polychrome/captures.
+- /polychrome capture: if something reads wrong, run this at that moment and send the file. It saves what Polychrome sees to config/polychrome/captures. For Diana: keep the spade on your hotbar, use it, wait 3 seconds, then run it (it includes the last particles).
 - /polychrome status: which kinds of Hypixel text were recognised so far.
 
 == SkyBlock guide

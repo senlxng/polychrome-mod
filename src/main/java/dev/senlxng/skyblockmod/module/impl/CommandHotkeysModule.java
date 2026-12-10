@@ -1,6 +1,5 @@
 package dev.senlxng.skyblockmod.module.impl;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.senlxng.skyblockmod.module.Category;
 import dev.senlxng.skyblockmod.module.Module;
 import dev.senlxng.skyblockmod.module.listener.TickListener;
@@ -61,7 +60,7 @@ public final class CommandHotkeysModule extends Module implements TickListener {
 			if (!keys[i].isBound()) {
 				continue;
 			}
-			boolean down = canSend && InputConstants.isKeyDown(mc.getWindow(), keys[i].get());
+			boolean down = canSend && keys[i].isDown(mc.getWindow());
 			if (down && !wasDown[i]) {
 				send(mc, i);
 			}

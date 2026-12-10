@@ -1,6 +1,5 @@
 package dev.senlxng.skyblockmod.module.impl;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.senlxng.skyblockmod.hud.TextBoxElement;
 import dev.senlxng.skyblockmod.mining.MiningState;
 import dev.senlxng.skyblockmod.mining.MiningTab;
@@ -57,7 +56,7 @@ public final class PowderModule extends Module implements TickListener {
 	@Override
 	public void onTick(Minecraft mc) {
 		MiningState.tick();
-		boolean down = resetKey.isBound() && mc.gui.screen() == null && InputConstants.isKeyDown(mc.getWindow(), resetKey.get());
+		boolean down = resetKey.isBound() && mc.gui.screen() == null && resetKey.isDown(mc.getWindow());
 		if (down && !keyWasDown) {
 			reset();
 		}

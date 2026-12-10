@@ -1,7 +1,6 @@
 package dev.senlxng.skyblockmod.module.impl;
 
 import com.google.gson.JsonObject;
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.senlxng.skyblockmod.config.ConfigManager;
 import dev.senlxng.skyblockmod.hud.TextBoxElement;
 import dev.senlxng.skyblockmod.module.Category;
@@ -112,7 +111,7 @@ public final class SlayerTrackerModule extends Module implements TickListener, M
 	@Override
 	public void onTick(Minecraft mc) {
 		if (resetKey.isBound()) {
-			boolean down = mc.gui.screen() == null && InputConstants.isKeyDown(mc.getWindow(), resetKey.get());
+			boolean down = mc.gui.screen() == null && resetKey.isDown(mc.getWindow());
 			if (down && !keyWasDown) {
 				resetSession(mc);
 			}

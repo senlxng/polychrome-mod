@@ -100,6 +100,10 @@ public final class ItemListOverlay {
 	private int x1;
 	private int gridX;
 	private int cols;
+	/** Grid cell size in pixels: 18 at Icon Scale 1. */
+	private int slot = SLOT;
+	/** Visibility modes: is the grid open right now (sticky for the right-edge mode). */
+	private boolean open = true;
 	private int rows;
 	private int maxCols;
 	private boolean fits;
@@ -187,26 +191,47 @@ public final class ItemListOverlay {
 	public static net.minecraft.client.gui.screens.Screen hiddenOn;
 
 	private boolean shown() {
+		return module.isEnabled() && module.listVisible() && fits && screen != hiddenOn && open;
+	}
+
+	/** Shown before the visibility mode is applied (the search box may still show). */
+	private boolean allowed() {
 		return module.isEnabled() && module.listVisible() && fits && screen != hiddenOn;
+	}
+
+	/** Visibility modes: 0 always, 1 only while searching, 2 right screen edge reveals it. */
+	private void updateOpen(int mx) {
+		switch (module.visibilityMode()) {
+			case 1 -> open = search.isFocused() || !query.isEmpty();
+			case 2 -> {
+				if (mx >= screen.width - 6) {
+					open = true;
+				} else if (mx < x0 - 12 && !search.isFocused() && !dragging) {
+					open = false;
+				}
+			}
+			default -> open = true;
+		}
 	}
 
 	private void layout() {
 		int imageWidth = dev.senlxng.skyblockmod.ui.ContainerAccess.imageWidth(screen);
 		int leftPos = dev.senlxng.skyblockmod.ui.ContainerAccess.leftPos(screen);
 		int left = leftPos + imageWidth + 8; // never further left than this: don't cover the inventory
+		slot = Math.max(SLOT, (int) Math.round(SLOT * module.iconScale()));
 		x1 = screen.width - PAD;
-		maxCols = Math.max(0, (x1 - left) / SLOT);
+		maxCols = Math.max(0, (x1 - left) / slot);
 		int want = dragging ? dragCols : module.widthColumns();
 		cols = Math.min(Math.max(want, ItemListModule.MIN_COLUMNS), maxCols);
-		rows = Math.max(0, (screen.height - PAD - GRID_Y) / SLOT);
+		rows = Math.max(0, (screen.height - PAD - GRID_Y) / slot);
 		fits = cols >= MIN_COLS && rows >= 2;
-		x0 = x1 - cols * SLOT;
+		x0 = x1 - cols * slot;
 		int w = x1 - x0;
 		gridX = x0;
 		search.setX(x0);
 		search.setY(PAD);
 		search.setWidth(Math.max(20, w));
-		search.visible = shown();
+		search.visible = shown() || (allowed() && module.visibilityMode() == 1);
 	}
 
 	private void onSearch(String text) {
@@ -252,6 +277,8 @@ public final class ItemListOverlay {
 			setSearchFocus(false);
 		}
 		layout();
+		updateOpen(mx);
+		search.visible = shown() || (allowed() && module.visibilityMode() == 1);
 		lastMx = mx;
 		lastMy = my;
 		hoveredListId = null;
@@ -331,31 +358,40 @@ public final class ItemListOverlay {
 					break;
 				}
 				int index = results[i];
-				int x = gridX + c * SLOT;
-				int y = GRID_Y + r * SLOT;
+				int x = gridX + c * slot;
+				int y = GRID_Y + r * slot;
 				if (rarityBg) {
 					SkyItem it = db.get(index);
 					if (!it.tier.isEmpty()) {
-						g.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, (Rarity.color(it.tier) & 0xFFFFFF) | 0x30000000);
+						g.fill(x + 1, y + 1, x + slot - 1, y + slot - 1, (Rarity.color(it.tier) & 0xFFFFFF) | 0x30000000);
 					}
 				}
 				ItemStack stack = ItemStacks.get(db, index);
 				boolean hov = testHoverSlot >= 0 ? r * cols + c == testHoverSlot
-						: !dragging && mx >= x && mx < x + SLOT && my >= y && my < y + SLOT;
+						: !dragging && mx >= x && mx < x + slot && my >= y && my < y + slot;
 				if (hov) {
-					g.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, 0x60FFFFFF);
+					g.fill(x + 1, y + 1, x + slot - 1, y + slot - 1, 0x60FFFFFF);
 					hovered = db.get(index).id;
 					if (testHoverSlot >= 0) {
-						tipX = x + SLOT / 2;
-						tipY = y + SLOT / 2;
+						tipX = x + slot / 2;
+						tipY = y + slot / 2;
 					}
 				}
-				g.item(stack, x + 1, y + 1);
+				if (slot == SLOT) {
+					g.item(stack, x + 1, y + 1);
+				} else {
+					float sc = (slot - 2) / 16f;
+					g.pose().pushMatrix();
+					g.pose().translate(x + 1, y + 1);
+					g.pose().scale(sc, sc);
+					g.item(stack, 0, 0);
+					g.pose().popMatrix();
+				}
 			}
 		}
 		// Scroll bar
 		if (max > 0) {
-			int trackH = rows * SLOT;
+			int trackH = rows * slot;
 			int barH = Math.max(8, trackH * rows / (rows + max));
 			int barY = GRID_Y + (trackH - barH) * scrollRow / max;
 			g.fill(x1 + 1, GRID_Y, x1 + 2, GRID_Y + trackH, 0x30FFFFFF);
@@ -702,7 +738,7 @@ public final class ItemListOverlay {
 			return true;
 		}
 		// The line sits 4 px left of the grid, so the grid starts where the mouse is + 4
-		int c = (int) Math.round((x1 - (e.x() + 4)) / SLOT);
+		int c = (int) Math.round((x1 - (e.x() + 4)) / slot);
 		dragCols = Math.max(ItemListModule.MIN_COLUMNS, Math.min(c, Math.max(ItemListModule.MIN_COLUMNS, maxCols)));
 		return false;
 	}
@@ -724,6 +760,12 @@ public final class ItemListOverlay {
 	/** Returns false when the click was ours (so the container doesn't also handle it). */
 	private boolean allowClick(MouseButtonEvent e) {
 		if (!shown()) {
+			if (search.visible && insideSearch(e.x(), e.y())) {
+				open = true;
+				setSearchFocus(true);
+				search.mouseClicked(e, false);
+				return false;
+			}
 			return true;
 		}
 		double mx = e.x();
@@ -748,8 +790,8 @@ public final class ItemListOverlay {
 			return true;
 		}
 		if (infoId == null) {
-			int c = (int) ((mx - gridX) / SLOT);
-			int r = (int) ((my - GRID_Y) / SLOT);
+			int c = (int) ((mx - gridX) / slot);
+			int r = (int) ((my - GRID_Y) / slot);
 			if (mx >= gridX && my >= GRID_Y && c < cols && r < rows) {
 				int i = (scrollRow + r) * cols + c;
 				if (i < resultCount && e.button() == 0) {

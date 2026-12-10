@@ -116,10 +116,14 @@ public final class WorldShapes {
 		public int color = 0xFFFFFFFF;
 		public float beamHeight = 40f;
 		public boolean box = true;
+		/** "Around here": a flat 3x3 outline on the ground instead of the block's outline. */
+		public boolean area;
 
 		@Override
 		public void render(PoseStack.Pose pose, VertexConsumer vc) {
-			if (box) {
+			if (box && area) {
+				box(pose, vc, color, 2.5f, -1, 1, -1, 2, 1.1f, 2);
+			} else if (box) {
 				box(pose, vc, color, 2.5f, 0, 0, 0, 1, 1, 1);
 			}
 			if (beamHeight > 0) {

@@ -15,7 +15,6 @@ import dev.senlxng.skyblockmod.module.setting.KeySetting;
 import dev.senlxng.skyblockmod.skyblock.SkyblockContext;
 import dev.senlxng.skyblockmod.skyblock.TextUtil;
 import dev.senlxng.skyblockmod.ui.Alerts;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 
@@ -73,7 +72,7 @@ public final class MiningEventsModule extends Module implements TickListener {
 
 	@Override
 	public void onTick(Minecraft mc) {
-		boolean down = shareKey.isBound() && mc.gui.screen() == null && InputConstants.isKeyDown(mc.getWindow(), shareKey.get());
+		boolean down = shareKey.isBound() && mc.gui.screen() == null && shareKey.isDown(mc.getWindow());
 		if (down && !keyWasDown) {
 			share(mc);
 		}

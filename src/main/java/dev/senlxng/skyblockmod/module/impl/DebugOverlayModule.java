@@ -1,6 +1,5 @@
 package dev.senlxng.skyblockmod.module.impl;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.senlxng.skyblockmod.hud.TextBoxElement;
 import dev.senlxng.skyblockmod.module.Category;
 import dev.senlxng.skyblockmod.module.Module;
@@ -75,7 +74,7 @@ public final class DebugOverlayModule extends Module implements TickListener {
 	public void onTick(Minecraft mc) {
 		// Key works only in-world (no screen open), and fires once per press
 		boolean down = resetKey.isBound() && mc.gui.screen() == null
-				&& InputConstants.isKeyDown(mc.getWindow(), resetKey.get());
+				&& resetKey.isDown(mc.getWindow());
 		if (down && !resetKeyWasDown) {
 			ModuleManager.setProfiling(false);
 			ModuleManager.setProfiling(true);

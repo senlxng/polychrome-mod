@@ -171,7 +171,7 @@ public final class ItemStacks {
 	}
 
 	/** "§6§lLEGENDARY" -> styled text. Lore isn't italic purple like vanilla's default. */
-	static Component legacy(String line) {
+	public static Component legacy(String line) {
 		var out = Component.empty().withStyle(Style.EMPTY.withItalic(false).withColor(ChatFormatting.GRAY));
 		for (LegacyText.Run r : LegacyText.parse(line)) {
 			Style st = Style.EMPTY.withBold(r.bold()).withItalic(r.italic()).withUnderlined(r.underlined())

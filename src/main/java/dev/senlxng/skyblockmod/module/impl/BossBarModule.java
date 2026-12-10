@@ -133,10 +133,19 @@ public final class BossBarModule extends Module implements TickListener {
 			return n;
 		}
 		Entity e = mc.level.getEntity(bossTagId);
-		BossTag.Parsed p = e == null || !e.hasCustomName() ? null : BossTag.parse(e.getCustomName().getString());
+		Component tag = e == null ? null : e.getCustomName();
+		if (tag != lastTag) { // the name tag object only changes when the health does: parse it once
+			lastTag = tag;
+			lastParsed = tag == null ? null : BossTag.parse(tag.getString());
+		}
+		BossTag.Parsed p = lastParsed;
 		if (p == null) {
 			bossTagId = -1; // boss died or despawned
 			return n;
+		}
+		if (p.health() <= bossMax && p == shownParsed && numbers.get() == shownNumbers) {
+			hud.set(n, shownLabel, (float) (p.health() / bossMax), color.get(), mc.font);
+			return n + 1;
 		}
 		bossMax = Math.max(bossMax, p.health());
 		dev.senlxng.skyblockmod.debug.Seen.mark(dev.senlxng.skyblockmod.debug.Seen.What.SLAYER_TAG);
@@ -144,9 +153,18 @@ public final class BossBarModule extends Module implements TickListener {
 		if (numbers.get()) {
 			label += "  §f" + TextUtil.formatCompact(p.health()) + "§7 / " + TextUtil.formatCompact(bossMax) + " §c❤";
 		}
+		shownParsed = p;
+		shownNumbers = numbers.get();
+		shownLabel = label;
 		hud.set(n, label, (float) (p.health() / bossMax), color.get(), mc.font);
 		return n + 1;
 	}
+
+	private Component lastTag;
+	private BossTag.Parsed lastParsed;
+	private BossTag.Parsed shownParsed;
+	private boolean shownNumbers;
+	private String shownLabel = "";
 
 	/** Per bar: the name object and whole percent the label was built for, and the label. */
 	private record Label(Component name, int percent, boolean numbers, String text) {

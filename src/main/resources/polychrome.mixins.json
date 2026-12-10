@@ -3,16 +3,23 @@
 	"package": "dev.senlxng.skyblockmod.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"AbstractContainerScreenMixin",
 		"CameraMixin",
 		"ClientPacketListenerMixin",
+		"ContainerLabelsMixin",
+		"ContainerScreenMixin",
 		"GameRendererMixin",
+		"GuiRendererMixin",
 		"LightmapExtractorMixin",
 		"LivingEntityRendererMixin",
 		"LivingEntitySwingMixin",
 		"LocalPlayerMixin",
 		"MouseHandlerMixin",
 		"MultiPlayerGameModeMixin",
-		"WeatherEffectRendererMixin"
+		"ScreenEffectRendererMixin",
+		"SlotAccessor",
+		"WeatherEffectRendererMixin",
+		"WindowMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

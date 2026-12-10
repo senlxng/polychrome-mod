@@ -52,7 +52,7 @@ public final class ZoomModule extends Module implements TickListener {
 	}
 
 	private void copySettings() {
-		Zoom.key = key.get();
+		Zoom.key = key;
 		Zoom.defaultZoom = level.get();
 		Zoom.scrollToChange = scroll.get();
 		Zoom.smooth = smooth.get();

@@ -108,6 +108,20 @@ public final class DwarvenCarpetsModule extends Module implements TickListener, 
 		return testMode || SkyblockContext.island() == Island.DWARVEN_MINES;
 	}
 
+	private boolean redOnly;
+	private Block red;
+	private ClientLevel scanLevel;
+	private final java.util.function.Predicate<BlockState> isCarpet = s -> redOnly ? s.getBlock() == red : s.is(BlockTags.WOOL_CARPETS);
+	private final dev.senlxng.skyblockmod.render.BlockScan.Visitor found = (x, y, z, s) -> {
+		if (scanCount >= MAX) {
+			return false;
+		}
+		if (!nearOres.get() || nearMithrilOrOre(scanLevel, x, y, z)) {
+			scanPos[scanCount++] = BlockPos.asLong(x, y, z);
+		}
+		return true;
+	};
+
 	@Override
 	public void onTick(Minecraft mc) {
 		ClientLevel level = mc.level;
@@ -124,21 +138,14 @@ public final class DwarvenCarpetsModule extends Module implements TickListener, 
 			cz = p.getZ();
 			r = (int) Math.round(range.get());
 		}
-		boolean redOnly = which.index() == 1;
-		Block red = Blocks.CARPET.red();
+		redOnly = which.index() == 1;
+		red = Blocks.CARPET.red();
+		scanLevel = level;
 		int side = r * 2 + 1;
 		int dy = Math.min(r, MAX_DY);
 		for (int k = 0; k < SLICES_PER_TICK && sliceX < side; k++, sliceX++) {
 			int x = cx - r + sliceX;
-			for (int y = cy - dy; y <= cy + dy; y++) {
-				for (int z = cz - r; z <= cz + r && scanCount < MAX; z++) {
-					BlockState s = level.getBlockState(pos.set(x, y, z));
-					if ((redOnly ? s.getBlock() == red : s.is(BlockTags.WOOL_CARPETS))
-							&& (!nearOres.get() || nearMithrilOrOre(level, x, y, z))) {
-						scanPos[scanCount++] = pos.asLong();
-					}
-				}
-			}
+			dev.senlxng.skyblockmod.render.BlockScan.slice(level, x, cy - dy, cy + dy, cz - r, cz + r, isCarpet, found);
 		}
 		if (sliceX >= side) {
 			long[] t = drawPos; // sweep done: draw it, reuse the old array for the next sweep

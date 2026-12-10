@@ -48,6 +48,14 @@ public final class ContainerAccess {
 		return TOP_POS != null ? (int) TOP_POS.get(s) : (s.height - imageHeight(s)) / 2;
 	}
 
+	/** Moves the whole menu (the big storage view puts it at 0, 0 so slot positions are screen positions). */
+	public static void setPos(AbstractContainerScreen<?> s, int left, int top) {
+		if (LEFT_POS != null && TOP_POS != null) {
+			LEFT_POS.set(s, left);
+			TOP_POS.set(s, top);
+		}
+	}
+
 	/** The slot under the mouse (updated while the screen draws), or null. */
 	public static Slot hoveredSlot(AbstractContainerScreen<?> s) {
 		return HOVERED != null ? (Slot) HOVERED.get(s) : null;

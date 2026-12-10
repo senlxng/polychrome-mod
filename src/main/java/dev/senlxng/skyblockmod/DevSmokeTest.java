@@ -19,11 +19,12 @@ import dev.senlxng.skyblockmod.module.impl.EggHuntModule;
 import dev.senlxng.skyblockmod.module.impl.CraftFlipModule;
 import dev.senlxng.skyblockmod.module.impl.RawCraftCostModule;
 import dev.senlxng.skyblockmod.module.impl.CommissionBlocksModule;
-import dev.senlxng.skyblockmod.module.impl.GlaciteMapModule;
 import dev.senlxng.skyblockmod.module.impl.MiningRoutesModule;
+import dev.senlxng.skyblockmod.module.impl.HotkeyRulesModule;
 import dev.senlxng.skyblockmod.module.impl.HotmModule;
 import dev.senlxng.skyblockmod.module.impl.ForgeHelperModule;
 import dev.senlxng.skyblockmod.module.impl.HideSnowModule;
+import dev.senlxng.skyblockmod.module.impl.MiningModeModule;
 import dev.senlxng.skyblockmod.module.impl.SnipesModule;
 import dev.senlxng.skyblockmod.module.impl.NetWorthModule;
 import dev.senlxng.skyblockmod.module.impl.MinionModule;
@@ -845,7 +846,7 @@ final class DevSmokeTest {
 				chat.setTimestampsForTest(1);
 				String stamped = ModuleManager.formatGameMessage(Component.literal("hello"), false).getString();
 				chat.setTimestampsForTest(0);
-				boolean okChat = hidZero && keptTen && hidCustom && keptAfter && stamped.matches("\\[\\d\\d:\\d\\d\\] hello");
+				boolean okChat = hidZero && keptTen && hidCustom && keptAfter && stamped.matches("\\[\\d\\d:\\d\\d\\] hello( ⧉ ✖)?");
 				Polychrome.LOGGER.info("[smoketest] chat filters {}: 0-interest hidden={}, 10 kept={}, own rule hid={}, removed={}, timestamp='{}'",
 						okChat ? "PASS" : "FAIL", hidZero, keptTen, hidCustom, keptAfter, stamped);
 			}
@@ -1556,39 +1557,58 @@ final class DevSmokeTest {
 				dev.senlxng.skyblockmod.events.ElectionService.setForTest(dev.senlxng.skyblockmod.events.Election.parse(
 						"{\"mayor\":{\"name\":\"Marina\",\"perks\":[{\"name\":\"Fishing Festival\",\"description\":\"x\"}],"
 								+ "\"minister\":{\"name\":\"Finnegan\",\"perk\":{\"name\":\"Pelt-pocalypse\",\"description\":\"y\"}}}}"));
-				// Diana: stand here, the trail goes +x
-				DianaModule dm = (DianaModule) ModuleManager.byId("diana");
-				dm.setTestMode(true);
-				dianaX = Math.floor(mc.player.getX()) + 0.5;
-				dianaY = mc.player.getY();
-				dianaZ = Math.floor(mc.player.getZ()) + 0.5;
-				dm.start(dianaX, dianaY, dianaZ);
-				for (int i = 2; i <= 8; i++) {
-					mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT,
-							"particle minecraft:dripping_lava %.1f %.1f %.1f 0 0 0 0 1 force", dianaX + i, dianaY + 1, dianaZ));
+				// Diana: a spade in hand; grass where the trail will end and for a burrow of each type
+				((DianaModule) ModuleManager.byId("diana")).setTestMode(true);
+				dianaX = mc.player.getBlockX();
+				dianaY = mc.player.getBlockY();
+				dianaZ = mc.player.getBlockZ();
+				dianaSlot = mc.player.getInventory().getSelectedSlot();
+				mc.player.getInventory().setSelectedSlot(7);
+				mc.player.connection.sendCommand("item replace entity @s hotbar.7 with golden_shovel[custom_data={id:\"DEIFIC_SPADE\"}]");
+				for (int[] d : new int[][] {{20, 6}, {3, 0}, {3, 2}, {3, 4}}) {
+					String at = (int) (dianaX + d[0]) + " ";
+					mc.player.connection.sendCommand("setblock " + at + (int) (dianaY - 1) + " " + (int) (dianaZ + d[1]) + " grass_block");
+					mc.player.connection.sendCommand("setblock " + at + (int) dianaY + " " + (int) (dianaZ + d[1]) + " air");
 				}
 				EggHuntModule eh = (EggHuntModule) ModuleManager.byId("egg_hunt");
 				eh.found(SkyblockContext.islandName(), dianaX + 3, dianaY, dianaZ + 3);
 				ModuleManager.allowGameMessage(Component.literal("§d§lHOPPITY'S HUNT §dA §6Chocolate Lunch Egg §dhas appeared!"), false);
 			}
 			case 133 -> {
-				// Diana: second trail from 20 blocks away, going +z towards the first line
-				DianaModule dm = (DianaModule) ModuleManager.byId("diana");
-				dm.finish(mc);
-				dm.start(dianaX + 20, dianaY, dianaZ - 20);
-				for (int i = 2; i <= 8; i++) {
-					mc.player.connection.sendCommand(String.format(java.util.Locale.ROOT,
-							"particle minecraft:dripping_lava %.1f %.1f %.1f 0 0 0 0 1 force", dianaX + 20, dianaY + 1, dianaZ - 20 + i));
+				// Diana: use the spade (real click path), then a quarter of its trail and the burrow
+				// particles through the game's own packet handler (and so the mixin)
+				mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
+				dianaTrail(mc, dianaX + 20.5, dianaY, dianaZ + 6.5, 25, 100);
+				dianaYaw = mc.player.getYRot();
+				dianaPitch = mc.player.getXRot();
+				mc.player.setYRot(-80); // look at the markers for the screenshot
+				mc.player.setXRot(18);
+				mc.gui.hud.getChat().clearMessages(false);
+				for (int i = 0; i < 3; i++) {
+					var sparkle = net.minecraft.core.particles.ParticleTypes.ENCHANT;
+					dianaPacket(mc, sparkle, dianaX + 3.5, dianaY, dianaZ + 0.5, 5, 0.05f, 0.5f, 0.4f);
+					dianaPacket(mc, net.minecraft.core.particles.ParticleTypes.ENCHANTED_HIT, dianaX + 3.5, dianaY, dianaZ + 0.5, 4, 0.01f, 0.5f, 0.1f);
+					dianaPacket(mc, sparkle, dianaX + 3.5, dianaY, dianaZ + 2.5, 5, 0.05f, 0.5f, 0.4f);
+					dianaPacket(mc, net.minecraft.core.particles.ParticleTypes.CRIT, dianaX + 3.5, dianaY, dianaZ + 2.5, 3, 0.01f, 0.5f, 0.1f);
+					dianaPacket(mc, sparkle, dianaX + 3.5, dianaY, dianaZ + 4.5, 5, 0.05f, 0.5f, 0.4f);
+					dianaPacket(mc, net.minecraft.core.particles.ParticleTypes.DRIPPING_LAVA, dianaX + 3.5, dianaY, dianaZ + 4.5, 2, 0.01f, 0.35f, 0.1f);
 				}
 				ModuleManager.allowGameMessage(Component.literal("§e[NPC] §cElle§f: Phew! The Ballista is finally ready! It should be strong enough to tank Kuudra's blows now!"), false);
 				ModuleManager.allowGameMessage(Component.literal("§c§lKUUDRA DOWN!"), false);
 			}
 			case 134 -> {
-				DianaModule dm = (DianaModule) ModuleManager.byId("diana");
-				dm.finish(mc);
-				double[] g = dm.lastGuessForTest();
-				boolean dianaOk = g != null && Math.abs(g[0] - (dianaX + 20)) < 1.5 && Math.abs(g[1] - dianaZ) < 1.5
-						&& dev.senlxng.skyblockmod.waypoint.WaypointService.all().stream().anyMatch(w -> w.source.equals("diana"));
+				var ds = dev.senlxng.skyblockmod.events.DianaState.BURROWS;
+				String dianaText = "listening=" + dev.senlxng.skyblockmod.events.DianaState.listening + " trail="
+						+ dev.senlxng.skyblockmod.events.DianaState.TRAIL.count() + " guess=" + (ds.hasGuess()
+						? ds.guessX() + "," + ds.guessY() + "," + ds.guessZ() : "none") + " vs " + (int) (dianaX + 20) + ","
+						+ (int) (dianaY - 1) + "," + (int) (dianaZ + 6) + " waypoints=" + dianaWaypoints() + " box='"
+						+ ((DianaModule) ModuleManager.byId("diana")).hudForTest().lineForTest(0) + "'";
+				String dianaCapture = dev.senlxng.skyblockmod.debug.Capture.build(mc);
+				boolean dianaOk = ds.hasGuess() && ds.guessX() == (int) (dianaX + 20) && ds.guessY() == (int) (dianaY - 1)
+						&& ds.guessZ() == (int) (dianaZ + 6) && ds.confirmedCount() == 3
+						&& dianaWaypoints().equals("[Burrow guess, Mob burrow, Next: Start burrow, Treasure burrow]")
+						&& ((DianaModule) ModuleManager.byId("diana")).hudForTest().lineForTest(0).startsWith("Next: Start burrow")
+						&& dianaCapture.contains("minecraft:dripping_lava") && dianaCapture.contains("speed -0.500");
 				RiftModule rift = (RiftModule) ModuleManager.byId("rift");
 				String riftLine = rift.hudForTest().hasContent() ? rift.hudForTest().lineForTest(0) + " | " + rift.hudForTest().lineForTest(1) : "";
 				boolean riftOk = riftLine.contains("left") && riftLine.contains("/h");
@@ -1602,11 +1622,16 @@ final class DevSmokeTest {
 				long eggMarks = dev.senlxng.skyblockmod.waypoint.WaypointService.all().stream().filter(w -> w.source.equals("egg")).count();
 				boolean eggOk = eggMarks >= 1;
 				boolean ok = dianaOk && riftOk && kuudraOk && calOk && eggOk;
-				Polychrome.LOGGER.info("[smoketest] events {}: diana={} guess={} rift={} '{}' kuudra={} ({}, {} supplies) calendar={} ({} lines) eggs={} ({} marks) | {}",
-						ok ? "PASS" : "FAIL", dianaOk, g == null ? "none" : String.format(java.util.Locale.ROOT, "%.1f,%.1f vs %.1f,%.1f", g[0], g[1], dianaX + 20, dianaZ),
+				Polychrome.LOGGER.info("[smoketest] events {}: diana={} ({}) rift={} '{}' kuudra={} ({}, {} supplies) calendar={} ({} lines) eggs={} ({} marks) | {}",
+						ok ? "PASS" : "FAIL", dianaOk, dianaText,
 						riftOk, riftLine, kuudraOk, ku.phaseForTest(), ku.suppliesForTest(), calOk, calLines, eggOk, eggMarks, alerts);
 				shoot(mc, "events");
 				logCosts(mc, "events");
+				// Diana: dig out the start burrow (chat in someone's name must do nothing)
+				ModuleManager.allowGameMessage(Component.literal("§2Guild > §aBob§f: You dug out a Griffin Burrow! (3/4)"), false);
+				dianaBefore = ds.confirmedCount();
+				dev.senlxng.skyblockmod.events.DianaState.digging((int) (dianaX + 3), (int) (dianaY - 1), (int) dianaZ, System.currentTimeMillis());
+				ModuleManager.allowGameMessage(Component.literal("§eYou dug out a Griffin Burrow! §7(1/4)"), false);
 				// Kuudra reward chest: 500 Crimson Essence, opening costs 1M coins
 				SimpleContainer chest = new SimpleContainer(54);
 				chest.setItem(11, orderItem(net.minecraft.world.item.Items.NETHER_WART, "§dCrimson Essence §8x500"));
@@ -1625,7 +1650,18 @@ final class DevSmokeTest {
 				ku.setTestMode(false);
 				((RiftModule) ModuleManager.byId("rift")).setTestMode(false);
 				((EventCalendarModule) ModuleManager.byId("calendar")).setTestMode(false);
-				((DianaModule) ModuleManager.byId("diana")).setTestMode(false);
+				String afterDig = dianaWaypoints();
+				var dianaHud = ((DianaModule) ModuleManager.byId("diana")).hudForTest();
+				String dianaChain = dianaHud.lineForTest(dianaHud.lineCountForTest() - 1);
+				((DianaModule) ModuleManager.byId("diana")).setTestMode(false); // forgets everything, like a new lobby
+				boolean digOk = dianaBefore == 3 && afterDig.equals("[Next: Mob burrow, Treasure burrow]")
+						&& dianaChain.equals("Chain: 1/4") && dianaWaypoints().equals("[]");
+				Polychrome.LOGGER.info("[smoketest] diana dig {}: before={} after={} '{}' cleared={}", digOk ? "PASS" : "FAIL",
+						dianaBefore, afterDig, dianaChain, dianaWaypoints());
+				mc.player.connection.sendCommand("item replace entity @s hotbar.7 with air");
+				mc.player.getInventory().setSelectedSlot(dianaSlot);
+				mc.player.setYRot(dianaYaw);
+				mc.player.setXRot(dianaPitch);
 				((EggHuntModule) ModuleManager.byId("egg_hunt")).spotsForTest().clear();
 				dev.senlxng.skyblockmod.waypoint.WaypointService.removeSource("egg");
 				dev.senlxng.skyblockmod.events.ElectionService.setForTest(null);
@@ -1992,6 +2028,7 @@ final class DevSmokeTest {
 				var ph = (dev.senlxng.skyblockmod.module.impl.PartyHighlightsModule) ModuleManager.byId("party_highlights");
 				int outlineOff = partyZombie == null ? 0 : dev.senlxng.skyblockmod.highlight.MobGlow.outlineOf(partyZombie.getId());
 				Polychrome.LOGGER.info("[smoketest] through walls off again {}: outline={}", outlineOff == 0 ? "PASS" : "FAIL", outlineOff);
+				checkAutoShare(mc, pa);
 				pa.setTestMode(false);
 				ph.setAnyIslandForTest(false);
 				ph.setForTest(0, false);
@@ -2149,6 +2186,9 @@ final class DevSmokeTest {
 				mc.player.setXRot(25);
 				mc.player.connection.sendCommand("setblock " + chestPos.getX() + " " + chestPos.getY() + " " + chestPos.getZ() + " chest");
 				ModuleManager.allowGameMessage(Component.literal("§7§oYou hear the sound of something approaching..."), false);
+				// 0.5.22: the new worm's name tag says it's a Scatha
+				mc.player.connection.sendCommand("summon armor_stand " + bp.getX() + " " + (bp.getY() + 1) + " " + (bp.getZ() + 2)
+						+ " {Tags:[\"pcworm\"],CustomName:\"[Lv10] Scatha 10k/10k\",CustomNameVisible:1b,NoGravity:1b,Invisible:1b}");
 			}
 			case 176 -> mc.player.connection.sendCommand("particle minecraft:crit " + (chestPos.getX() - 0.1) + " "
 					+ (chestPos.getY() + 0.5) + " " + (chestPos.getZ() + 0.5) + " 0 0 0 0 4 force");
@@ -2157,6 +2197,15 @@ final class DevSmokeTest {
 				shoot(mc, "chest-particles");
 				boolean ok = pm.framesWithBoxesForTest() > 0 && pm.wormsForTest() == 1
 						&& dev.senlxng.skyblockmod.ui.Alerts.recent().stream().anyMatch(a -> a.startsWith("Worm spawned"));
+				var ww = pm.watchForTest();
+				boolean wormOk = ww.scathas() == 1 && ww.last() == dev.senlxng.skyblockmod.mining.WormWatch.Kind.SCATHA
+						&& "Worm / Scatha!".equals(dev.senlxng.skyblockmod.module.impl.PowderMiningModule.titleShown)
+						&& ww.remaining(System.currentTimeMillis()) > 20_000 && pm.wormHudForTest().hasContent()
+						&& pm.wormBarFramesForTest > 0;
+				Polychrome.LOGGER.info("[smoketest] scatha mining {}: title '{}', scathas {}, worm cooldown left {} ms, box {}, bar frames {}",
+						wormOk ? "PASS" : "FAIL", dev.senlxng.skyblockmod.module.impl.PowderMiningModule.titleShown, ww.scathas(),
+						ww.remaining(System.currentTimeMillis()), pm.wormHudForTest().hasContent(), pm.wormBarFramesForTest);
+				mc.player.connection.sendCommand("kill @e[tag=pcworm]");
 				Polychrome.LOGGER.info("[smoketest] powder mining {}: frames with chest boxes {}, worms {}, chest block {}, spots {}",
 						ok ? "PASS" : "FAIL", pm.framesWithBoxesForTest(), pm.wormsForTest(),
 						mc.level.getBlockState(chestPos).getBlock(), java.util.Arrays.stream(dev.senlxng.skyblockmod.mining.ChestParticles.AT).filter(t -> t != 0).count());
@@ -2174,10 +2223,9 @@ final class DevSmokeTest {
 			}
 			case 179 -> {
 				// 0.5.5: Hide Snow drops a real snowflake particle packet; Commission Blocks reads a Commissions menu
-				// (Royal Pigeon) and outlines Umber; the Glacite Map maps it
+				// (Royal Pigeon) and outlines Umber
 				((HideSnowModule) ModuleManager.byId("hide_snow")).setTestMode(true);
 				((CommissionBlocksModule) ModuleManager.byId("commission_blocks")).setTestMode(true);
-				((GlaciteMapModule) ModuleManager.byId("glacite_map")).setTestMode(true);
 				snowBefore = dev.senlxng.skyblockmod.utilities.HideSnow.dropped;
 				mc.player.connection.sendCommand("execute at @s run fill ^-1 ^ ^3 ^1 ^1 ^3 brown_terracotta");
 				mc.player.connection.sendCommand("execute at @s run fill ~8 ~-1 ~-6 ~14 ~-1 ~6 packed_ice"); // a patch for the map
@@ -2195,18 +2243,15 @@ final class DevSmokeTest {
 			case 181 -> {
 				shoot(mc, "commission-blocks");
 				CommissionBlocksModule cb = (CommissionBlocksModule) ModuleManager.byId("commission_blocks");
-				GlaciteMapModule gm = (GlaciteMapModule) ModuleManager.byId("glacite_map");
 				int dropped = dev.senlxng.skyblockmod.utilities.HideSnow.dropped - snowBefore;
 				boolean ok = cb.wantedForTest().equals(java.util.EnumSet.of(dev.senlxng.skyblockmod.mining.OreKind.UMBER))
-						&& cb.shownCount() >= 3 && dropped > 0 && gm.knownColumns() > 0 && gm.hudForTest().hasContent();
-				Polychrome.LOGGER.info("[smoketest] glacite {}: commission ores={} outlined={} snow particles dropped={} map columns={} map shown={}",
-						ok ? "PASS" : "FAIL", cb.wantedForTest(), cb.shownCount(), dropped, gm.knownColumns(), gm.hudForTest().hasContent());
+						&& cb.shownCount() >= 3 && dropped > 0;
+				Polychrome.LOGGER.info("[smoketest] glacite {}: commission ores={} outlined={} snow particles dropped={}",
+						ok ? "PASS" : "FAIL", cb.wantedForTest(), cb.shownCount(), dropped);
 				logCosts(mc, "glacite");
 				mc.player.connection.sendCommand("execute at @s run fill ^-1 ^ ^3 ^1 ^1 ^3 air");
 				((HideSnowModule) ModuleManager.byId("hide_snow")).setTestMode(false);
 				cb.setTestMode(false);
-				gm.setTestMode(false);
-				gm.clear(); // the test world isn't the Glacite Tunnels
 			}
 			case 182 -> {
 				// 0.5.6: Mining Routes: mark 3 blocks, save, start a new one, load it back
@@ -2344,6 +2389,335 @@ final class DevSmokeTest {
 				mc.player.getInventory().setItem(6, net.minecraft.world.item.ItemStack.EMPTY);
 			}
 			case 192 -> {
+				// 0.5.12: walking into a Jade 1 Mineshaft loads the library route; the Routes menu lists it
+				MiningRoutesModule mr = (MiningRoutesModule) ModuleManager.byId("mining_routes");
+				mr.newRoute();
+				mr.setShaftForTest("JADE_1", mc);
+				shaftRouteName = mr.current().name;
+				shaftRouteSize = mr.current().size();
+				var rs = new dev.senlxng.skyblockmod.ui.RoutesScreen(mr);
+				mc.gui.setScreen(rs);
+			}
+			case 193 -> {
+				shoot(mc, "routes-menu");
+				MiningRoutesModule mr = (MiningRoutesModule) ModuleManager.byId("mining_routes");
+				boolean ok = false;
+				int rows = -1;
+				if (mc.gui.screen() instanceof dev.senlxng.skyblockmod.ui.RoutesScreen rs) {
+					rows = rs.rowCountForTest();
+					boolean kept = rs.clickForTest("Keep Jade 1") && mr.names().contains("Jade 1")
+							&& !mr.current().fromLibrary() && mr.current().size() == 71;
+					boolean mineTab = rs.clickForTest("My routes") && rs.rowCountForTest() >= 1;
+					mr.delete("Jade 1");
+					mr.setShaftForTest(null, mc);
+					ok = "Jade 1".equals(shaftRouteName) && shaftRouteSize == 71 && rows == 22 && kept && mineTab;
+				}
+				Polychrome.LOGGER.info("[smoketest] routes library {}: auto-loaded '{}' ({} points), menu rows={}",
+						ok ? "PASS" : "FAIL", shaftRouteName, shaftRouteSize, rows);
+				mr.newRoute();
+			}
+			case 194 -> {
+				// 0.5.14: the Rule Hotkeys block editor builds a rule by clicking blocks
+				mc.gui.setScreen(null);
+				HotkeyRulesModule hk = (HotkeyRulesModule) ModuleManager.byId("hotkey_rules");
+				hk.setEnabled(true);
+				var hs = new dev.senlxng.skyblockmod.ui.HotkeyRulesScreen(hk, null);
+				mc.gui.setScreen(hs);
+				hs.newRuleForTest();
+				hotkeyBuilt = hs.clickForTest("addcond0") && hs.pickForTest(5) // + "sneaking"
+						&& hs.clickForTest("c0.1.not") // -> "not sneaking"
+						&& hs.clickForTest("do0.v") && hs.typeForTest("/warp forge")
+						&& hs.clickForTest("add-branch")
+						&& hs.clickForTest("c1.0.type") && hs.pickForTest(1) // "on island [Hub]"
+						&& hs.clickForTest("else.type") && hs.pickForTest(0) // else: send command
+						&& hs.clickForTest("else.v") && hs.typeForTest("time set 1234");
+			}
+			case 195 -> {
+				shoot(mc, "hotkey-editor");
+				HotkeyRulesModule hk = (HotkeyRulesModule) ModuleManager.byId("hotkey_rules");
+				if (mc.gui.screen() instanceof dev.senlxng.skyblockmod.ui.HotkeyRulesScreen hs) {
+					hs.toolbarForTest("Run now"); // not on SkyBlock -> "else" -> /time set 1234
+				}
+			}
+			case 196 -> {
+				HotkeyRulesModule hk = (HotkeyRulesModule) ModuleManager.byId("hotkey_rules");
+				var r = hk.rules().isEmpty() ? null : hk.rules().get(hk.rules().size() - 1);
+				long time = mc.level.getOverworldClockTime() % 24000;
+				boolean shape = r != null && r.branches.size() == 2
+						&& r.branches.get(0).conditions.get(1).not
+						&& r.branches.get(0).conditions.get(1).type == dev.senlxng.skyblockmod.hotkey.HotkeyRule.CondType.SNEAKING
+						&& r.branches.get(0).action.command().equals("warp forge")
+						&& r.branches.get(1).conditions.get(0).value.equals("Hub")
+						&& r.otherwise.command().equals("time set 1234");
+				boolean ran = time >= 1234 && time < 1300 && hk.lastResult().contains("/time set 1234");
+				Polychrome.LOGGER.info("[smoketest] rule hotkeys {}: built={} shape={} ran={} (time {}, '{}')",
+						hotkeyBuilt && shape && ran ? "PASS" : "FAIL", hotkeyBuilt, shape, ran, time, hk.lastResult());
+				if (r != null) {
+					hk.rules().remove(r);
+					hk.changed();
+				}
+				mc.player.connection.sendCommand("time set day");
+			}
+			case 197 -> {
+				// 0.5.15: AH "Same as last" on the auction price sign
+				var ah = (dev.senlxng.skyblockmod.module.impl.AuctionPriceModule) ModuleManager.byId("ah_same_price");
+				ahSaved = new com.google.gson.JsonObject();
+				ah.saveData(ahSaved);
+				ah.pricesForTest().load(null, null);
+				ahSign(mc, "BIOHAZARD_HELMET", "Biohazard Helmet");
+				boolean detected = ah.priceSignOpenForTest();
+				boolean emptyAtFirst = ah.labelsForTest().isEmpty();
+				ah.typeForTest("1.2m");
+				mc.gui.setScreen(null);
+				ahSign(mc, "HYPERION", "Hyperion");
+				ah.typeForTest("900m");
+				mc.gui.setScreen(null);
+				boolean remembered = "900000000".equals(ah.pricesForTest().last())
+						&& "1200000".equals(ah.pricesForTest().forKind("BIOHAZARD"));
+				ahSign(mc, "BIOHAZARD_BOOTS", "Biohazard Boots");
+				var labels = ah.labelsForTest();
+				ah.pressForTest(1);
+				String line = ah.firstLineForTest();
+				// A sign that didn't come from the Create Auction menu gets no buttons
+				mc.gui.setScreen(new ContainerScreen(ChestMenu.threeRows(96, mc.player.getInventory(), new SimpleContainer(27)),
+						mc.player.getInventory(), Component.literal("Auction House")));
+				var other = new net.minecraft.world.level.block.entity.SignBlockEntity(mc.player.blockPosition(),
+						net.minecraft.world.level.block.Blocks.OAK_SIGN.defaultBlockState());
+				other.setLevel(mc.level);
+				mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.SignEditScreen(other, true, false));
+				boolean otherIgnored = !ah.priceSignOpenForTest();
+				ahSign(mc, "BIOHAZARD_BOOTS", "Biohazard Boots");
+				ah.pressForTest(0); // the screenshot shows the sign with the price in it
+				boolean ok = detected && emptyAtFirst && remembered && otherIgnored
+						&& labels.equals(List.of("Same as last: 900,000,000", "Last Biohazard: 1,200,000"))
+						&& "1200000".equals(line);
+				Polychrome.LOGGER.info("[smoketest] ah same as last {}: detected={} empty at first={} remembered={} other sign ignored={} buttons={} filled='{}'",
+						ok ? "PASS" : "FAIL", detected, emptyAtFirst, remembered, otherIgnored, labels, line);
+			}
+			case 198 -> {
+				shoot(mc, "ah-same-as-last");
+				var ah = (dev.senlxng.skyblockmod.module.impl.AuctionPriceModule) ModuleManager.byId("ah_same_price");
+				mc.gui.setScreen(null);
+				ah.loadData(ahSaved);
+			}
+			case 199 -> {
+				// 0.5.16: Mining Mode paints stone and gemstones one flat colour each
+				mc.gui.setScreen(null);
+				mc.player.connection.sendCommand("execute at @s run fill ^-2 ^ ^4 ^2 ^2 ^4 stone");
+				mc.player.connection.sendCommand("execute at @s run setblock ^-1 ^1 ^3 red_stained_glass");
+				mc.player.connection.sendCommand("execute at @s run setblock ^ ^ ^3 lime_stained_glass");
+				mc.player.connection.sendCommand("execute at @s run setblock ^1 ^1 ^3 light_blue_stained_glass_pane");
+				MiningModeModule mm = (MiningModeModule) ModuleManager.byId("mining_mode");
+				mm.setTestMode(true);
+				mm.setEnabled(true);
+			}
+			case 200 -> {
+				shoot(mc, "mining-mode");
+				int on = dev.senlxng.skyblockmod.visuals.FlatBlocks.painted;
+				MiningModeModule mm = (MiningModeModule) ModuleManager.byId("mining_mode");
+				mm.setEnabled(false); // writes the real pixels back
+				int off = dev.senlxng.skyblockmod.visuals.FlatBlocks.painted;
+				mm.setTestMode(false);
+				Polychrome.LOGGER.info("[smoketest] mining mode {}: painted {} textures, {} after turning it off",
+						on == 25 && off == 0 ? "PASS" : "FAIL", on, off);
+				mc.player.connection.sendCommand("execute at @s run fill ^-2 ^ ^3 ^2 ^2 ^4 air");
+			}
+			case 201 -> {
+				// 0.5.17: Dark Menus; 0.5.21: the big storage view (all pages on one screen, the open one live)
+				StorageModule st = (StorageModule) ModuleManager.byId("storage");
+				st.store().put("Ender Chest (3/9)", List.of(new dev.senlxng.skyblockmod.qol.StorageStore.Item("", "Diamond", 64, 9),
+						new dev.senlxng.skyblockmod.qol.StorageStore.Item("", "Gold Ingot", 12, 20)), 1, 5, 1);
+				st.store().put("Small Backpack (Slot #1)", List.of(new dev.senlxng.skyblockmod.qol.StorageStore.Item("", "Emerald", 3, 9)),
+						1, 1, 1);
+				SimpleContainer box = new SimpleContainer(54);
+				for (int i = 0; i < 9; i++) {
+					ItemStack pane = new ItemStack(Items.GLASS_PANE);
+					pane.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal(" "));
+					box.setItem(i, pane); // Hypixel's top row of glass + page buttons: not storage
+				}
+				box.setItem(10, new ItemStack(Items.DIAMOND_SWORD));
+				box.setItem(11, new ItemStack(Items.ENDER_PEARL, 16));
+				ModuleManager.byId("dark_menus").setEnabled(true);
+				mc.player.setRemainingFireTicks(200); // No Fire Overlay: burning, but no flames on screen
+				mc.gui.setScreen(new ContainerScreen(ChestMenu.sixRows(95, mc.player.getInventory(), box),
+						mc.player.getInventory(), Component.literal("Ender Chest (2/9)")));
+			}
+			case 202 -> {
+				shoot(mc, "storage-big-view");
+				var ov = dev.senlxng.skyblockmod.ui.StorageOverlay.active;
+				boolean on = ov != null && ov.screen == mc.gui.screen() && ov.hasOpenPageForTest();
+				int pages = dev.senlxng.skyblockmod.ui.StorageOverlay.drawnForTest;
+				String place = "no view";
+				String cmd = null;
+				boolean slotsOk = false;
+				boolean clickOk = false;
+				if (on) {
+					var slots = ov.screen.getMenu().slots;
+					var live = slots.get(10);
+					var nav = slots.get(0);
+					var inv = slots.get(54); // first row of your inventory
+					slotsOk = live.x > 0 && live.x < mc.gui.screen().width && live.y > 0 && nav.x < -1000
+							&& inv.y > mc.gui.screen().height / 2;
+					int[] c = ov.otherPageCentreForTest();
+					cmd = c == null ? null : ov.commandAt(c[0], c[1]);
+					clickOk = c != null && ov.insidePanels(c[0], c[1]) && ("enderchest 3".equals(cmd) || "backpack 1".equals(cmd));
+					place = "live " + live.x + "," + live.y + " nav " + nav.x + " inv " + inv.x + "," + inv.y;
+					dev.senlxng.skyblockmod.ui.StorageOverlay.searchForTest("sword");
+				}
+				int fire = dev.senlxng.skyblockmod.utilities.NoFire.skipped;
+				bigViewOk = on && pages == 3 && slotsOk && clickOk && fire > 0;
+				bigViewResult = "pages=" + pages + " " + place + " click->" + cmd + " fire overlays skipped=" + fire;
+			}
+			case 203 -> {
+				shoot(mc, "storage-big-view-search");
+				dev.senlxng.skyblockmod.ui.StorageOverlay.searchForTest("");
+				mc.player.clearFire();
+				int dark = dev.senlxng.skyblockmod.visuals.DarkMenus.paintedCount();
+				boolean labels = dev.senlxng.skyblockmod.visuals.DarkMenus.on;
+				ModuleManager.byId("dark_menus").setEnabled(false);
+				int off = dev.senlxng.skyblockmod.visuals.DarkMenus.paintedCount();
+				boolean ok = dark >= 20 && labels && off == 0 && !dev.senlxng.skyblockmod.visuals.DarkMenus.on;
+				Polychrome.LOGGER.info("[smoketest] dark menus {}: {} menu pictures dark, {} after off", ok ? "PASS" : "FAIL", dark, off);
+				Polychrome.LOGGER.info("[smoketest] big storage view + no fire overlay {}: {}", bigViewOk ? "PASS" : "FAIL", bigViewResult);
+				mc.gui.setScreen(null);
+				StorageModule st = (StorageModule) ModuleManager.byId("storage");
+				st.store().remove("Ender Chest (2/9)");
+				st.store().remove("Ender Chest (3/9)");
+				st.store().remove("Small Backpack (Slot #1)");
+				// 0.5.17: half-step GUI scale (1.5 fits the test window; 2.5 needs a bigger one)
+				var gs = (dev.senlxng.skyblockmod.module.impl.GuiScaleModule) ModuleManager.byId("gui_scale");
+				gs.setScaleForTest(1.5);
+				gs.setEnabled(true);
+			}
+			case 204 -> {
+				var w = mc.getWindow();
+				double applied = dev.senlxng.skyblockmod.utilities.GuiScale.applied;
+				int sw = w.getGuiScaledWidth();
+				int expect = (int) Math.ceil(w.getWidth() / 1.5 - 1e-9);
+				mc.gui.setScreen(new dev.senlxng.skyblockmod.ui.StorageScreen((StorageModule) ModuleManager.byId("storage")));
+				gsResult = applied + " " + sw + " " + expect;
+				gsOk = applied == 1.5 && sw == expect && w.getGuiScale() == 2;
+			}
+			case 205 -> {
+				shoot(mc, "gui-scale-1.5");
+				var gs = (dev.senlxng.skyblockmod.module.impl.GuiScaleModule) ModuleManager.byId("gui_scale");
+				gs.setEnabled(false);
+				gs.setScaleForTest(2.5);
+				var w = mc.getWindow();
+				boolean back = !dev.senlxng.skyblockmod.utilities.GuiScale.active()
+						&& w.getGuiScaledWidth() == (int) Math.ceil(w.getWidth() / (double) w.getGuiScale() - 1e-9);
+				Polychrome.LOGGER.info("[smoketest] gui scale {}: scale/width/expected {} then back to whole scale {}",
+						gsOk && back ? "PASS" : "FAIL", gsResult, back);
+				mc.gui.setScreen(null);
+			}
+			case 206 -> {
+				// 0.5.18: Chat Copy puts a copy button beside each chat message
+				mc.gui.hud.getChat().clearMessages(false);
+				Component msg = Component.literal("Party > Steve: meet at x 12 y 70 z -30").withStyle(net.minecraft.ChatFormatting.BLUE);
+				Component shown = dev.senlxng.skyblockmod.module.ModuleManager.formatGameMessage(msg, false);
+				Component divider = Component.literal("----------------------");
+				Component dividerShown = dev.senlxng.skyblockmod.module.ModuleManager.formatGameMessage(divider, false);
+				List<net.minecraft.network.chat.ClickEvent> clicks = new ArrayList<>();
+				collectClicks(shown, clicks);
+				String copied = null;
+				String hideCmd = null;
+				for (var click : clicks) {
+					if (click instanceof net.minecraft.network.chat.ClickEvent.CopyToClipboard c) {
+						copied = c.value();
+					} else if (click instanceof net.minecraft.network.chat.ClickEvent.RunCommand r) {
+						hideCmd = r.command();
+					}
+				}
+				chatCopyOk = "Party > Steve: meet at x 12 y 70 z -30".equals(copied) && dividerShown == divider
+						&& dev.senlxng.skyblockmod.module.ModuleManager.formatGameMessage(msg, true) == msg;
+				// 0.5.19: the ✖ button hides this message and every one like it (other numbers), undo shows them again
+				Component similar = Component.literal("Party > Steve: meet at x 1,500 y 64 z -7");
+				Component other = Component.literal("Party > Steve: see you soon");
+				boolean hidOk = false;
+				if (hideCmd != null && hideCmd.startsWith("/polychrome filter hide ")) {
+					int before = ((ChatModule) ModuleManager.byId("chat")).rules().size();
+					mc.player.connection.sendUnattendedCommand(hideCmd.substring(1), null);
+					hideRules = ((ChatModule) ModuleManager.byId("chat")).rules().size() - before;
+					boolean hidden = !dev.senlxng.skyblockmod.module.ModuleManager.allowGameMessage(similar, false);
+					boolean kept = dev.senlxng.skyblockmod.module.ModuleManager.allowGameMessage(other, false);
+					mc.player.connection.sendUnattendedCommand("polychrome filter undo", null);
+					boolean back = dev.senlxng.skyblockmod.module.ModuleManager.allowGameMessage(similar, false);
+					hidOk = hidden && kept && back;
+				}
+				ChatModule chatM = (ChatModule) ModuleManager.byId("chat");
+				chatM.setRepeatsForTest(1);
+				boolean firstShown = dev.senlxng.skyblockmod.module.ModuleManager.allowGameMessage(Component.literal("This chest is locked!"), false);
+				boolean againHidden = !dev.senlxng.skyblockmod.module.ModuleManager.allowGameMessage(Component.literal("This chest is locked!"), false);
+				chatM.setRepeatsForTest(0);
+				chatCopyOk &= hidOk && firstShown && againHidden;
+				chatCopyResult = copied + "' hide=" + hideCmd + " like-this=" + hidOk + " (rules +" + hideRules + ")" + " repeats=" + (firstShown && againHidden) + " '";
+				mc.gui.hud.getChat().addServerSystemMessage(dividerShown);
+				mc.gui.hud.getChat().addServerSystemMessage(shown);
+				mc.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false));
+			}
+			case 207 -> {
+				shoot(mc, "chat-copy");
+				Polychrome.LOGGER.info("[smoketest] chat buttons {}: copy button copies '{}', none on dividers or the action bar",
+						chatCopyOk ? "PASS" : "FAIL", chatCopyResult);
+				mc.gui.setScreen(null);
+				mc.gui.hud.getChat().clearMessages(false);
+			}
+			case 208 -> {
+				// 0.5.20: the updater reads the build folder; the dev game never swaps jars
+				var r = dev.senlxng.skyblockmod.update.Updater.check();
+				boolean devJar = dev.senlxng.skyblockmod.update.Updater.runningJar() == null;
+				boolean ok = devJar && (r.status() == dev.senlxng.skyblockmod.update.Updater.Status.UP_TO_DATE
+						|| r.status() == dev.senlxng.skyblockmod.update.Updater.Status.DEV)
+						&& r.current().equals(dev.senlxng.skyblockmod.update.Updater.currentVersion());
+				Polychrome.LOGGER.info("[smoketest] updater {}: running {} newest build {} -> {}",
+						ok ? "PASS" : "FAIL", r.current(), r.newest(), r.status());
+				// 0.5.23: Profile Viewer with a pretend lookup, and Player Interactions in test mode
+				var pv = dev.senlxng.skyblockmod.module.impl.ProfileViewerModule.get();
+				var e = pv.putForTest("SmokeBob", "abc", "{\"profiles\":[{\"profile_id\":\"p\",\"cute_name\":\"Kiwi\",\"selected\":true,"
+						+ "\"banking\":{\"balance\":2000000},\"members\":{\"abc\":{\"player_data\":{\"experience\":{\"SKILL_MINING\":5000000}},"
+						+ "\"currencies\":{\"coin_purse\":12345},\"slayer\":{\"slayer_bosses\":{\"zombie\":{\"xp\":5000}}},"
+						+ "\"collection\":{\"WHEAT\":1200},\"bestiary\":{\"kills\":{\"zombie_1\":5}},"
+						+ "\"pets_data\":{\"pets\":[{\"type\":\"BEE\",\"tier\":\"EPIC\",\"exp\":1000000,\"active\":true}]}}}}]}");
+				pv.setTestMode(true);
+				pv.clickedForTest("SmokeBob");
+				var pis = new dev.senlxng.skyblockmod.ui.PlayerInteractionsScreen(pv, "SmokeBob", null);
+				mc.gui.setScreen(pis);
+				boolean pressed = pis.pressForTest("Party invite") && pis.pressForTest("Copy name");
+				var ps = new dev.senlxng.skyblockmod.ui.ProfileScreen(pv, pv.lookup("smokebob", false));
+				mc.gui.setScreen(ps);
+				// 0.5.25: Metal Detector solver from four readings on one floor, then one a step up
+				var md = (dev.senlxng.skyblockmod.module.impl.MetalDetectorModule) ModuleManager.byId("metal_detector");
+				double[][] spots = {{500.3, 65, 490.2}, {508.8, 65, 492.1}, {503.1, 65, 505.7}, {497.6, 65, 500.4}, {502, 67.2, 497}, {506, 66.25, 495}};
+				for (double[] sp : spots) {
+					double dd = Math.sqrt(Math.pow(sp[0] - 512.5, 2) + Math.pow(sp[1] - 60.5, 2) + Math.pow(sp[2] - 498.5, 2));
+					md.reading(sp[0], sp[1], sp[2], Math.round(dd * 10) / 10.0);
+				}
+				var mr = md.solverForTest().result();
+				boolean wpOk = dev.senlxng.skyblockmod.waypoint.WaypointService.all().stream()
+						.anyMatch(w -> w.source.equals("metal_detector") && w.x == 512 && w.z == 498);
+				Polychrome.LOGGER.info("[smoketest] metal detector {}: {} at {} {} {}",
+						mr.status() == dev.senlxng.skyblockmod.mining.MetalDetector.Status.FOUND && wpOk ? "PASS" : "FAIL",
+						mr.status(), mr.x(), mr.y(), mr.z());
+				md.solverForTest().clear();
+				dev.senlxng.skyblockmod.waypoint.WaypointService.removeSource("metal_detector");
+				// 0.5.24: Compare page against a pretend "you"
+				var me = pv.putForTest(mc.getUser().getName(), "abc", "{\"profiles\":[{\"profile_id\":\"p\",\"cute_name\":\"Kiwi\",\"selected\":true,"
+						+ "\"members\":{\"abc\":{\"player_data\":{\"experience\":{\"SKILL_MINING\":100}},\"currencies\":{\"coin_purse\":5}}}}]}");
+				var diffs = dev.senlxng.skyblockmod.profile.ProfileCompare.compare(me.data, e.data, id -> Double.NaN);
+				boolean cmpOk = !diffs.isEmpty() && diffs.stream().anyMatch(x -> x.label().equals("Mining") && x.theyAreAhead());
+				Polychrome.LOGGER.info("[smoketest] profile compare {}: {} differences, first {}", cmpOk ? "PASS" : "FAIL",
+						diffs.size(), diffs.isEmpty() ? null : diffs.get(0).label());
+				ps.tabForTest(dev.senlxng.skyblockmod.ui.ProfileScreen.COMPARE_TAB);
+				boolean pvOk = pressed && pv.sentForTest().equals(List.of("p invite SmokeBob"))
+						&& "SmokeBob".equals(mc.keyboardHandler.getClipboard()) && ps.entryForTest() == e
+						&& e.data != null && "Kiwi".equals(e.data.profile.cuteName()) && e.data.purse == 12345
+						&& e.data.collections.get("WHEAT") == 1200L && e.data.bestiaryTotal == 5;
+				pv.setTestMode(false);
+				Polychrome.LOGGER.info("[smoketest] profile viewer {}: sent {} profile {}", pvOk ? "PASS" : "FAIL",
+						pv.sentForTest(), e.data == null ? null : e.data.profile);
+			}
+			case 209 -> {
+				shoot(mc, "profile-viewer-compare");
 				mc.gui.setScreen(null);
 				// Put back every setting the test changed, so runs don't affect each other
 				NpcHighlightModule npc = (NpcHighlightModule) ModuleManager.byId("npc_highlight");
@@ -2372,7 +2746,7 @@ final class DevSmokeTest {
 				// 0.1.1: /poly and /po reach the same sub-commands as /polychrome
 				var disp = net.fabricmc.fabric.api.client.command.v2.ClientCommands.getActiveDispatcher();
 				boolean aliasOk = disp != null;
-				for (String cmd : new String[] {"poly status", "po status", "poly waypoint clear", "po", "polychrome status", "po guide skyblock"}) {
+				for (String cmd : new String[] {"poly status", "po status", "poly waypoint clear", "po", "polychrome status", "po guide skyblock", "pv", "pv Bob", "po pv Bob", "po compare Bob"}) {
 					if (disp != null) {
 						var parse = disp.parse(cmd, mc.player.connection.getSuggestionsProvider() instanceof net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource src ? src : null);
 						aliasOk &= !parse.getReader().canRead() && parse.getExceptions().isEmpty()
@@ -2386,6 +2760,113 @@ final class DevSmokeTest {
 			default -> {
 			}
 		}
+	}
+
+	private static com.google.gson.JsonObject ahSaved;
+	private static boolean gsOk;
+	private static boolean bigViewOk;
+	private static String bigViewResult = "";
+	private static boolean chatCopyOk;
+	private static int hideRules;
+
+	private static void collectClicks(Component c, List<net.minecraft.network.chat.ClickEvent> out) {
+		if (c.getStyle().getClickEvent() != null) {
+			out.add(c.getStyle().getClickEvent());
+		}
+		for (Component s : c.getSiblings()) {
+			collectClicks(s, out);
+		}
+	}
+	private static String chatCopyResult = "";
+	private static String gsResult = "";
+
+	/** Opens a fake "Create BIN Auction" menu selling this item, then its price sign. */
+	private static void ahSign(Minecraft mc, String id, String name) {
+		SimpleContainer menu = new SimpleContainer(54);
+		menu.setItem(13, skyblockItem(Items.LEATHER_HELMET, 1, "§5" + name, id, null, null));
+		mc.gui.setScreen(new ContainerScreen(ChestMenu.sixRows(96, mc.player.getInventory(), menu),
+				mc.player.getInventory(), Component.literal("Create BIN Auction")));
+		var sign = new net.minecraft.world.level.block.entity.SignBlockEntity(mc.player.blockPosition(),
+				net.minecraft.world.level.block.Blocks.OAK_SIGN.defaultBlockState());
+		sign.setLevel(mc.level);
+		mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.SignEditScreen(sign, true, false));
+	}
+
+	private static int dianaSlot;
+	private static float dianaYaw;
+	private static float dianaPitch;
+	private static int dianaBefore;
+
+	/** Names of Diana's waypoints, sorted. */
+	private static String dianaWaypoints() {
+		return dev.senlxng.skyblockmod.waypoint.WaypointService.all().stream()
+				.filter(w -> w.source.equals(DianaModule.SOURCE)).map(w -> w.name).sorted().toList().toString();
+	}
+
+	/** One particle packet handed to the game as if the server sent it (nothing leaves the game). */
+	private static void dianaPacket(Minecraft mc, net.minecraft.core.particles.ParticleOptions type, double x, double y, double z,
+			int count, float speed, float side, float up) {
+		mc.getConnection().handleParticleEvent(new net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket(
+				type, true, true, x, y, z, side, up, side, speed, count));
+	}
+
+	/** The first {@code send} of {@code total} steps of a spade trail from your eyes to x, y, z. */
+	private static void dianaTrail(Minecraft mc, double x, double y, double z, int send, int total) {
+		var eye = mc.player.getEyePosition();
+		var look = mc.player.getLookAngle();
+		double[] p0 = {eye.x, eye.y, eye.z};
+		double[] p1 = {eye.x + 4 * look.x, eye.y + 4 * look.y + 3, eye.z + 4 * look.z};
+		double[] p2 = {x - 3, y + 6, z};
+		double[] p3 = {x, y, z};
+		for (int i = 0; i < send; i++) {
+			double t = i / (double) total;
+			double[] p = new double[3];
+			for (int k = 0; k < 3; k++) {
+				p[k] = (1 - t) * (1 - t) * (1 - t) * p0[k] + 3 * (1 - t) * (1 - t) * t * p1[k]
+						+ 3 * (1 - t) * t * t * p2[k] + t * t * t * p3[k];
+			}
+			dianaPacket(mc, net.minecraft.core.particles.ParticleTypes.DRIPPING_LAVA, p[0], p[1], p[2], 2, -0.5f, 0, 0);
+		}
+	}
+
+	/** 0.5.11: auto-share, with every message only recorded (test mode), never sent. */
+	private static void checkAutoShare(Minecraft mc, dev.senlxng.skyblockmod.module.impl.PartyAlertsModule pa) {
+		var sent = pa.sentForTest();
+		boolean wasOn = pa.autoShareForTest();
+		var party = ((dev.senlxng.skyblockmod.module.impl.PartyModule) ModuleManager.byId("party")).party();
+		party.clear();
+		dev.senlxng.skyblockmod.events.DianaState.EVENT.reset();
+		ModuleManager.allowGameMessage(Component.literal("§eYou dug out a Griffin Burrow! §7(1/4)"), false);
+		pa.setAutoShareForTest(false);
+		int start = sent.size();
+		ModuleManager.allowGameMessage(Component.literal("§c§lUh oh! §r§eYou dug out a §r§2Sphinx§r§e!"), false);
+		int off = sent.size() - start;
+		pa.setAutoShareForTest(true);
+		ModuleManager.allowGameMessage(Component.literal("§c§lOi! §r§eYou dug out a §r§2Manticore§r§e!"), false);
+		int alone = sent.size() - start;
+		String key = pa.shareDug(mc); // the one-press share still works for that one
+		ModuleManager.allowGameMessage(Component.literal("§9Party §8> §aAmy§f: hi"), false); // now we know of a party
+		int before = sent.size();
+		ModuleManager.allowGameMessage(Component.literal("§2Guild > §aBob§f: Uh oh! You dug out a Minos Inquisitor!"), false);
+		ModuleManager.allowGameMessage(Component.literal("§9Party §8> §aAmy§f: x: 1, y: 70, z: 2 Minos Inquisitor"), false);
+		ModuleManager.allowGameMessage(Component.literal("§c§lUh oh! §r§eYou dug out a §r§2Minos Champion§r§e!"), false);
+		int others = sent.size() - before;
+		ModuleManager.allowGameMessage(Component.literal("§c§lUh oh! §r§eYou dug out a §r§2King Minos§r§e!"), false);
+		ModuleManager.allowGameMessage(Component.literal("§c§lUh oh! §r§eYou dug out a §r§2King Minos§r§e!"), false);
+		ModuleManager.allowGameMessage(Component.literal("§6§lRARE DROP! §9Chimera I §b(+250% ✯ Magic Find)"), false);
+		int mine = sent.size() - before;
+		String last = sent.isEmpty() ? "" : sent.get(sent.size() - 1);
+		String again = pa.shareDug(mc); // already sent: the key doesn't send it twice
+		pa.setAutoShareForTest(wasOn);
+		party.clear();
+		dev.senlxng.skyblockmod.events.DianaState.EVENT.reset();
+		dev.senlxng.skyblockmod.waypoint.WaypointService.removeSource(
+				dev.senlxng.skyblockmod.module.impl.PartyAlertsModule.SOURCE);
+		boolean ok = !wasOn && off == 0 && alone == 0 && key != null && key.endsWith(" Manticore") && others == 0 && mine == 1
+				&& last.startsWith("pc x: ") && last.endsWith(" King Minos") && again == null;
+		Polychrome.LOGGER.info("[smoketest] diana auto-share {}: off by default={} sent while off={} without a party={} key='{}'"
+				+ " others' or common finds={} own rare find={} '{}' key after that='{}'", ok ? "PASS" : "FAIL", !wasOn, off, alone,
+				key, others, mine, last, again);
 	}
 
 	/** Builds a scoreboard + tab list the way Hypixel does and checks what Polychrome reads. */
@@ -2690,6 +3171,9 @@ final class DevSmokeTest {
 	private static int econSnipes;
 	private static int snowBefore;
 	private static String routeSaved = "";
+	private static boolean hotkeyBuilt;
+	private static String shaftRouteName = "";
+	private static int shaftRouteSize;
 	private static boolean hotmOk;
 	private static boolean forgePartOk;
 	private static String routeLoaded = "";

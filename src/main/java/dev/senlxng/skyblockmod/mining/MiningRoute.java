@@ -25,7 +25,26 @@ public final class MiningRoute {
 	public String name = "";
 	/** Island it was made on ("Crystal Hollows"); empty = shown anywhere. */
 	public String island = "";
+	/** Mineshaft type code it belongs to ("JADE_1", "CRYSTAL" = any crystal shaft); empty = none. */
+	public String area = "";
+	/** Ordered (teleport point to point, shown a few at a time) or static (all points at once). */
+	public boolean ordered = true;
+	/** Who made it (library routes); empty for your own. */
+	public String by = "";
+	/** Set for routes from the built-in library: never changed in place. */
+	public String libraryId = "";
 	private final List<int[]> points = new ArrayList<>();
+	/** A short note per point ("1-7 + Reset"), or null. Same length as points. */
+	private final List<String> labels = new ArrayList<>();
+
+	public boolean fromLibrary() {
+		return !libraryId.isEmpty();
+	}
+
+	/** The point's note, or null. */
+	public String label(int i) {
+		return labels.get(i);
+	}
 
 	public int size() {
 		return points.size();
@@ -58,6 +77,7 @@ public final class MiningRoute {
 		int i = indexOf(x, y, z);
 		if (i >= 0) {
 			points.remove(i);
+			labels.remove(i);
 			return false;
 		}
 		return add(x, y, z);
@@ -65,10 +85,16 @@ public final class MiningRoute {
 
 	/** Adds at the end (false if full). */
 	public boolean add(int x, int y, int z) {
+		return add(x, y, z, null);
+	}
+
+	/** Adds at the end with a note (false if full). */
+	public boolean add(int x, int y, int z, String label) {
 		if (points.size() >= MAX_POINTS) {
 			return false;
 		}
 		points.add(new int[] {x, y, z});
+		labels.add(label == null || label.isBlank() ? null : label.trim());
 		return true;
 	}
 
@@ -78,11 +104,13 @@ public final class MiningRoute {
 			return false;
 		}
 		points.remove(points.size() - 1);
+		labels.remove(labels.size() - 1);
 		return true;
 	}
 
 	public void clearPoints() {
 		points.clear();
+		labels.clear();
 	}
 
 	/**
@@ -115,8 +143,12 @@ public final class MiningRoute {
 		MiningRoute r = new MiningRoute();
 		r.name = newName;
 		r.island = island;
-		for (int[] p : points) {
-			r.points.add(p.clone());
+		r.area = area;
+		r.ordered = ordered;
+		r.by = by;
+		for (int i = 0; i < points.size(); i++) {
+			r.points.add(points.get(i).clone());
+			r.labels.add(labels.get(i));
 		}
 		return r;
 	}
@@ -127,12 +159,25 @@ public final class MiningRoute {
 		JsonObject o = new JsonObject();
 		o.addProperty("name", name);
 		o.addProperty("island", island);
+		if (!area.isEmpty()) {
+			o.addProperty("area", area);
+		}
+		if (!ordered) {
+			o.addProperty("kind", "static");
+		}
+		if (!by.isEmpty()) {
+			o.addProperty("by", by);
+		}
 		JsonArray a = new JsonArray();
-		for (int[] p : points) {
+		for (int i = 0; i < points.size(); i++) {
+			int[] p = points.get(i);
 			JsonArray xyz = new JsonArray();
 			xyz.add(p[0]);
 			xyz.add(p[1]);
 			xyz.add(p[2]);
+			if (labels.get(i) != null) {
+				xyz.add(labels.get(i));
+			}
 			a.add(xyz);
 		}
 		o.add("points", a);
@@ -147,12 +192,16 @@ public final class MiningRoute {
 		}
 		r.name = string(o, "name");
 		r.island = string(o, "island");
+		r.area = string(o, "area");
+		r.ordered = !"static".equals(string(o, "kind"));
+		r.by = string(o, "by");
 		if (o.has("points") && o.get("points").isJsonArray()) {
 			for (JsonElement e : o.getAsJsonArray("points")) {
-				if (e.isJsonArray() && e.getAsJsonArray().size() == 3) {
+				if (e.isJsonArray() && (e.getAsJsonArray().size() == 3 || e.getAsJsonArray().size() == 4)) {
 					JsonArray xyz = e.getAsJsonArray();
 					try {
-						r.add(xyz.get(0).getAsInt(), xyz.get(1).getAsInt(), xyz.get(2).getAsInt());
+						String note = xyz.size() == 4 && xyz.get(3).isJsonPrimitive() ? xyz.get(3).getAsString() : null;
+						r.add(xyz.get(0).getAsInt(), xyz.get(1).getAsInt(), xyz.get(2).getAsInt(), note);
 					} catch (RuntimeException ignored) {
 						// not numbers: skip
 					}

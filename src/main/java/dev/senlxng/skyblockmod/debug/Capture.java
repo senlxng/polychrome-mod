@@ -141,6 +141,9 @@ public final class Capture {
 				}
 			}
 
+			section(b, "Diana particles (only recorded in the Hub with a spade on your hotbar)");
+			dev.senlxng.skyblockmod.events.DianaState.describe(b, mc);
+
 			section(b, "Held item");
 			item(b, mc.player.getMainHandItem(), true);
 

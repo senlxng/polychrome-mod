@@ -10,15 +10,19 @@ import dev.senlxng.skyblockmod.module.impl.DwarvenCarpetsModule;
 import dev.senlxng.skyblockmod.module.impl.PickobulusModule;
 import dev.senlxng.skyblockmod.module.impl.CaptureModule;
 import dev.senlxng.skyblockmod.module.impl.CommandHotkeysModule;
+import dev.senlxng.skyblockmod.module.impl.HotkeyRulesModule;
 import dev.senlxng.skyblockmod.module.impl.DebugOverlayModule;
 import dev.senlxng.skyblockmod.module.impl.DungeonMapModule;
 import dev.senlxng.skyblockmod.module.impl.DungeonProfitModule;
 import dev.senlxng.skyblockmod.module.impl.DungeonSecretsModule;
 import dev.senlxng.skyblockmod.module.impl.EndVisualsModule;
+import dev.senlxng.skyblockmod.module.impl.DarkMenusModule;
 import dev.senlxng.skyblockmod.module.impl.FullbrightModule;
+import dev.senlxng.skyblockmod.module.impl.GuiScaleModule;
 import dev.senlxng.skyblockmod.module.impl.ItemInfoModule;
 import dev.senlxng.skyblockmod.module.impl.ItemListModule;
 import dev.senlxng.skyblockmod.module.impl.ItemPricesModule;
+import dev.senlxng.skyblockmod.module.impl.ChatCopyModule;
 import dev.senlxng.skyblockmod.module.impl.ChatModule;
 import dev.senlxng.skyblockmod.module.impl.WaypointsModule;
 import dev.senlxng.skyblockmod.module.impl.SafeguardsModule;
@@ -39,6 +43,7 @@ import dev.senlxng.skyblockmod.module.impl.CraftFlipModule;
 import dev.senlxng.skyblockmod.module.impl.RawCraftCostModule;
 import dev.senlxng.skyblockmod.module.impl.SnipesModule;
 import dev.senlxng.skyblockmod.module.impl.NetWorthModule;
+import dev.senlxng.skyblockmod.module.impl.AuctionPriceModule;
 import dev.senlxng.skyblockmod.module.impl.MinionModule;
 import dev.senlxng.skyblockmod.module.impl.TradeModule;
 import dev.senlxng.skyblockmod.module.impl.PartyFinderModule;
@@ -55,12 +60,13 @@ import dev.senlxng.skyblockmod.module.impl.CrystalHollowsModule;
 import dev.senlxng.skyblockmod.module.impl.FossilModule;
 import dev.senlxng.skyblockmod.module.impl.GemstoneModule;
 import dev.senlxng.skyblockmod.module.impl.CommissionBlocksModule;
-import dev.senlxng.skyblockmod.module.impl.GlaciteMapModule;
+import dev.senlxng.skyblockmod.module.impl.MiningModeModule;
 import dev.senlxng.skyblockmod.module.impl.MiningRoutesModule;
 import dev.senlxng.skyblockmod.module.impl.HotmModule;
 import dev.senlxng.skyblockmod.module.impl.ForgeHelperModule;
 import dev.senlxng.skyblockmod.module.impl.CalculatorModule;
 import dev.senlxng.skyblockmod.module.impl.HideSnowModule;
+import dev.senlxng.skyblockmod.module.impl.NoFireOverlayModule;
 import dev.senlxng.skyblockmod.module.impl.PickaxeModule;
 import dev.senlxng.skyblockmod.module.impl.BossFightModule;
 import dev.senlxng.skyblockmod.module.impl.DpsModule;
@@ -95,6 +101,7 @@ import dev.senlxng.skyblockmod.module.impl.ZoomModule;
 import dev.senlxng.skyblockmod.module.impl.GlossyModule;
 import dev.senlxng.skyblockmod.module.impl.PowderMiningModule;
 import dev.senlxng.skyblockmod.module.impl.TooltipScrollModule;
+import dev.senlxng.skyblockmod.module.impl.UpdaterModule;
 
 /** The list of all modules. Add one line here for every new module. */
 public final class Modules {
@@ -104,6 +111,8 @@ public final class Modules {
 	public static void registerAll() {
 		ModuleManager.register(new DebugOverlayModule());
 		ModuleManager.register(new CaptureModule());
+		ModuleManager.register(new UpdaterModule());
+		ModuleManager.register(new ChatCopyModule()); // before Chat: copies the message without the timestamp
 		ModuleManager.register(new ChatModule());
 		ModuleManager.register(new SkillTrackerModule());
 		ModuleManager.register(new ScoreboardModule());
@@ -118,6 +127,7 @@ public final class Modules {
 		ModuleManager.register(new RawCraftCostModule()); // right under the Craft Flips line
 		ModuleManager.register(new SnipesModule());
 		ModuleManager.register(new NetWorthModule());
+		ModuleManager.register(new AuctionPriceModule());
 		ModuleManager.register(new MinionModule());
 		ModuleManager.register(new TradeModule());
 		ModuleManager.register(new NpcHighlightModule());
@@ -132,10 +142,11 @@ public final class Modules {
 		ModuleManager.register(new PowderModule());
 		ModuleManager.register(new MiningEventsModule());
 		ModuleManager.register(new CrystalHollowsModule());
+		ModuleManager.register(new dev.senlxng.skyblockmod.module.impl.MetalDetectorModule());
 		ModuleManager.register(new FossilModule());
 		ModuleManager.register(new GemstoneModule());
 		ModuleManager.register(new CommissionBlocksModule());
-		ModuleManager.register(new GlaciteMapModule());
+		ModuleManager.register(new MiningModeModule());
 		ModuleManager.register(new MiningRoutesModule());
 		ModuleManager.register(new HotmModule());
 		ModuleManager.register(new ForgeHelperModule());
@@ -165,6 +176,7 @@ public final class Modules {
 		ModuleManager.register(new MobHighlightModule());
 		ModuleManager.register(new ReduceMotionModule());
 		ModuleManager.register(new HideSnowModule());
+		ModuleManager.register(new NoFireOverlayModule());
 		ModuleManager.register(new SlayerTrackerModule());
 		ModuleManager.register(new BossFightModule());
 		ModuleManager.register(new SlayerRingModule());
@@ -180,9 +192,12 @@ public final class Modules {
 		ModuleManager.register(new PuzzlesModule());
 		ModuleManager.register(new PuzzleSolversModule());
 		ModuleManager.register(new CroesusModule());
+		ModuleManager.register(new DarkMenusModule());
 		ModuleManager.register(new FullbrightModule());
+		ModuleManager.register(new GuiScaleModule());
 		ModuleManager.register(new ZoomModule());
 		ModuleManager.register(new CommandHotkeysModule());
+		ModuleManager.register(new HotkeyRulesModule());
 		ModuleManager.register(new WaypointsModule());
 		ModuleManager.register(new SafeguardsModule());
 		ModuleManager.register(new SlotLockModule());
@@ -190,6 +205,7 @@ public final class Modules {
 		ModuleManager.register(new StorageModule());
 		ModuleManager.register(new SessionModule());
 		ModuleManager.register(new PartyModule());
+		ModuleManager.register(new dev.senlxng.skyblockmod.module.impl.ProfileViewerModule());
 		ModuleManager.register(new PartyAlertsModule());
 		ModuleManager.register(new PartyHighlightsModule());
 		ModuleManager.register(new EtherwarpModule());

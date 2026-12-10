@@ -1,7 +1,6 @@
 package dev.senlxng.skyblockmod.module.impl;
 
 import com.google.gson.JsonObject;
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.senlxng.skyblockmod.config.ConfigManager;
 import dev.senlxng.skyblockmod.garden.Crop;
 import dev.senlxng.skyblockmod.garden.CropCounter;
@@ -201,7 +200,7 @@ public final class FarmingTrackerModule extends Module implements TickListener, 
 			seenGardenXp = xpTotal;
 		}
 		boolean down = resetKey.isBound() && mc.gui.screen() == null
-				&& InputConstants.isKeyDown(mc.getWindow(), resetKey.get());
+				&& resetKey.isDown(mc.getWindow());
 		if (down && !keyWasDown) {
 			resetSession();
 		}

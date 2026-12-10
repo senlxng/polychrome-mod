@@ -32,4 +32,24 @@ class WaypointServiceTest {
 		assertEquals(WaypointService.MAX, WaypointService.all().size());
 		assertEquals("w5", WaypointService.all().get(0).name);
 	}
+
+	@Test
+	void replacingASourceKeepsSameNamesAndOtherSources() {
+		WaypointService.clear();
+		WaypointService.add(new Waypoint("Steve", "party", 0, 0, 0, 0, 0));
+		Waypoint a = new Waypoint("Mob burrow", "diana", 1, 70, 1, 0, 0);
+		Waypoint b = new Waypoint("Mob burrow", "diana", 9, 70, 9, 0, 0, false, true);
+		WaypointService.replaceSource("diana", java.util.List.of(a, b));
+		assertEquals(3, WaypointService.all().size());
+		WaypointService.replaceSource("diana", java.util.List.of(b));
+		assertEquals(2, WaypointService.all().size());
+		int v = WaypointService.version();
+		WaypointService.replaceSource("diana", java.util.List.of());
+		assertEquals(1, WaypointService.all().size());
+		org.junit.jupiter.api.Assertions.assertNotEquals(v, WaypointService.version());
+		v = WaypointService.version();
+		WaypointService.replaceSource("diana", java.util.List.of());
+		assertEquals(v, WaypointService.version());
+		WaypointService.clear();
+	}
 }

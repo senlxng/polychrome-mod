@@ -23,9 +23,43 @@ broken down to raw materials, `itemlist/RawCraftCost` + `RawCraftCostModule`, Sh
 Routes: N marks blocks, numbered route with lines, `/polychrome route save|load|list|delete|new|undo|export|import`), built.
 `0.5.7-alpha` (HOTM Powder, area outline + tint, Forge Helper with slightly rounded panels, calculator in
 search boxes / signs, clickable snipes, Shift tooltip scroll fix), built. `0.5.8-alpha` (Forge Helper round 2:
-resizable smaller panels, icon tabs, bookmarks, Can make, 3×3 / furnace recipe + tree, tooltips), built. `0.5.9-alpha` (tooltips on top of the Forge Helper via `ui/TooltipNow`, Tooltip Scroll down to one line), built. **Current: `0.5.10-alpha`**
-(Slot Locker `utilities/SlotLock*` + `MultiPlayerGameModeMixin`, pets in the item list `itemlist/PetCatalog`, item list search not focused on open, Glacite Map tunnels), built, waiting for feedback; then
-back to `0.1.2-alpha`…`0.4.1-alpha` in order. (2026-11-22: a 0.5.2–0.6.1 round was built and then rolled back to
+resizable smaller panels, icon tabs, bookmarks, Can make, 3×3 / furnace recipe + tree, tooltips), built. `0.5.9-alpha` (tooltips on top of the Forge Helper via `ui/TooltipNow`, Tooltip Scroll down to one line), built. `0.5.10-alpha`
+(Slot Locker `utilities/SlotLock*` + `MultiPlayerGameModeMixin`, pets in the item list `itemlist/PetCatalog`, item list search not focused on open, Glacite Map tunnels), built, waiting for feedback. **`0.5.11-alpha`** (Diana helper: one-use burrow
+guess from the trail's curve, confirmed burrows with type, box; opt-in auto-share of rare finds), built, waiting for feedback.
+**Current: `0.5.12-alpha`** (route library: 22 Mining Cult routes built in, Mineshaft routes auto-load from the sidebar
+code, Routes menu `/polychrome routes`, Skyblocker/Skytils import), built. `0.5.13-alpha` (Glacite Map removed, see TRIED; mined ores/gems lose their outline the same tick via `RegionDraw.prune`, sweep 4 slices/tick; `render/BlockScan` reads chunk sections directly and skips sections whose palette can't hold a wanted block (ores/gems/carpets 5× cheaper); boss tag parsed once per name change), built, waiting for feedback. **`0.5.14-alpha`** (Rule Hotkeys: Scratch-like if / else block editor `ui/HotkeyRulesScreen`,
+pure `hotkey/HotkeyRule`, any /command, one action per press; `module/setting/ButtonSetting`), built, waiting for feedback.
+**`0.5.15-alpha`** (AH Same as Last: buttons on the auction price sign type the last price / last price for the same set;
+pure `economy/AuctionPrices`, `AuctionPriceModule`; only types into the sign, the user presses Done), built, waiting for feedback; **`0.5.16-alpha`** (Mining Mode: `visuals/FlatBlocks` paints the stone + stained glass sprites one flat colour straight in the block
+atlas on the GPU, instant, restored from the sprite images; pure `mining/MiningModeColors`), built, waiting for feedback;
+**`0.5.17-alpha`** (Dark Menus `visuals/DarkMenus` repaints `textures/gui/container/*` on the GPU + `ContainerLabelsMixin`; storage
+pages side by side `qol/StorageLayout` + `ui/StorageGrid`, also beside an open page; half-step GUI Scale `utilities/GuiScale` +
+`WindowMixin` + `GuiRendererMixin`; `KeySetting` combos up to 3 keys, `isDown(window)`), built, waiting for feedback;
+**`0.5.18-alpha`** (Chat Copy: ⧉ copy button on every game message, `ClickEvent.CopyToClipboard`, pure `chat/ChatCopy`,
+registered before ChatModule), built, waiting for feedback; **`0.5.19-alpha`** (✖ "hide messages like this" button ->
+`/polychrome filter hide <id>` + `filter undo`, Chat Hide repeats; pure `chat/ChatHide`; Chat Copy module shown as "Chat Buttons"),
+built, waiting for feedback; **`0.5.20-alpha`** (Updater: `update/Updater` + `Versions`, `/polychrome update`, copies the
+newest `build/libs` jar in as `.jar.new`, swapped at quit by a shutdown hook), built, waiting for feedback;
+**`0.5.21-alpha`** (big storage view `ui/StorageOverlay`: all pages on one screen, the open page's real slots moved
+into the grid via `SlotAccessor`, click another page = `/enderchest N` / `/backpack N`, pure `qol/StoragePages`;
+replaces the 0.5.17 side view; No Fire Overlay `ScreenEffectRendererMixin`), built, waiting for feedback;
+**`0.5.22-alpha`** (Scatha mining: pure `mining/WormWatch`, worm spawn cooldown box + last worm, "Worm" title with
+"Scatha!" from the name tag, `ui/CrosshairBar` faint bars (left worm, right pickaxe ability); Cooldowns box skips mining
+tools), built, waiting for feedback; **`0.5.23-alpha`** (Profile Viewer `/pv`: pure `profile/ProfileData` + `PlayerActions`,
+`ui/ProfileScreen`, `ProfileViewerModule` (Party), Player Interactions button on Hypixel's right-click menu via
+`UseEntityCallback` + `ui/PlayerInteractionsScreen`; own API key only, no public fallback), built, waiting for feedback;
+**`0.5.24-alpha`** (Compare tab, pure `profile/ProfileCompare`,
+`/polychrome compare <name>`, "Compare with me" button), built, waiting for feedback; **`0.5.25-alpha`** (Metal Detector solver, pure `mining/MetalDetector` +
+`MetalDetectorModule`, treasure waypoint in the Mines of Divan), built, waiting for feedback; **`0.5.26-alpha`** (Profile Viewer second tab row: Collections, Minions, Bestiary,
+Garden via pure `profile/ProfileGarden`), built, waiting for feedback; **`0.5.27-alpha`** (= roadmap 0.1.2: Own Message Highlight, pure
+`chat/OwnMessage`, bar in ChatModule.formatMessage; Rainbow Purse, pure `scoreboard/RainbowPurse` in ScoreboardModule; Metal
+Detector now reads while walking), built, waiting for feedback; **`0.5.28-alpha`** (Rainbow Purse animated: digits drawn per frame
+via `TextBoxElement.drawLine`, colour modes + bounce patterns + speed in `RainbowPurse`), built, waiting for feedback; **`0.5.29-alpha`** (Profile Viewer without a key: recent auctions + bids
+from Coflnet's public API, pure `profile/PublicTrades`, `ProfileService.fetchPublic`, credit line "Auction data: sky.coflnet.com";
+never use other mods' keys), built, waiting for feedback; **`0.5.30-alpha`** (= roadmap 0.2.0: Item List "When to show" Always /
+Only while searching / Right screen edge, Icon Scale 1–2× (`slot` field in ItemListOverlay), Scoreboard "Hide in menus"), built,
+smoke test PASS, waiting for feedback; then
+back to `0.2.1-alpha`…`0.4.1-alpha` in order (version numbers keep counting up from 0.5.x so the updater sees them as newer). (2026-11-22: a 0.5.2–0.6.1 round was built and then rolled back to
 0.5.1 on request, see the "0.5.2–0.6.1 round" row in `docs/TRIED.md`; don't redo it unless asked.)
 
 **History (2026-11-02):** milestones 1–26 done (see `docs/PLAN.md`). Round 4 = the user's big
@@ -65,12 +99,22 @@ revert (latest: the Fast Travel Map, 2026-11-19, reverted after the first live l
   OFF by default, draws the commission ore outlines through blocks (x-ray on Hypixel). Everything
   else stays depth-tested, and no other feature may draw entities or blocks through walls.
   Only client-received data + public APIs. Sending chat/commands only on a key press, a click or a command.
+  Single exception to that, asked for by the user (0.5.11-alpha, 2026-12-01): Party Alerts' setting
+  "Auto-share rare finds [Use at Own Risk — Not Clearly Allowed by Hypixel]", OFF by default, may send one
+  `/pc` message by itself for a rare Diana mob you dug out yourself (Minos Inquisitor, Sphinx, Manticore, King
+  Minos) or, with its own switch that is also off, a rare Diana drop. Only in the Hub, during the event, in a
+  known party, rate-limited, never queued (`party/DianaShare`). It covers only these party messages: nothing
+  else may send by itself (no `/pl`, warps, other chats), and nothing moves, aims, digs or warps for the user.
+  Don't add mobs to `PartyActivity.TAGS` (used by the through-walls highlight) when adding them to chat reading.
 - Performance first: no allocations in tick/render hot paths, network off-thread, cache
   everything, throttle scans. Disabled modules have no listeners.
-- Prefer Fabric API events. 10 mixins (0.5.10: + LocalPlayer.drop HEAD for the Slot Locker drop key, + MultiPlayerGameMode.handleContainerInput HEAD for the Slot Locker; 0.5.5: + WeatherEffectRenderer.extractRenderState TAIL for Hide Snow;
+- Prefer Fabric API events. 17 mixins (0.5.21: + ContainerScreen.extractBackground (draw the big storage view
+  instead of the chest), AbstractContainerScreen hasClickedOutside + extractLabels, SlotAccessor (Slot.x/y are final),
+  ScreenEffectRenderer.submitFire cancel (No Fire Overlay); 0.5.17: + Window.setGuiScale HEAD/TAIL and GuiRenderer draw ortho + enableScissor for
+  half-step GUI Scale, + AbstractContainerScreen/InventoryScreen extractLabels text colour for Dark Menus; 0.5.10: + LocalPlayer.drop HEAD for the Slot Locker drop key, + MultiPlayerGameMode.handleContainerInput HEAD for the Slot Locker; 0.5.5: + WeatherEffectRenderer.extractRenderState TAIL for Hide Snow;
   the particle mixin also has a HEAD cancel for snow particles): lightmap + living entity renderer (End Visuals,
   Fullbright), camera FOV + mouse (Zoom), ClientPacketListener.handleParticleEvent TAIL (Diana
-  spade trail + Powder Mining chest particles; one boolean check each when not listening), LivingEntity.getCurrentSwingDuration (Reduce
+  trail + burrows, only in the Hub with a spade on the hotbar; Powder Mining chest particles; one boolean check each when not listening), LivingEntity.getCurrentSwingDuration (Reduce
   Motion slow swing), GameRenderer.renderLevel before the hand's depth clear (Glossy Look's
   depth-reading effect; 26.x depth is reversed). (Focus Mode was removed in 0.5.2; a new one is
   planned later.) Add more only when Fabric has no event.
@@ -87,19 +131,22 @@ key lives in `run/config` / the game instance's config only, never in `src`.
 Java 25 isn't installed system-wide; use the JDK left in Horizon's folder (just a Java location):
 ```
 export JAVA_HOME="$HOME/Library/Application Support/horizon-launcher/minecraft/runtime/java-runtime-epsilon/mac-os-arm64/java-runtime-epsilon/jre.bundle/Contents/Home"
-./gradlew build            # compile + 305 unit tests + jar -> build/libs/polychrome-<mod_version>+26.2.jar
+./gradlew build            # compile + 356 unit tests + jar -> build/libs/polychrome-<mod_version>+26.2.jar
 ./gradlew runSmokeTest     # ~2 min, real game: checks every feature, screenshots run/screenshots/
 ./gradlew runSmokeTest -Pcompat   # same + Sodium/Lithium/ImmediatelyFast/Iris (dev only, localRuntime)
 ```
 - Read smoke results with: `grep -E "\[smoketest\]" <log>`; every line should say PASS, plus a
   `cost (...)` line with per-module µs.
-- Smoke test = `DevSmokeTest.java` (steps 0–190, one per 40 ticks; enabled by
+- Smoke test = `DevSmokeTest.java` (steps 0–209, one per 40 ticks; enabled by
   `-Dpolychrome.smoketest=true`). It creates `run/saves/New World` each run: delete it by its
   exact path (a glob `rm -rf run/saves/*` is blocked by a safety check). It restores the
   settings it changes.
 - Shader test: `run/shaderpacks/ComplementaryReimagined_r5.9.3.zip`; turn on by setting
   `shaderPack=ComplementaryReimagined_r5.9.3.zip` in `run/config/iris.properties` (currently
   empty = off), then run with `-Pcompat`.
+- Since 0.5.20 a running game can update itself: after `./gradlew build`, the user clicks [Update] in chat (or
+  `/polychrome update`) and restarts; that never touches the running jar. `tools/install.sh` is still the way when
+  the game is closed (or for an instance older than 0.5.20).
 - Install for the user: `tools/install.sh` (hakeroni + polychrome; or name the instances). It skips
   an instance whose game is running: ask the user to close the game, then run it again. Never `cp`
   over the jar: overwriting it under a running game crashed it twice (2026-11-29 and 11-30,
@@ -180,6 +227,17 @@ Minecraft jar: `.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged
   `GardenState.tick()`/`onChat`), `SkyblockContext.tabLine/tabIndented` (setTabForTest pins a
   fake tab), `price/ItemValue`, `hud/BarBoxElement`, `ui/Alerts`. Modules in Category.GARDEN:
   FarmingTracker, Pests, Visitors, Composter, Jacob, FarmingFortune.
+- 0.5.12 (routes): `mining/Mineshafts` (sidebar code JADE_1 / RUBY_C -> type), `RouteLibrary` (loads
+  `assets/polychrome/routes/library.json`; source data in `docs/routes/`), `RouteImport` (Skyblocker, Skytils,
+  ColeWeight, x y z; WP: -> converter hint), `ui/RoutesScreen`. `MiningRoute` has area / ordered / by / libraryId
+  / per-point notes. Library routes are never edited in place (marking makes a copy). Waypointer is GPL: never copy
+  its code; convert WP: codes offline and add only coordinates.
+- 0.5.11 (Diana): pure `events/DianaGuess` (cubic fit of the trail; first control point = 4 blocks along the view
+  + 3 up, so d = 3u + sqrt(9u²+7); no guess unless the points are one curve and `steady()`), `DianaParticles`
+  (exact particle numbers), `DianaBurrows` (confirmed burrows + one guess, dig / gone / clear rules), `DianaEvent`
+  (chat lines, is the event on), `party/DianaShare` (auto-share decision). `DianaState` = the glue (packets, dig
+  block, particle rings for `/polychrome capture`). A new `mc.level` = a new lobby (Hub -> Hub has no location
+  change). `WaypointService.replaceSource`, `Waypoint.area` (flat 3x3 outline).
 - 0.5.10: `utilities/SlotLockRules` (pure) + `SlotLock` + SlotLockModule (L over a slot), `mixin/MultiPlayerGameModeMixin`
   (10 mixins now), `itemlist/PetCatalog` + `ItemRepository.loadPets` (NEU petnums, own thread), `GlaciteGrid` open-tunnel cells.
 - 0.5.9: `ui/TooltipNow` (draw a tooltip now on a new stratum: panels drawn in afterExtract cover the queued one),
@@ -191,7 +249,7 @@ Minecraft jar: `.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged
   `ui/Calc` (pure) + CalculatorModule, `economy/AuctionLookup` (snipe click), `ItemListOverlay.hiddenOn`.
 - 0.5.6: `mining/MiningRoute` (pure, ColeWeight import/export) + MiningRoutesModule, `/polychrome route ...`.
 - 0.5.5: `utilities/HideSnow` + HideSnowModule (Visuals), `mining/OreKind` (pure) + `OreBlocks`, CommissionBlocksModule,
-  `mining/GlaciteGrid` (pure) + `GlaciteMapElement` + GlaciteMapModule (`/polychrome glacitemap clear`).
+  `mining/GlaciteGrid` (pure) (removed in 0.5.13).
 - 0.5.4: `itemlist/RawCraftCost` (pure, recursive crafting+forge breakdown, loop-safe) + RawCraftCostModule (Items).
 - 0.5.3: `mining/ChestParticles` + PowderMiningModule, `itemlist/Compare` (C key in ItemListOverlay),
   `ui/TooltipWindow` + TooltipScrollModule (registered LAST), `ui/GuideScreen` + `assets/polychrome/guide.txt`
@@ -259,6 +317,22 @@ result slot 23. Economy (M36): minion menu lore/slots/produce, trade window layo
 "Bank:" tab line, storage menu titles. QoL (M40): ability lore, cooldown chat, tab player-name indentation.
 Puzzles/gear (M41): quiz questions + ⓐⓑⓒ lines + answers, tic-tac-toe map pixels/first
 mover, ice/creeper/teleport room layouts, teleport facing the exit, profile `inventory.*.data`.
+0.5.26: Garden level XP table, `/v2/skyblock/garden` field names, bestiary kill keys ("zombie_1").
+0.5.25: the action bar wording "TREASURE: 12.3m", whether the distance is from your feet or eyes, the zone name
+"Mines of Divan" on the sidebar.
+0.5.23: Hypixel v2 member keys (`currencies.coin_purse`, `profile.bank_account`, `skill_tree.experience.mining`,
+`inventory.equipment_contents`, `bag_contents.talisman_bag`), that right-clicking a player opens a container screen.
+0.5.22: the 30 s worm spawn cooldown, Worm/Scatha name tags "[Lv5] Worm" / "[Lv10] Scatha" on armor stands.
+0.5.21: that `/enderchest N` and `/backpack N` open those pages on Hypixel, backpack titles "... Backpack (Slot #N)",
+that the top row of every storage page is glass + buttons.
+0.5.15: the Create (BIN) Auction menu titles, the sold item in slot 13, Hypixel's price sign reading line 1.
+0.5.12: that the Mineshaft sidebar really shows the code (`JADE_1`; known only from Waypointer's source), that the
+library coordinates line up in every shaft of a type.
+0.5.11 (Diana): every particle number (from SkyHanni's public source, not captured by us), that the trail is
+complete enough for a guess, dig / chain / "isn't active" lines, lead-ins and articles in "You dug out ...",
+whether burrow particles keep coming while you stand there. The dust arrow after digging is only recorded in
+captures, not used (its colours/distances are unclear). Hypixel's support pages refuse automated reading, so
+its rules are known only from search results that quote them.
 0.5.3: real event lines (do they name an area?), the treasure chest particle type, the worm line
 wording, wiki commission counts. 0.5.2: Commissions menu lore "x/y", the "is on cooldown for Xs" wording, pickaxe lore naming
 Pickobulus, Pickobulus blast radius / throw range, the built-in Dwarven Mines area spots.

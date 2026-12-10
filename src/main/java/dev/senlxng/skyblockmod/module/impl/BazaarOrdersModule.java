@@ -1,7 +1,6 @@
 package dev.senlxng.skyblockmod.module.impl;
 
 import com.google.gson.JsonObject;
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.senlxng.skyblockmod.bazaar.BazaarOrders;
 import dev.senlxng.skyblockmod.config.ConfigManager;
 import dev.senlxng.skyblockmod.hud.TextBoxElement;
@@ -187,7 +186,7 @@ public final class BazaarOrdersModule extends Module implements TickListener, Me
 	public void onTick(Minecraft mc) {
 		Screen screen = mc.gui.screen();
 		if (toggleKey.isBound()) {
-			boolean down = screen == null && InputConstants.isKeyDown(mc.getWindow(), toggleKey.get());
+			boolean down = screen == null && toggleKey.isDown(mc.getWindow());
 			if (down && !keyWasDown) {
 				visible.set(!visible.get());
 			}

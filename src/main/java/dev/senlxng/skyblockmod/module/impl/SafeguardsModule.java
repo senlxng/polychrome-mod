@@ -112,7 +112,7 @@ public final class SafeguardsModule extends Module implements ScreenListener {
 
 	private boolean bypassHeld() {
 		Minecraft mc = Minecraft.getInstance();
-		return bypass.isBound() && InputConstants.isKeyDown(mc.getWindow(), bypass.get());
+		return bypass.isBound() && bypass.isDown(mc.getWindow());
 	}
 
 	private void tell(String why) {

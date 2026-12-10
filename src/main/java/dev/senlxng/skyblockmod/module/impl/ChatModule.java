@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.senlxng.skyblockmod.chat.BuiltInFilters;
+import dev.senlxng.skyblockmod.chat.ChatHide;
 import dev.senlxng.skyblockmod.chat.ChatRules;
 import dev.senlxng.skyblockmod.config.ConfigManager;
 import dev.senlxng.skyblockmod.module.Category;
@@ -11,6 +12,9 @@ import dev.senlxng.skyblockmod.module.Module;
 import dev.senlxng.skyblockmod.module.listener.ChatFilterListener;
 import dev.senlxng.skyblockmod.module.setting.BooleanSetting;
 import dev.senlxng.skyblockmod.module.setting.ChoiceSetting;
+import dev.senlxng.skyblockmod.module.setting.ColorSetting;
+import dev.senlxng.skyblockmod.chat.OwnMessage;
+import net.minecraft.client.Minecraft;
 import dev.senlxng.skyblockmod.skyblock.TextUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -39,8 +43,20 @@ public final class ChatModule extends Module implements ChatFilterListener {
 			"kill_combo", "Hide kill combo", "Hide Kill Combo messages", false));
 	private final BooleanSetting custom = add(new BooleanSetting(
 			"custom", "My filters", "Hide lines matching your own rules (/polychrome filter add)", true));
+	private final ChoiceSetting repeats = add(new ChoiceSetting(
+			"repeats", "Hide repeats", "Hide a message that's exactly the same as one shown a moment ago", 0,
+			"Off", "Within 10 s", "Within 1 min", "Within 5 min"));
+	private static final long[] REPEAT_MS = {0, 10_000, 60_000, 300_000};
+	private final ChatHide.Repeats seenLines = new ChatHide.Repeats();
+	private final ChatHide.Buttons buttons = new ChatHide.Buttons();
+	private int repeatsHidden;
 	private final ChoiceSetting timestamps = add(new ChoiceSetting(
 			"timestamps", "Timestamps", "Put the time in front of chat lines", 0, "Off", "12:34", "12:34:56"));
+
+	private final BooleanSetting ownHighlight = add(new BooleanSetting(
+			"own_highlight", "Highlight my messages", "Mark chat lines you sent with a coloured bar", true));
+	private final ColorSetting ownColor = add(new ColorSetting(
+			"own_color", "My messages colour", "Colour of the bar in front of your own messages", 0xFFFF7EC8));
 
 	private final ChatRules rules = new ChatRules();
 	private final boolean[] builtIn = new boolean[BuiltInFilters.Filter.values().length];
@@ -117,13 +133,44 @@ public final class ChatModule extends Module implements ChatFilterListener {
 			hiddenCount++;
 			return true;
 		}
+		long window = REPEAT_MS[repeats.index()];
+		if (window > 0 && !line.isEmpty() && seenLines.repeated(line, System.currentTimeMillis(), window)) {
+			hiddenCount++;
+			repeatsHidden++;
+			return true;
+		}
 		return false;
+	}
+
+	/** The rules behind the ✖ "hide messages like this" buttons. */
+	public ChatHide.Buttons buttons() {
+		return buttons;
+	}
+
+	public int repeatsHidden() {
+		return repeatsHidden;
+	}
+
+	/** Smoke test: 0 = off, 1 = 10 s, 2 = 1 min, 3 = 5 min. */
+	public void setRepeatsForTest(int index) {
+		repeats.setIndex(index);
+		seenLines.clear();
 	}
 
 	@Override
 	public Component formatMessage(Component message, boolean actionBar) {
+		if (actionBar) {
+			return message;
+		}
+		if (ownHighlight.get()) {
+			Minecraft mc = Minecraft.getInstance();
+			String me = mc.player != null ? mc.player.getName().getString() : null;
+			if (OwnMessage.isMine(TextUtil.clean(message.getString()), me)) {
+				message = Component.literal("▍ ").withColor(ownColor.get() & 0xFFFFFF).append(message);
+			}
+		}
 		int t = timestamps.index();
-		if (actionBar || t == 0) {
+		if (t == 0) {
 			return message;
 		}
 		LocalTime now = LocalTime.now();

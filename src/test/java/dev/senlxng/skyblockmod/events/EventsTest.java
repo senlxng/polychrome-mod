@@ -99,28 +99,4 @@ class EventsTest {
 		assertNull(Election.parse("{\"success\":false}"));
 		assertNull(Election.parse("not json"));
 	}
-
-	@Test
-	void diana() {
-		// Trail from (0, 0) going +x, points along the way
-		DianaGuess.Line a = DianaGuess.fit(List.of(new double[] {1, 70, 0}, new double[] {3, 70, 0.1},
-				new double[] {5, 71, -0.1}, new double[] {7, 70, 0}), 0, 0);
-		assertNotNull(a);
-		assertEquals(1, a.dx(), 0.01);
-		// Second trail from (50, -50) going +z towards (50, 0)
-		DianaGuess.Line b = DianaGuess.fit(List.of(new double[] {50, 70, -49}, new double[] {50, 70, -45},
-				new double[] {50, 70, -42}), 50, -50);
-		DianaGuess g = DianaGuess.create();
-		g.add(a);
-		assertNull(g.guess());
-		g.add(b);
-		double[] p = g.guess();
-		assertNotNull(p);
-		assertEquals(50, p[0], 0.5);
-		assertEquals(0, p[1], 0.5);
-		// Parallel trails don't cross
-		assertNull(DianaGuess.cross(new DianaGuess.Line(0, 0, 1, 0), new DianaGuess.Line(0, 10, 1, 0)));
-		// Too few points
-		assertNull(DianaGuess.fit(List.of(new double[] {1, 70, 0}), 0, 0));
-	}
 }

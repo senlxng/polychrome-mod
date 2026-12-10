@@ -1,6 +1,5 @@
 package dev.senlxng.skyblockmod.module.impl;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.senlxng.skyblockmod.hud.SkillHudElement;
 import dev.senlxng.skyblockmod.module.Category;
 import dev.senlxng.skyblockmod.module.Module;
@@ -107,7 +106,7 @@ public final class SkillTrackerModule extends Module implements TickListener, Me
 	@Override
 	public void onTick(Minecraft mc) {
 		boolean down = resetKey.isBound() && mc.gui.screen() == null
-				&& InputConstants.isKeyDown(mc.getWindow(), resetKey.get());
+				&& resetKey.isDown(mc.getWindow());
 		if (down && !resetKeyWasDown) {
 			tracker.resetRates();
 		}

@@ -1,6 +1,5 @@
 package dev.senlxng.skyblockmod.module.impl;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.senlxng.skyblockmod.debug.Capture;
 import dev.senlxng.skyblockmod.module.Category;
 import dev.senlxng.skyblockmod.module.Module;
@@ -37,7 +36,7 @@ public final class CaptureModule extends Module implements TickListener {
 		if (!key.isBound()) {
 			return;
 		}
-		boolean down = InputConstants.isKeyDown(mc.getWindow(), key.get());
+		boolean down = key.isDown(mc.getWindow());
 		if (down && !wasDown) {
 			capture(mc);
 		}

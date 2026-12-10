@@ -9,6 +9,7 @@ import dev.senlxng.skyblockmod.module.Module;
 import dev.senlxng.skyblockmod.module.ModuleManager;
 import dev.senlxng.skyblockmod.module.UpcomingFeatures;
 import dev.senlxng.skyblockmod.module.setting.BooleanSetting;
+import dev.senlxng.skyblockmod.module.setting.ButtonSetting;
 import dev.senlxng.skyblockmod.module.setting.ChoiceSetting;
 import dev.senlxng.skyblockmod.module.setting.ColorSetting;
 import dev.senlxng.skyblockmod.module.setting.KeySetting;
@@ -117,6 +118,9 @@ public final class MenuScreen extends Screen {
 	private NumberSetting dragging;
 	private int draggingX;
 	private KeySetting listening;
+	/** Keys pressed so far while recording a key (a combo is saved when the first key is let go). */
+	private final int[] combo = new int[KeySetting.MAX];
+	private int comboLen;
 	// Setting descriptions cut to fit, rebuilt only when the module or width changes
 	private Module settingDescFor;
 	private int settingDescWidth = -1;
@@ -640,8 +644,13 @@ public final class MenuScreen extends Screen {
 				drawBox(g, ex, ey, hover, c.hex(), a);
 				g.fill(ex + 3, ey + 3, ex + 13, ey + 13, Theme.fade(c.get(), a));
 			} else if (s instanceof KeySetting k) {
-				String label = listening == k ? "> Press a key <" : keyName(k.get());
+				String label = listening == k ? (comboLen == 0 ? "> Press keys <" : "> " + comboName(combo, comboLen) + " <")
+						: comboName(k.keys(), k.keys().length);
 				drawBox(g, ex, ey, hover || listening == k, label, a);
+			} else if (s instanceof ButtonSetting bs) {
+				g.fill(ex, ey, ex + EDITOR_W, ey + 16, Theme.fade(hover ? 0xFF3A2A36 : 0xFF000000, a));
+				g.outline(ex, ey, EDITOR_W, 16, Theme.fade(hover ? Theme.BORDER_FOCUS : Theme.ACCENT, a));
+				g.centeredText(font, bs.label, ex + EDITOR_W / 2, ey + 4, Theme.textFade(Theme.TEXT, a));
 			}
 		}
 	}
@@ -679,6 +688,21 @@ public final class MenuScreen extends Screen {
 		int knobX = x + (int) Math.round(n.fraction() * (EDITOR_W - 4));
 		g.fill(x, trackY, knobX + 2, trackY + 2, Theme.fade(Theme.ACCENT, a));
 		g.fill(knobX, y + 3, knobX + 4, y + 13, Theme.fade(hover ? Theme.TEXT : 0xFFCCCCCC, a));
+	}
+
+	/** "Left Shift + G", or "None". */
+	private String comboName(int[] keys, int n) {
+		if (n == 0) {
+			return "None";
+		}
+		StringBuilder b = new StringBuilder();
+		for (int i = 0; i < n; i++) {
+			if (i > 0) {
+				b.append(" + ");
+			}
+			b.append(keyName(keys[i]));
+		}
+		return b.toString();
 	}
 
 	private String keyName(int key) {
@@ -800,6 +824,9 @@ public final class MenuScreen extends Screen {
 				openPopup(c, ex, ey);
 			} else if (s instanceof KeySetting k && onEditor) {
 				listening = k;
+				comboLen = 0;
+			} else if (s instanceof ButtonSetting bs && onEditor) {
+				bs.press();
 			}
 			return true;
 		}
@@ -1048,6 +1075,17 @@ public final class MenuScreen extends Screen {
 	}
 
 	@Override
+	public boolean keyReleased(KeyEvent event) {
+		if (listening != null && comboLen > 0) {
+			listening.set(java.util.Arrays.copyOf(combo, comboLen));
+			listening = null;
+			comboLen = 0;
+			return true;
+		}
+		return super.keyReleased(event);
+	}
+
+	@Override
 	public boolean keyPressed(KeyEvent event) {
 		if (popupFor != null) {
 			if (event.isEscape() || (hexBox != null && hexBox.isFocused() && event.key() == InputConstants.KEY_RETURN)) {
@@ -1059,8 +1097,19 @@ public final class MenuScreen extends Screen {
 			}
 		}
 		if (listening != null) {
-			listening.set(event.isEscape() ? KeySetting.NONE : event.key());
-			listening = null;
+			if (event.isEscape()) {
+				listening.set(KeySetting.NONE);
+				listening = null;
+				return true;
+			}
+			// Collect keys held together; the combo is saved when the first one is let go
+			boolean seen = false;
+			for (int i = 0; i < comboLen; i++) {
+				seen |= combo[i] == event.key();
+			}
+			if (!seen && comboLen < combo.length) {
+				combo[comboLen++] = event.key();
+			}
 			return true;
 		}
 		if (event.isEscape() && settingsFor != null) {

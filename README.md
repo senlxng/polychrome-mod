@@ -3,6 +3,10 @@
 A fast, clean client-side Fabric mod for **Hypixel SkyBlock** on **Minecraft 26.2**.
 By senlxng.
 
+> Not an official Minecraft product. Not approved by or associated with Mojang, Microsoft or
+> Hypixel Inc. See [CREDITS.md](CREDITS.md) for third-party material and [PRIVACY.md](PRIVACY.md)
+> for what the mod sends and stores.
+
 ## Features
 
 | Status | Feature |
@@ -36,7 +40,7 @@ By senlxng.
 | ✅ | Commissions: progress with distance and arrow to each place (learned as you walk), beam to the nearest |
 | ✅ | Powder Tracker: Mithril, Gemstone and Glacite powder per hour |
 | ✅ | Mining Events: which event is on and its time left; a key tells your party |
-| ✅ | Powder Mining: boxes on treasure chest particles, Worm spawn alert |
+| ✅ | Powder Mining: boxes on treasure chest particles, Worm / Scatha! alert, worm spawn cooldown + last worm, crosshair bar |
 | ✅ | Tooltip Scroll: long tooltips fit on screen and scroll with the wheel |
 | ✅ | Guide: `/polychrome guide`, how to use the mod and a SkyBlock progression guide |
 | ✅ | Crystal Hollows: per-lobby waypoints (found places, `/polychrome ch add`, party-shared) |
@@ -50,7 +54,9 @@ By senlxng.
 | ✅ | Inventory search: type in the item list's search box and matching items light up in your inventory and chests |
 | ✅ | Storage Overview: every ender chest page and backpack in one searchable screen (`/polychrome storage`) |
 | ✅ | Party Menu: your party (leader crown, online dots) with one-click `/p` commands (`/poly party`, Right Shift menu, or a key) |
-| ✅ | Party Alerts: alert + sound + gold beacon when your party shares a Diana mob, alert on party RNG drops, one-key share of your own Diana mob |
+| ✅ | Metal Detector solver: in the Mines of Divan, stand still with the Metal Detector in 3+ spots and a waypoint marks the treasure |
+| ✅ | Profile Viewer: `/pv <name>` shows anyone's gear, accessories, pets, stats and money (your own API key); Player Interactions button when you right-click a player |
+| ✅ | Party Alerts: alert + sound + gold beacon when your party shares a Diana mob, alert on party RNG drops, one-key share of your own Diana mob, optional auto-share of rare finds (off, at your own risk) |
 | ✅ | Party Highlights: party members and Diana mobs outlined and/or tinted (through walls only if you turn that on, at your own risk) |
 | ✅ | Cooldowns: every item ability on cooldown in one box with bars |
 | ✅ | Session Summary: coins, skill XP and rare drops per session, shown when you come back (`/polychrome session`) |
@@ -86,7 +92,8 @@ By senlxng.
 | ✅ | Craft Flips: ingredient cost vs sell price on tooltips; best flips seen in menus (`/polychrome flips`) |
 | ✅ | 0.5.7: HOTM Powder (spent / to max in the HOTM menu), area outlines + tint for highlights, Forge Helper (`/polychrome forge`, panels around the Forge), calculator in every search box and sign, clickable snipe alerts |
 | ✅ | Mining Routes: press N on a block to add it to a numbered route (lines, next point in green); save / load / list / share routes (`/polychrome route`) |
-| ✅ | Glacite round: Hide Snow (no falling snow / snow particles), Glacite Map (HUD map of ores and gems in the Base Camp / Glacite Tunnels), Commission Blocks (outlines the ore your commissions need) |
+| ✅ | Routes menu (`/polychrome routes`): 22 built-in Mining Cult routes; Mineshaft routes load by themselves; import Skyblocker / Skytils / ColeWeight codes; ordered or static routes |
+| ✅ | Glacite round: Hide Snow (no falling snow / snow particles), Commission Blocks (outlines the ore your commissions need) |
 | ✅ | Raw Craft Cost: what an item costs from raw materials, plates / refined / enchanted parts broken down too; Shift lists the materials |
 | ✅ | AH Snipe Alerts: chat alert when a BIN is far under its usual price (never buys); watch list |
 | ✅ | Net Worth: by category (purse, bank, inventory, armour, storage, wardrobe, pets, accessories) |
@@ -95,7 +102,7 @@ By senlxng.
 | ✅ | Rift Timer: time left in the Rift with a low-time warning, motes per hour |
 | ✅ | Kuudra Helper: phase + timer, supplies, run splits, reward chest profit |
 | ✅ | Event Calendar: next SkyBlock events with countdowns, mayor + minister (`/polychrome events`, `mayor`) |
-| ✅ | Diana Burrows: burrow guess from two Ancestral Spade trails, marked with a waypoint |
+| ✅ | Diana Burrows: burrow guess from one spade use, nearby burrows marked with their type, box with the next one |
 | ✅ | Egg Hunt Spots: remembers where you found Hoppity eggs, marks them when an egg appears |
 | ✅ | Quest Tracker: objective, slayer quest and finished objectives on screen |
 | ✅ | End Visuals: darker End, mobs glow pink (only in The End) |
@@ -106,6 +113,17 @@ By senlxng.
 | ✅ | Fullbright: see in the dark without touching the Brightness option |
 | ✅ | Zoom: hold C to zoom, scroll to zoom further |
 | ✅ | Command Hotkeys: keys for Wardrobe, Pets, Storage, Equipment, Bazaar, SkyBlock menu |
+| ✅ | Rule Hotkeys: your own keys built from Scratch-like if / else blocks, any /command (0.5.14) |
+| ✅ | Mining Mode: Hard Stone in one flat colour and each gemstone in its own flat colour, with a toggle key (0.5.16) |
+| ✅ | Dark Menus: every container menu dark, with light titles (0.5.17) |
+| ✅ | Storage side by side: all ender chest pages and backpacks as windows next to each other, sized to fit (0.5.17) |
+| ✅ | Big storage view: an ender chest page / backpack / the Storage menu shows all your pages on one screen, the open one usable, click another to open it, search, inventory at the bottom (0.5.21) |
+| ✅ | No Fire Overlay: no flames over your screen while burning (0.5.21) |
+| ✅ | GUI Scale in half steps (1.5, 2.5, ...) and key combos for every Polychrome key (0.5.17) |
+| ✅ | Chat Copy: a copy button beside every chat message (0.5.18) |
+| ✅ | Hide repetitive messages: ✖ beside a message hides it and all like it; Hide repeats in the Chat module (0.5.19) |
+| ✅ | Updater: [Update] in chat / General > Updater / `/polychrome update` takes the newest build from this Mac, used after a restart (0.5.20) |
+| ✅ | AH Same as Last: a button on the auction price sign that types the price you used last, or the last price for the same set (0.5.15) |
 
 See [docs/PLAN.md](docs/PLAN.md) for the milestones, [docs/STYLE.md](docs/STYLE.md) for the look and
 [docs/TESTING.md](docs/TESTING.md) for testing on Hypixel.
@@ -117,13 +135,20 @@ Polychrome is built to stay within Hypixel's allowed-modifications rules:
 - **No automation.** It never clicks, moves, attacks, buys, sells, or sends chat/commands for you.
   The only things ever sent are a command or party message from a key you pressed (Command
   Hotkeys, "Share my spot") or a command you typed.
+  Exception: the opt-in setting "Auto-share rare finds" (off by default) can send one party-chat
+  message by itself.
 - **No seeing mobs or players through walls.** No ESP or x-ray: mob and NPC highlights are
   depth-tested, so blocks hide them. Only **waypoints** (fixed places you saved or a party
   member sent) can show through blocks, like in other common SkyBlock mods; turn that off with
   Waypoints → "Show through blocks".
+  Exception: two opt-in settings marked **"[Use at Own Risk — Hypixel Disallowed]"** (Party
+  Highlights and Commission Blocks "Through walls", both off by default) break this rule. Turning one on
+  can get your account banned.
 - **Only data you already have:** tab list, scoreboard, action bar, chat, item data, entities in view, plus public APIs (Hypixel's bazaar API, public price services).
 
-As with any mod, use it at your own risk; Hypixel decides what is allowed.
+As with any mod, use it at your own risk; Hypixel decides what is allowed. The software is
+provided "as is", without warranty (see [LICENSE](LICENSE)); the authors are not responsible for bans or
+lost items.
 
 ### Where prices come from
 
@@ -366,6 +391,14 @@ Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
   Bazaar (`/bz`) or SkyBlock menu (`/sbmenu`). A press sends that one command, exactly as
   if you typed it: no repeats, at most one command every half second, only with no screen
   open and (by default) only on SkyBlock. Only because you pressed the key.
+- **Rule Hotkeys** (Utilities tab, on by default; `/polychrome hotkeys` or "Open editor" in its
+  settings): make your own keys out of Scratch-like blocks. "when key [G] is pressed → if <on island
+  Dwarven Mines> and <holding drill> → send command /warp forge → else if ... → else ...". Conditions:
+  island, area, held item, another key held, sneaking, in a party, slayer quest, health below %, menu
+  open, sidebar / tab text; each can be flipped to "not", joined with "and" or "or". Actions: any
+  /command, a chat line, or turning a Polychrome feature on/off. One press runs at most one action (the
+  first "if" that fits), half a second apart; no waits or repeats. Keys stay quiet in menus unless a
+  branch has a "menu open called" block. The block that would run right now glows.
 - **Mob Highlights** (Visuals tab, on by default): mobs glow in a colour, the same way End
   Visuals makes mobs pink. **Ice Walkers** (Dwarven Mines) glow cyan, **rare mobs** (Minos
   Inquisitor, Lord Jawbus, Thunder, Golden/Diamond Goblin, Yeti, Reindrake, ...) gold with a
@@ -418,7 +451,8 @@ Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
   a menu is open, which the command can't do). It saves what Polychrome reads right now to
   `config/polychrome/captures/capture-<date>-<time>.txt`: scoreboard, tab list, last action
   bar, the last 60 game messages (not player chat), boss bars, name tags nearby, the held
-  item and the open menu with item details, and the dungeon map's colours. Send that file
+  item and the open menu with item details, the dungeon map's colours, and (in the Hub with a
+  Diana spade on your hotbar) the last particles around you. Send that file
   with your bug report so the parser can be fixed for the real text. It stays on your
   computer; look it over before sharing (it contains your recent game messages).
 - **Garden** (Garden tab, all on by default). Several of these read Hypixel's **tab list
@@ -464,7 +498,9 @@ Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
     area. If the event names an area, its name floats there (text only). Commission names like
     "Goblin Raid Slayer" no longer count as an event. Set "Tell party key" to send it to party chat.
   - **Powder Mining**: a small box around the particles on treasure chests (where to click),
-    and a title + ping when a Worm (or Scatha) spawns in the Crystal Hollows.
+    and a big "Worm" title + ping when a Worm spawns in the Crystal Hollows ("Scatha!" under it
+    when its name tag says Scatha). Scatha mining: a box with how long until the next worm can
+    spawn (30 s, setting) and the last worm, and a faint red bar left of the crosshair.
   - **Crystal Hollows**: walking into Mines of Divan, Jungle Temple, Goblin Queen's Den, Lost
     Precursor City, Khazad-dûm, Fairy Grotto, Dragon's Lair... adds a purple waypoint there.
     `/polychrome ch add <name>` marks your spot, `/polychrome ch clear` removes them, and
@@ -478,7 +514,8 @@ Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
   - **Pickaxe & Drill**: "Mining Speed Boost · 1m 52s" after you use it, "ready" when it's
     back (the real cooldown is learned from Hypixel's messages). Holding a drill: fuel and
     parts, and a warning under 10% fuel. Clicking too early no longer fills chat with "This
-    ability is on cooldown for 12s." (hidden; its number keeps the countdown exact). A small
+    ability is on cooldown for 12s." (hidden; its number keeps the countdown exact). A thin, faint
+    bar right of the crosshair fills while the ability cools down and flashes green when it's ready. A small
     grey "Pickobulus ready in 3s" and a quiet tick warn you just before it's back (seconds
     adjustable).
   - **Pickobulus Preview**: sneak while holding a pickaxe or drill with Pickobulus and the
@@ -655,7 +692,8 @@ Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
     wheel. `/polychrome storage hyperion` says in chat which page it's on.
   - **Cooldowns** (Utilities): right- or left-click with an item whose description has an
     ability with a cooldown, and a box (bottom right of centre) counts it down with a bar.
-    Hypixel's "on cooldown for 3s" message corrects it; "not enough mana" cancels it.
+    Hypixel's "on cooldown for 3s" message corrects it; "not enough mana" cancels it. Pickaxe and
+    drill abilities are left to the Pickaxe & Drill box.
   - **Session Summary** (Utilities): from joining SkyBlock until you leave or log out: coins
     made, skill XP per skill, rare drops. When you leave it's saved, and the next time you
     join, chat shows "Last session: 2h 10m · coins +12.3M ...". `/polychrome session` anytime.
@@ -681,7 +719,27 @@ Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
     When someone posts an RNG / rare drop (RARE DROP!, CRAZY RARE DROP!, PRAY TO RNGESUS, Chimera,
     Daedalus Stick...) you get a title and a ping. Your own messages never alert. After you dig
     out a Diana mob yourself, click the chat line or press the **Share my Diana mob** key (unbound)
-    within 60 s: it sends one `/pc x: .., y: .., z: .. <mob>` (once per mob).
+    within 60 s: it sends one `/pc x: .., y: .., z: .. <mob>` with the burrow's spot (once per mob).
+    **Auto-share rare finds [Use at Own Risk — Not Clearly Allowed by Hypixel]** is off. Turned on, it
+    sends that message by itself when you dig out a Minos Inquisitor, Sphinx, Manticore or King Minos
+    (a switch for each). Rare drops have their own switch, also off, and go without coordinates. One
+    message per find, at least 10 s apart (mobs and drops counted separately), 5 per 5 minutes at most,
+    only in the Hub during the event and when the Party Menu knows your party (after starting the game:
+    press Refresh list). Hypixel forbids automating player actions and has no clear exception for chat
+    messages, so it's your call.
+  - **Profile Viewer** (Party tab, on): `/pv <name>` (or `/polychrome pv`, `/po pv`; no name = you) shows the
+    player's Gear (armor, equipment, inventory, hover for the real tooltip), Accessories & Pets, Stats (skills,
+    Catacombs, slayers, HOTM) and Money (purse, bank, rough net worth). Needs your own Hypixel API key from
+    developer.hypixel.net: `/polychrome apikey <key>`. Players who turned off API access show "hidden".
+    Right-clicking a player opens Hypixel's menu with a **Player Interactions** button on top: View Profile,
+    Party invite/kick, Trade, Visit, Friend add, Copy name. Each click sends one command.
+    The **Compare** tab (or `/polychrome compare <name>`, or "Compare with me") lists only the differences between
+    you and them, biggest first: stats, skills, slayers, money, and each gear slot. Green = higher.
+    A second row of tabs shows Collections, Minions (highest tier of each), Bestiary (kills) and the Garden
+    (level, plots, visitors, crop and composter upgrades).
+  - **Metal Detector** (Mining tab, on): in the Mines of Divan, hold the Metal Detector and stand still for a moment
+    in 3 or more different spots (not in a straight line). A gold **Treasure** waypoint marks the chest. If it shows two
+    heights, step up a block and stand still once more. It only reads the distance on the action bar.
   - **Party Highlights** (Party tab, on): players in your party (the Party Menu must be on) and
     Diana mobs within 48 blocks get a thin outline box and/or a flat colour (Style: Outline,
     Unicolor, Both; colours per kind). Walls hide them like the mob itself. The setting
@@ -717,10 +775,14 @@ Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
     minutes before an event (setting), or always ("Always show"). Optional chat reminder.
     `/polychrome events` lists the next 10; `/polychrome mayor` shows every perk. Mayor data
     comes from Hypixel's public election API (no key), refreshed every 20 minutes.
-  - **Diana Burrows**: in the Hub, use the Ancestral Spade, walk about 10 blocks to the side
-    and use it again: the two particle trails cross at the burrow, and a "Burrow guess"
-    waypoint (orange beam) marks it for 3 minutes. Digging a burrow clears it. You still walk
-    and dig yourself. Inquisitor sharing is in Waypoints (Phase 1).
+  - **Diana Burrows**: in the Hub, with an Ancestral, Archaic or Deific Spade on your hotbar. Use the
+    spade once: its trail is a curve that ends at the burrow, and the guess is marked with a white beam
+    and a flat 3x3 outline on the ground. An unclear trail gives no guess instead of a wrong one. With the
+    spade in hand, burrows near you are marked on their exact block: green = start, red = mob, gold =
+    treasure (the type comes from their particles). "Next:" is the nearest one, and a box shows its
+    direction and distance, how many you found and your chain (2/4). Marks go away when you dig, when
+    nothing is there, and in a new lobby. They are drawn by the Waypoints module, so its **Show
+    through blocks** setting applies. You still walk, warp and dig yourself. Sharing is in Party Alerts.
   - **Egg Hunt Spots**: every Hoppity egg you find saves the spot for that island. When a new
     egg appears ("HOPPITY'S HUNT ... has appeared!"), the spots you know there show as
     waypoints for 20 minutes. Learned as you play, so it starts empty.
@@ -790,11 +852,12 @@ has 50,000 µs, a frame at 60 FPS about 16,600 µs):
 Mixins: everything uses Fabric API events except six small mixins (`mixin/`): the lightmap
 (End Visuals darkening, Fullbright), mob render state (End Visuals glow), the camera's field of
 view (Zoom), the mouse (Zoom: scroll to zoom, slower turning), particle packets (Diana
-Burrows reads the spade trail for 3 seconds after you use it; otherwise one boolean check) and
+Burrows reads them in the Hub with a spade on your hotbar; otherwise one boolean check) and
 the arm swing length (Reduce Motion; one boolean check when off). The glow itself is a normal
 render layer added through Fabric's `LivingEntityRenderLayerRegistrationCallback`; the vanilla
 scoreboard and boss bar are swapped through Fabric's HUD element registry.
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE).
+MIT for our own code, see [LICENSE](LICENSE). Third-party data (such as the built-in mining routes)
+is not covered; see [CREDITS.md](CREDITS.md).

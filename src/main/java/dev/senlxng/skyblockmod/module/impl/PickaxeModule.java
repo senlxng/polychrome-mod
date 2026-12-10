@@ -9,6 +9,7 @@ import dev.senlxng.skyblockmod.mining.PickaxeAbility;
 import dev.senlxng.skyblockmod.module.Category;
 import dev.senlxng.skyblockmod.module.Module;
 import dev.senlxng.skyblockmod.module.listener.ChatFilterListener;
+import dev.senlxng.skyblockmod.module.listener.HudListener;
 import dev.senlxng.skyblockmod.module.listener.MessageListener;
 import dev.senlxng.skyblockmod.module.listener.TickListener;
 import dev.senlxng.skyblockmod.module.setting.BooleanSetting;
@@ -16,7 +17,10 @@ import dev.senlxng.skyblockmod.module.setting.NumberSetting;
 import dev.senlxng.skyblockmod.skyblock.SkyblockContext;
 import dev.senlxng.skyblockmod.skyblock.TextUtil;
 import dev.senlxng.skyblockmod.ui.Alerts;
+import dev.senlxng.skyblockmod.ui.CrosshairBar;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -31,7 +35,7 @@ import java.util.List;
  * its fuel and parts with a low-fuel warning. The cooldown is learned from Hypixel's own
  * "used" and "now available" messages, so Heart of the Mountain upgrades are counted.
  */
-public final class PickaxeModule extends Module implements TickListener, MessageListener, ChatFilterListener {
+public final class PickaxeModule extends Module implements TickListener, MessageListener, ChatFilterListener, HudListener {
 	private final BooleanSetting readyAlert = add(new BooleanSetting(
 			"ready_alert", "Ready title", "Show a title when the ability is ready again", false));
 	private final NumberSetting lowFuel = add(new NumberSetting(
@@ -42,6 +46,8 @@ public final class PickaxeModule extends Module implements TickListener, Message
 			"soon_warning", "Ready-soon warning", "A small grey note and a soft tick a few seconds before the ability is ready", true));
 	private final NumberSetting soonSeconds = add(new NumberSetting(
 			"soon_seconds", "Warn this early", "How many seconds before it's ready", 3, 1, 10, 1, "s"));
+	private final BooleanSetting crosshairBar = add(new BooleanSetting(
+			"crosshair_bar", "Crosshair bar", "A thin, faint bar right of the crosshair that fills up while the ability is on cooldown and flashes green when it's ready", true));
 	private final BooleanSetting everywhere = add(new BooleanSetting(
 			"everywhere", "Show everywhere", "Show the box on any island, not only mining islands", false));
 
@@ -57,6 +63,11 @@ public final class PickaxeModule extends Module implements TickListener, Message
 	private Drill drill;
 	private boolean fuelWarned;
 	private int ticks;
+	private boolean barShown;
+	private boolean cooling;
+	private long readyAt = -1;
+	/** Frames the crosshair bar was drawn (smoke test). */
+	public int barFramesForTest;
 
 	public PickaxeModule() {
 		super("pickaxe", "Pickaxe & Drill", "Pickaxe ability cooldown, drill fuel and parts", Category.MINING);
@@ -160,6 +171,7 @@ public final class PickaxeModule extends Module implements TickListener, Message
 			soonShown = false; // armed again for the next cooldown
 		}
 		boolean show = SkyblockContext.onSkyblock() && (everywhere.get() || MiningState.onMiningIsland() || testMode);
+		barShown = show && crosshairBar.get() && miningTool;
 		long left = ability.remaining(now());
 		if (!show || (left < 0 && drill == null)) {
 			hud.clear();
@@ -180,6 +192,29 @@ public final class PickaxeModule extends Module implements TickListener, Message
 		}
 		hud.accent = left == 0 ? 0xFF50FF78 : dev.senlxng.skyblockmod.ui.Theme.ACCENT;
 		hud.setLines(lines, n, mc.font);
+	}
+
+	@Override
+	public void onHud(GuiGraphicsExtractor g, DeltaTracker delta) {
+		long now = now();
+		long left = ability.remaining(now);
+		if (left > 0) {
+			cooling = true;
+		} else if (cooling && left == 0) {
+			cooling = false;
+			readyAt = now;
+		}
+		Minecraft mc = Minecraft.getInstance();
+		if (!barShown || left < 0 || CrosshairBar.hidden(mc)) {
+			return;
+		}
+		long readyMs = left > 0 ? -1 : (readyAt < 0 ? CrosshairBar.READY_SHOW_MS : now - readyAt);
+		if (readyMs >= CrosshairBar.READY_SHOW_MS) {
+			return;
+		}
+		float progress = 1f - (float) left / Math.max(1, ability.cooldownMs(ability.ability()));
+		CrosshairBar.draw(g, true, progress, readyMs, 0x80FFFFFF);
+		barFramesForTest++;
 	}
 
 	/** Subtle: a small grey subtitle for a second and a quiet tick, no chat line. */

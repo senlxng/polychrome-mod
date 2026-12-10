@@ -1,6 +1,5 @@
 package dev.senlxng.skyblockmod.utilities;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -15,7 +14,7 @@ public final class Zoom {
 
 	// ---- Settings (set by the module) ----
 	public static volatile boolean enabled;
-	public static int key = -1;
+	public static dev.senlxng.skyblockmod.module.setting.KeySetting key;
 	public static double defaultZoom = 4;
 	public static boolean smooth = true;
 	public static boolean scrollToChange = true;
@@ -42,7 +41,7 @@ public final class Zoom {
 			return true;
 		}
 		Minecraft mc = Minecraft.getInstance();
-		return key >= 0 && mc.gui.screen() == null && InputConstants.isKeyDown(mc.getWindow(), key);
+		return key != null && mc.gui.screen() == null && key.isDown(mc.getWindow());
 	}
 
 	/** Called from the camera's FOV calculation every frame: the zoomed FOV. */

@@ -37,7 +37,7 @@ import java.util.Map;
  */
 public final class GemstoneModule extends Module implements TickListener, WorldRenderListener {
 	private static final int MAX = 1500;
-	private static final int SLICES_PER_TICK = 2;
+	private static final int SLICES_PER_TICK = 4;
 
 	private enum Gem {
 		RUBY("Ruby", 0xFFFF3030, Blocks.STAINED_GLASS.red(), Blocks.STAINED_GLASS_PANE.red(), true),
@@ -93,6 +93,29 @@ public final class GemstoneModule extends Module implements TickListener, WorldR
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 	private final BlockPos.MutableBlockPos near = new BlockPos.MutableBlockPos();
 	private RegionMesh scanMesh = new RegionMesh();
+	private ClientLevel scanLevel;
+	private final java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> isGem = s -> {
+		Gem g = byBlock.get(s.getBlock());
+		return g != null && gemOn[g.ordinal()].get();
+	};
+	private final dev.senlxng.skyblockmod.render.BlockScan.Visitor found = (x, y, z, s) -> {
+		if (scanCount >= MAX) {
+			return false;
+		}
+		int mask = RegionDraw.airMask(scanLevel, near, x, y, z);
+		if (mask != 0) {
+			int c = byBlock.get(s.getBlock()).color;
+			scanMesh.add(x, y, z, c, mask);
+			scanPos[scanCount] = BlockPos.asLong(x, y, z);
+			scanColor[scanCount] = c;
+			scanCount++;
+		}
+		return true;
+	};
+	private final java.util.function.ToIntFunction<net.minecraft.world.level.block.Block> gemColor = b -> {
+		Gem g = byBlock.get(b);
+		return g == null || !gemOn[g.ordinal()].get() ? 0 : g.color;
+	};
 	private RegionMesh drawMesh = new RegionMesh();
 	private final RegionDraw region = new RegionDraw();
 	private double camX;
@@ -148,26 +171,15 @@ public final class GemstoneModule extends Module implements TickListener, WorldR
 			cz = p.getZ();
 			r = (int) Math.round(range.get());
 		}
+		int left = RegionDraw.prune(level, mc.player.blockPosition(), pos, near, drawPos, drawColor, drawCount, drawMesh, gemColor);
+		if (left >= 0) {
+			drawCount = left;
+		}
 		int side = r * 2 + 1;
 		for (int k = 0; k < SLICES_PER_TICK && sliceX < side; k++, sliceX++) {
 			int x = cx - r + sliceX;
-			for (int y = cy - r; y <= cy + r; y++) {
-				for (int z = cz - r; z <= cz + r && scanCount < MAX; z++) {
-					pos.set(x, y, z);
-					Gem g = byBlock.get(level.getBlockState(pos).getBlock());
-					if (g == null || !gemOn[g.ordinal()].get()) {
-						continue;
-					}
-					int mask = RegionDraw.airMask(level, near, x, y, z);
-					if (mask == 0) {
-						continue;
-					}
-					scanMesh.add(x, y, z, g.color, mask);
-					scanPos[scanCount] = pos.asLong();
-					scanColor[scanCount] = g.color;
-					scanCount++;
-				}
-			}
+			scanLevel = level;
+			dev.senlxng.skyblockmod.render.BlockScan.slice(level, x, cy - r, cy + r, cz - r, cz + r, isGem, found);
 		}
 		if (sliceX >= side) {
 			// Sweep done: swap it in for drawing and start the next one

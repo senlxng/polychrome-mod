@@ -37,8 +37,14 @@ public final class Gear {
 			"cap", "head", "chestplate", "tunic", "jacket", "shirt", "leggings", "pants", "trousers", "boots", "shoes",
 			"slippers", "sandals", "galoshes");
 
-	/** One item: display name and lore, without colour codes. */
-	public record Item(String name, List<String> lore) {
+	/**
+	 * One item: display name (with § colours), lore without colour codes, lore with colours,
+	 * the SkyBlock id ("HYPERION", "" if none) and stack size.
+	 */
+	public record Item(String name, List<String> lore, List<String> rawLore, String id, int count) {
+		public Item(String name, List<String> lore) {
+			this(name, lore, lore, "", 1);
+		}
 	}
 
 	/** Reads gear from one profile member object. */
@@ -166,14 +172,18 @@ public final class Gear {
 			return null;
 		}
 		List<String> lore = new ArrayList<>();
+		List<String> raw = new ArrayList<>();
 		if (display.get("Lore") instanceof List<?> l) {
 			for (Object x : l) {
 				if (x instanceof String s) {
+					raw.add(s);
 					lore.add(COLOR.matcher(s).replaceAll(""));
 				}
 			}
 		}
-		return new Item(name, lore);
+		String id = tag.get("ExtraAttributes") instanceof Map<?, ?> ea && ea.get("id") instanceof String i ? i : "";
+		int count = m.get("Count") instanceof Number n ? Math.max(1, n.intValue()) : 1;
+		return new Item(name, lore, raw, id, count);
 	}
 
 	/** NBT payload of the given type: Map for compounds, List for lists, String, numbers; arrays skipped. */

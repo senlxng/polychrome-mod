@@ -48,7 +48,7 @@ import java.util.Set;
  */
 public final class CommissionBlocksModule extends Module implements TickListener, WorldRenderListener {
 	private static final int MAX = 2000;
-	private static final int SLICES_PER_TICK = 2;
+	private static final int SLICES_PER_TICK = 4;
 
 	private final NumberSetting range = add(new NumberSetting(
 			"range", "Range", "How far around you to look", 16, 6, 32, 2, " blocks"));
@@ -92,6 +92,29 @@ public final class CommissionBlocksModule extends Module implements TickListener
 	private int ticks;
 	private boolean testMode;
 	private final net.minecraft.client.renderer.SubmitNodeCollector.CustomGeometryRenderer boxes = this::drawBoxes;
+	private ClientLevel scanLevel;
+	private final java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> isWanted = s -> {
+		OreKind o = OreBlocks.of(s.getBlock());
+		return o != null && wanted.contains(o);
+	};
+	private final dev.senlxng.skyblockmod.render.BlockScan.Visitor found = (x, y, z, s) -> {
+		if (scanCount >= MAX) {
+			return false;
+		}
+		int mask = RegionDraw.airMask(scanLevel, near, x, y, z);
+		if (mask != 0) {
+			int c = OreBlocks.of(s.getBlock()).color;
+			scanMesh.add(x, y, z, c, mask);
+			scanPos[scanCount] = BlockPos.asLong(x, y, z);
+			scanColor[scanCount] = c;
+			scanCount++;
+		}
+		return true;
+	};
+	private final java.util.function.ToIntFunction<net.minecraft.world.level.block.Block> oreColor = b -> {
+		OreKind o = OreBlocks.of(b);
+		return o == null ? 0 : o.color;
+	};
 
 	public CommissionBlocksModule() {
 		super("commission_blocks", "Commission Blocks",
@@ -139,26 +162,15 @@ public final class CommissionBlocksModule extends Module implements TickListener
 			cz = p.getZ();
 			r = (int) Math.round(range.get());
 		}
+		int left = RegionDraw.prune(level, mc.player.blockPosition(), pos, near, drawPos, drawColor, drawCount, drawMesh, oreColor);
+		if (left >= 0) {
+			drawCount = left;
+		}
 		int side = r * 2 + 1;
 		for (int k = 0; k < SLICES_PER_TICK && sliceX < side; k++, sliceX++) {
 			int x = cx - r + sliceX;
-			for (int y = cy - r; y <= cy + r; y++) {
-				for (int z = cz - r; z <= cz + r && scanCount < MAX; z++) {
-					pos.set(x, y, z);
-					OreKind o = OreBlocks.of(level.getBlockState(pos).getBlock());
-					if (o == null || !wanted.contains(o)) {
-						continue;
-					}
-					int mask = RegionDraw.airMask(level, near, x, y, z);
-					if (mask == 0) {
-						continue;
-					}
-					scanMesh.add(x, y, z, o.color, mask);
-					scanPos[scanCount] = pos.asLong();
-					scanColor[scanCount] = o.color;
-					scanCount++;
-				}
-			}
+			scanLevel = level;
+			dev.senlxng.skyblockmod.render.BlockScan.slice(level, x, cy - r, cy + r, cz - r, cz + r, isWanted, found);
 		}
 		if (sliceX >= side) {
 			long[] tp = drawPos;

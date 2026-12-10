@@ -43,6 +43,24 @@ public final class WaypointService {
 		version++;
 	}
 
+	/**
+	 * Replaces everything from {@code source} with these in one go. Unlike {@link #add}, two of
+	 * them may have the same name (e.g. two "Mob burrow"s).
+	 */
+	public static void replaceSource(String source, List<Waypoint> waypoints) {
+		boolean changed = LIST.removeIf(w -> w.source.equals(source));
+		for (Waypoint w : waypoints) {
+			if (LIST.size() >= MAX) {
+				LIST.remove(0);
+			}
+			LIST.add(w);
+			changed = true;
+		}
+		if (changed) {
+			version++;
+		}
+	}
+
 	public static void removeSource(String source) {
 		if (LIST.removeIf(w -> w.source.equals(source))) {
 			version++;

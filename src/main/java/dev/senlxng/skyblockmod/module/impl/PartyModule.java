@@ -1,6 +1,5 @@
 package dev.senlxng.skyblockmod.module.impl;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.senlxng.skyblockmod.module.Category;
 import dev.senlxng.skyblockmod.module.Module;
 import dev.senlxng.skyblockmod.module.listener.MessageListener;
@@ -90,7 +89,7 @@ public final class PartyModule extends Module implements MessageListener, TickLi
 		if (!key.isBound()) {
 			return;
 		}
-		boolean down = mc.player != null && mc.gui.screen() == null && InputConstants.isKeyDown(mc.getWindow(), key.get());
+		boolean down = mc.player != null && mc.gui.screen() == null && key.isDown(mc.getWindow());
 		if (down && !wasDown) {
 			mc.gui.setScreen(new PartyScreen(this));
 		}

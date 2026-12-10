@@ -92,6 +92,11 @@ public final class CooldownsModule extends Module implements TickListener, Messa
 		for (Component c : l.lines()) {
 			lore.add(TextUtil.clean(c.getString()));
 		}
+		// Pickaxe / drill abilities belong to the Pickaxe box, which reads Hypixel's real "used" and "now available"
+		// lines (0.5.22: this box guessed them from the description and showed a different time).
+		if (dev.senlxng.skyblockmod.mining.Pickobulus.isMiningTool(lore)) {
+			return null;
+		}
 		return Cooldowns.ability(lore);
 	}
 

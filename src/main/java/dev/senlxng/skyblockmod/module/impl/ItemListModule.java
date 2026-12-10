@@ -31,6 +31,11 @@ public final class ItemListModule extends Module implements TickListener, Screen
 			"width", "List width", "How many columns of items. You can also drag the list's left edge."
 					+ " It never covers the inventory; the highest value fills all free space.",
 			MAX_COLUMNS, MIN_COLUMNS, MAX_COLUMNS, 1, " columns"));
+	private final dev.senlxng.skyblockmod.module.setting.ChoiceSetting visibility = add(new dev.senlxng.skyblockmod.module.setting.ChoiceSetting(
+			"visibility", "When to show", "Always; only while you search (click the search box); or when the mouse"
+					+ " touches the right edge of the screen", 0, "Always", "Only while searching", "Right screen edge"));
+	private final NumberSetting iconScale = add(new NumberSetting(
+			"icon_scale", "Icon Scale", "Bigger item icons (handy on small screens); fewer fit in the list", 1, 1, 2, 0.25, "x"));
 	private final BooleanSetting fullTooltips = add(new BooleanSetting(
 			"full_tooltips", "Full tooltips", "Hovering an item shows its in-game description"
 					+ " (downloaded from the NEU item repo the first time, then cached)", true));
@@ -81,6 +86,14 @@ public final class ItemListModule extends Module implements TickListener, Screen
 
 	public void toggleListVisible() {
 		visible.set(!visible.get());
+	}
+
+	public int visibilityMode() {
+		return visibility.index();
+	}
+
+	public double iconScale() {
+		return iconScale.get();
 	}
 
 	public int toggleKey() {

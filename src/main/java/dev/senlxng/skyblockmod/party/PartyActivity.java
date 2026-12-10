@@ -49,8 +49,28 @@ public final class PartyActivity {
 			{"siamese lynx", "Siamese Lynxes"},
 			{"minotaur", "Minotaur"},
 			{"champion", "Minos Champion"},
+			{"king minos", "King Minos"},
+			{"manticore", "Manticore"},
+			{"sphinx", "Sphinx"},
 			{"inq", "Minos Inquisitor"},
 	};
+	/**
+	 * Names {@link #dianaTag} looks for. A list of its own on purpose: Party Highlights (and its
+	 * opt-in through-walls mode) uses it, so mobs added to chat reading never get shown there.
+	 */
+	private static final String[][] TAGS = {
+			{"minos inquisitor", "Minos Inquisitor"},
+			{"minos champion", "Minos Champion"},
+			{"minos hunter", "Minos Hunter"},
+			{"gaia construct", "Gaia Construct"},
+			{"siamese lynxes", "Siamese Lynxes"},
+			{"siamese lynx", "Siamese Lynxes"},
+			{"minotaur", "Minotaur"},
+	};
+	/** Only Hypixel's own line: an optional shout ("Uh oh!"), then the dig, and nothing else. */
+	private static final Pattern DUG_OUT = Pattern.compile(
+			"^(?:[A-Za-z][A-Za-z ]{0,20}! )?You dug out (?:an? |the )?"
+					+ "(?:(?:Blessed|Stalwart|Venerable|Exalted|Empyrean) )?([A-Za-z ]+)!$");
 
 	private static final Pattern DROP = Pattern.compile(
 			"(?i)\\b(?:(?:very |crazy |insane )?rare drop|pet drop|rng drop|pray to rngesus|rngesus|insane drop)\\b");
@@ -129,16 +149,26 @@ public final class PartyActivity {
 		return null;
 	}
 
-	/** "Uh oh! You dug out a Minos Inquisitor!" -> "Minos Inquisitor" (null if not a dig line). */
+	/**
+	 * "Uh oh! You dug out a Minos Inquisitor!" -> "Minos Inquisitor" (null if not a dig line).
+	 * The whole line must match, so someone writing this in any chat doesn't count.
+	 */
 	public static String dugOut(String line) {
-		if (line == null) {
+		if (line == null || line.length() > 100) {
 			return null;
 		}
-		int i = line.indexOf("You dug out ");
-		if (i < 0) {
+		Matcher m = DUG_OUT.matcher(line);
+		if (!m.matches()) {
 			return null;
 		}
-		return dianaMob(line.substring(i + 12).toLowerCase(Locale.ROOT));
+		String name = m.group(1).toLowerCase(Locale.ROOT);
+		for (String[] d : DIANA) {
+			// Whole names only, not the short forms people type ("inq")
+			if (name.equals(d[0]) && (d[0].equals("siamese lynx") || d[1].toLowerCase(Locale.ROOT).equals(d[0]))) {
+				return d[1];
+			}
+		}
+		return null;
 	}
 
 	/**
@@ -146,11 +176,9 @@ public final class PartyActivity {
 	 * names count here (no "inq" / "champion" short forms).
 	 */
 	public static String dianaTag(String cleanLower) {
-		for (String[] d : DIANA) {
-			if (d[0].indexOf(' ') > 0 || d[0].equals("minotaur")) {
-				if (cleanLower.contains(d[0])) {
-					return d[1];
-				}
+		for (String[] d : TAGS) {
+			if (cleanLower.contains(d[0])) {
+				return d[1];
 			}
 		}
 		return null;

@@ -76,10 +76,23 @@ public final class PolychromeCommand {
 				.executes(PolychromeCommand::help)
 				.then(literal("menu").executes(c -> open(() -> new MenuScreen())))
 				.then(literal("hud").executes(c -> open(() -> new HudEditScreen(null))))
+				.then(literal("update").executes(c -> {
+					if (ModuleManager.byId("updater") instanceof dev.senlxng.skyblockmod.module.impl.UpdaterModule u) {
+						say(c, "Looking for a newer Polychrome...", ChatFormatting.GRAY);
+						u.update(msg -> c.getSource().sendFeedback(msg));
+					}
+					return 1;
+				}))
 				.then(literal("guide")
 						.executes(c -> open(() -> new dev.senlxng.skyblockmod.ui.GuideScreen(-1)))
 						.then(literal("mod").executes(c -> open(() -> new dev.senlxng.skyblockmod.ui.GuideScreen(0))))
 						.then(literal("skyblock").executes(c -> open(() -> new dev.senlxng.skyblockmod.ui.GuideScreen(1)))))
+				.then(literal("compare").then(argument("name", StringArgumentType.word())
+						.executes(c -> profileView(c, StringArgumentType.getString(c, "name"), dev.senlxng.skyblockmod.ui.ProfileScreen.COMPARE_TAB))))
+				.then(literal("pv")
+						.executes(c -> profileView(c, ""))
+						.then(argument("name", StringArgumentType.word())
+								.executes(c -> profileView(c, StringArgumentType.getString(c, "name")))))
 				.then(literal("npcs").executes(PolychromeCommand::listNpcs))
 				.then(literal("status").executes(PolychromeCommand::status))
 				.then(literal("party").executes(c -> {
@@ -109,7 +122,10 @@ public final class PolychromeCommand {
 						.then(literal("add").then(argument("rule", StringArgumentType.greedyString())
 								.executes(PolychromeCommand::addFilter)))
 						.then(literal("remove").then(argument("rule", StringArgumentType.greedyString())
-								.executes(PolychromeCommand::removeFilter))))
+								.executes(PolychromeCommand::removeFilter)))
+						.then(literal("hide").then(argument("id", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1))
+								.executes(PolychromeCommand::hideLike)))
+						.then(literal("undo").executes(PolychromeCommand::undoFilter)))
 				.then(literal("find")
 						.executes(c -> find(c, ""))
 						.then(argument("words", StringArgumentType.greedyString())
@@ -126,7 +142,7 @@ public final class PolychromeCommand {
 							if (ModuleManager.byId("party_finder") instanceof dev.senlxng.skyblockmod.module.impl.PartyFinderModule pf) {
 								pf.setApiKey(StringArgumentType.getString(c, "key"));
 							}
-							say(c, "API key saved (only on this computer). Party Finder now shows Catacombs level and secrets.",
+							say(c, "API key saved (only on this computer). Party Finder and /pv can now look up players.",
 									ChatFormatting.GREEN);
 							return 1;
 						})))
@@ -263,6 +279,22 @@ public final class PolychromeCommand {
 					}
 					return 1;
 				}))
+				.then(literal("hotkeys").executes(c -> {
+					if (!(ModuleManager.byId("hotkey_rules") instanceof dev.senlxng.skyblockmod.module.impl.HotkeyRulesModule hm)
+							|| !hm.isEnabled()) {
+						say(c, "Turn on Rule Hotkeys in the menu first.", ChatFormatting.RED);
+						return 0;
+					}
+					return open(() -> new dev.senlxng.skyblockmod.ui.HotkeyRulesScreen(hm, null));
+				}))
+				.then(literal("routes").executes(c -> {
+					var rm = routes();
+					if (rm == null || !rm.isEnabled()) {
+						say(c, "Turn on Mining Routes in the menu first.", ChatFormatting.RED);
+						return 0;
+					}
+					return open(() -> new dev.senlxng.skyblockmod.ui.RoutesScreen(rm));
+				}))
 				.then(literal("route")
 						.executes(PolychromeCommand::routeHelp)
 						.then(literal("save").then(argument("name", StringArgumentType.greedyString())
@@ -292,20 +324,6 @@ public final class PolychromeCommand {
 								.then(argument("name", StringArgumentType.greedyString())
 										.executes(c -> route(c, r -> r.importClipboard(Minecraft.getInstance(),
 												StringArgumentType.getString(c, "name")))))))
-				.then(literal("glacitemap").executes(c -> {
-					if (ModuleManager.byId("glacite_map") instanceof dev.senlxng.skyblockmod.module.impl.GlaciteMapModule map) {
-						for (String line : map.status()) {
-							say(c, line, ChatFormatting.LIGHT_PURPLE);
-						}
-					}
-					return 1;
-				}).then(literal("clear").executes(c -> {
-					if (ModuleManager.byId("glacite_map") instanceof dev.senlxng.skyblockmod.module.impl.GlaciteMapModule map) {
-						map.clear();
-					}
-					say(c, "Glacite Map cleared: it fills in again as you walk.", ChatFormatting.GREEN);
-					return 1;
-				})))
 				.then(literal("drops")
 						.executes(PolychromeCommand::listDrops)
 						.then(literal("clear").executes(c -> {
@@ -342,10 +360,29 @@ public final class PolychromeCommand {
 								.executes(PolychromeCommand::removeWaypoint)))
 						.then(argument("name", StringArgumentType.greedyString())
 								.executes(PolychromeCommand::toggleWaypoint))));
+		// "/pv <name>" like other SkyBlock mods (client-side: never sent to Hypixel)
+		d.register(literal("pv")
+				.executes(c -> profileView(c, ""))
+				.then(argument("name", StringArgumentType.word())
+						.executes(c -> profileView(c, StringArgumentType.getString(c, "name")))));
 		for (String alias : ALIASES) {
 			// Bare "/poly" shows the help like "/polychrome"; anything after it goes to /polychrome's sub-commands
 			d.register(literal(alias).executes(PolychromeCommand::help).redirect(root));
 		}
+	}
+
+	private static int profileView(CommandContext<FabricClientCommandSource> c, String name) {
+		return profileView(c, name, 0);
+	}
+
+	private static int profileView(CommandContext<FabricClientCommandSource> c, String name, int tab) {
+		var pv = dev.senlxng.skyblockmod.module.impl.ProfileViewerModule.get();
+		if (pv == null || !pv.isEnabled()) {
+			say(c, "Profile Viewer is off (Right Shift menu -> Party).", ChatFormatting.RED);
+			return 0;
+		}
+		pv.open(name, tab);
+		return 1;
 	}
 
 	private static int open(java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> screen) {
@@ -359,20 +396,25 @@ public final class PolychromeCommand {
 		say(c, "Polychrome commands (short: /poly or /po instead of /polychrome):", ChatFormatting.LIGHT_PURPLE);
 		say(c, "/polychrome guide  -  how to use Polychrome + a SkyBlock guide", ChatFormatting.AQUA);
 		say(c, "/polychrome menu  ·  /polychrome hud", ChatFormatting.GRAY);
+		say(c, "/polychrome hotkeys  -  your own if / else hotkeys (block editor)", ChatFormatting.GRAY);
 		say(c, "/polychrome npcs  -  NPC spots on this island", ChatFormatting.GRAY);
 		say(c, "/polychrome waypoint <name>  -  show or hide a waypoint", ChatFormatting.GRAY);
 		say(c, "/polychrome waypoint add|remove <name>  ·  waypoint clear", ChatFormatting.GRAY);
 		say(c, "/polychrome route  -  mining routes (mark blocks with N, save, load, list)", ChatFormatting.GRAY);
+		say(c, "/polychrome routes  -  Routes menu (Mineshaft routes load by themselves)", ChatFormatting.GRAY);
 		say(c, "/polychrome forge  -  Forge Helper  ·  /polychrome hotm  -  HOTM powder spent / to max", ChatFormatting.GRAY);
 		say(c, "/polychrome slayer reset [all]  -  new slayer session", ChatFormatting.GRAY);
 		say(c, "/polychrome highlight add|remove <mob>  ·  highlight list", ChatFormatting.GRAY);
-		say(c, "/polychrome filter add|remove <text>  ·  filter list  -  hide chat lines", ChatFormatting.GRAY);
+		say(c, "/polychrome update  -  take the newest Polychrome build (used after a restart)", ChatFormatting.GRAY);
+		say(c, "/polychrome filter add|remove <text>  ·  filter list  ·  filter undo  -  hide chat lines (or click ✖ beside a message)", ChatFormatting.GRAY);
 		say(c, "/polychrome find <words>  -  highlight items in menus (no words = stop)", ChatFormatting.GRAY);
 		say(c, "/polychrome share [note]  -  send your coordinates to party chat", ChatFormatting.GRAY);
 		say(c, "/polychrome ch add <name>  ·  ch clear  -  Crystal Hollows waypoints (this lobby)", ChatFormatting.GRAY);
 		say(c, "/polychrome drops [clear]  -  your last rare drops", ChatFormatting.GRAY);
 		say(c, "/polychrome fishing [reset]  ·  trophy  ·  hotspots  -  fishing records", ChatFormatting.GRAY);
 		say(c, "/polychrome note <text>  -  save a note where you stand", ChatFormatting.GRAY);
+		say(c, "/pv [name]  -  Profile Viewer: gear, stats and money (needs your API key)", ChatFormatting.GRAY);
+		say(c, "/polychrome compare <name>  -  only the differences between you and them", ChatFormatting.GRAY);
 		say(c, "/polychrome apikey <key>  -  your Hypixel API key, for Party Finder stats", ChatFormatting.GRAY);
 		say(c, "/polychrome party  -  Party Menu: members + one-click /p commands", ChatFormatting.GRAY);
 		say(c, "/polychrome capture  -  save what Polychrome reads (to send for fixes)", ChatFormatting.GRAY);
@@ -580,6 +622,45 @@ public final class PolychromeCommand {
 		return 1;
 	}
 
+	/** The ✖ button beside a chat message: hide it and every message like it. */
+	private static int hideLike(CommandContext<FabricClientCommandSource> c) {
+		ChatModule m = chat();
+		int id = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "id");
+		String rule = m.buttons().rule(id);
+		if (rule == null) {
+			say(c, "That message is too old to hide from its button. Use /polychrome filter add <text>.", ChatFormatting.RED);
+			return 0;
+		}
+		String error = m.rules().add(rule);
+		if (error != null && !error.contains("already")) {
+			say(c, "Not hidden: " + error + ".", ChatFormatting.RED);
+			return 0;
+		}
+		m.rulesChanged();
+		String sample = m.buttons().sample(id);
+		if (sample.length() > 60) {
+			sample = sample.substring(0, 57) + "...";
+		}
+		c.getSource().sendFeedback(Component.literal("Hidden from now on: messages like \"" + sample + "\"  ")
+				.withStyle(ChatFormatting.GREEN)
+				.append(Component.literal("[Undo]").withStyle(s -> s.withColor(ChatFormatting.YELLOW)
+						.withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/polychrome filter undo"))
+						.withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal("Show them again"))))));
+		return 1;
+	}
+
+	private static int undoFilter(CommandContext<FabricClientCommandSource> c) {
+		ChatModule m = chat();
+		if (m.rules().size() == 0) {
+			say(c, "No chat filters of your own to undo.", ChatFormatting.RED);
+			return 0;
+		}
+		var removed = m.rules().remove(String.valueOf(m.rules().size()));
+		m.rulesChanged();
+		say(c, "Showing again: \"" + dev.senlxng.skyblockmod.chat.ChatHide.pretty(removed.text) + "\".", ChatFormatting.GREEN);
+		return 1;
+	}
+
 	private static int clearFilters(CommandContext<FabricClientCommandSource> c) {
 		ChatModule m = chat();
 		int n = m.rules().size();
@@ -598,7 +679,7 @@ public final class PolychromeCommand {
 		}
 		for (int i = 0; i < rules.size(); i++) {
 			var r = rules.get(i);
-			say(c, (i + 1) + ". " + r.text + "  (hid " + r.hits + ")", ChatFormatting.GRAY);
+			say(c, (i + 1) + ". " + dev.senlxng.skyblockmod.chat.ChatHide.pretty(r.text) + "  (hid " + r.hits + ")", ChatFormatting.GRAY);
 		}
 		say(c, "Ready-made filters are switched in the menu: General > Chat.", ChatFormatting.DARK_GRAY);
 		return 1;
@@ -742,6 +823,8 @@ public final class PolychromeCommand {
 		say(c, "Now: " + (cur.name.isEmpty() ? "unsaved route" : "\"" + cur.name + "\"") + ", " + cur.size() + " points.", ChatFormatting.GRAY);
 		say(c, "/polychrome route save <name>  ·  load <name>  ·  list  ·  delete <name>", ChatFormatting.GRAY);
 		say(c, "/polychrome route new  ·  undo  ·  export (copy)  ·  import [name] (paste)", ChatFormatting.GRAY);
+		say(c, "/polychrome routes  -  the Routes menu: built-in Mineshaft routes, yours, import Skyblocker/Skytils codes",
+				ChatFormatting.GRAY);
 		return 1;
 	}
 

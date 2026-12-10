@@ -30,8 +30,8 @@ Polychrome uses `MAJOR.MINOR.PATCH` version numbers, with `-alpha` / `-beta` whi
 | `0.0.10` | Visuals (Glossy Look & Focus Mode) (M7, M42) | ✅ built |
 | `0.1.0-alpha` | First Alpha baseline: all of `0.0.1`–`0.0.10` | ✅ baseline |
 | `0.1.1-alpha` | Command aliases (`/poly`, `/po`) & DPS fix | 🔨 built, waiting for feedback |
-| `0.1.2-alpha` | Own message highlight & Rainbow Purse | planned |
-| `0.2.0-alpha` | Item List UX & layout (13" MacBook Air, GUI Scale 4) | planned |
+| `0.1.2-alpha` | Own message highlight & Rainbow Purse | built as `0.5.27-alpha` |
+| `0.2.0-alpha` | Item List UX & layout (13" MacBook Air, GUI Scale 4) | built as `0.5.30-alpha` |
 | `0.2.1-alpha` | Item List Quick Market | planned |
 | `0.3.0-alpha` | User Bug Reporter | planned |
 | `0.3.1-alpha` | Profile Viewer | planned |
@@ -48,6 +48,22 @@ Polychrome uses `MAJOR.MINOR.PATCH` version numbers, with `-alpha` / `-beta` whi
 | `0.5.8-alpha` | Forge Helper round 2: smaller resizable panels, icon tabs, bookmarks, "Can make", 3×3 / furnace recipe view + tree, item tooltips | 🔨 built, tested (feedback → 0.5.9) |
 | `0.5.9-alpha` | Tooltips on top of the Forge Helper; Tooltip Scroll down to one line on any tooltip | 🔨 built, tested (feedback → 0.5.10) |
 | `0.5.10-alpha` | Slot Locker, pets in the item list, item list search off by default, Glacite Map shows tunnels + works on the whole island | 🔨 built, waiting for feedback |
+| `0.5.11-alpha` | Diana helper: one-use burrow guess, confirmed burrows with type, next-burrow box, opt-in auto-share of rare finds | 🔨 built, waiting for feedback |
+| `0.5.12-alpha` | Route library: 22 Mining Cult routes built in, Mineshaft routes load by themselves, Routes menu, Skyblocker/Skytils import, ordered/static routes | 🔨 built, waiting for feedback |
+| `0.5.13-alpha` | Glacite Map removed, mined ores lose their outline at once, cheaper block scans | 🔨 built, waiting for feedback |
+| `0.5.14-alpha` | Rule Hotkeys: your own keys built from Scratch-like if / else blocks, any /command | 🔨 built, waiting for feedback |
+| `0.5.15-alpha` | AH "Same as last": a button on the auction price sign that types the last price (and the last price for the same set) | 🔨 built, waiting for feedback |
+| `0.5.16-alpha` | Mining Mode: Hard Stone one flat colour, each gemstone its own flat colour, toggle key | 🔨 built, waiting for feedback |
+| `0.5.17-alpha` | Dark Menus, storage pages side by side, half-step GUI scale, key combos | 🔨 built, waiting for feedback |
+| `0.5.18-alpha` | Chat Copy: a copy button beside every chat message | 🔨 built, waiting for feedback |
+| `0.5.19-alpha` | Hide repetitive messages: ✖ "hide messages like this" button + Hide repeats | 🔨 built, waiting for feedback |
+| `0.5.20-alpha` | Updater: update from this Mac's build folder inside the game, used after a restart | 🔨 built, waiting for feedback |
+| `0.5.21-alpha` | Big storage view (all pages on one screen, open page live, click to open) + No Fire Overlay | 🔨 built, waiting for feedback |
+| `0.5.22-alpha` | Scatha mining: worm spawn cooldown box + last worm, Worm / Scatha! title, crosshair bars; pickaxe abilities only in the Pickaxe box | 🔨 built, waiting for feedback |
+| `0.5.23-alpha` | Profile Viewer (`/pv`): gear, accessories & pets, stats, money; Player Interactions button on Hypixel's right-click menu | 🔨 built, waiting for feedback |
+| `0.5.24-alpha` | Profile Viewer Compare page: only the differences, biggest gaps first | 🔨 built, waiting for feedback |
+| `0.5.25-alpha` | Metal Detector solver (Mines of Divan): treasure waypoint from the action bar distances | 🔨 built, waiting for feedback |
+| `0.5.26-alpha` | Profile Viewer: collections, minions, bestiary, garden | 🔨 built, waiting for feedback |
 | `0.6.x-beta` | Live Hypixel parser fixes & stabilisation | later |
 | `1.0.0` | First full public release | later |
 
@@ -1212,6 +1228,219 @@ Asked for after the rollback to 0.5.1 (the earlier 0.5.2–0.6.1 round is in doc
 - Unverified live: pet names / rarities against Hypixel's real pet menu, the lock on Hypixel's
   menus (SkyBlock menu slots are not inventory slots, so they are never locked).
 
+### 0.5.22-alpha — Scatha mining + one pickaxe cooldown (2026-12-05)
+- Asked for: "when scatha mining theres a worm cooldown showcaser and fix the cool down menu [...] the one that is
+  more middle shows a different time the bottom CD showder and fuel thing is better remove the middle one and make
+  a bar next to crosshair very suble to see when the actual cd i done then make it so when the worn things shows up
+  it says normal worm or worm and under that "Scatha!"", then "and last worm". Capture 2026-12-05 22:48 (Crystal
+  Hollows, Magma Fields, Tunnel Vision drill).
+- **Cooldowns** box no longer takes abilities of mining tools (lore with Breaking Power): it started Tunnel Vision
+  from the lore's "Cooldown: 82s" on every right click and disagreed with the Pickaxe box, which uses Hypixel's
+  "used" / "now available" lines.
+- **Pickaxe & Drill** "Crosshair bar" (on): `ui/CrosshairBar`, 2×14 px right of the crosshair, faint white fill
+  while the ability cools down, green for 2.5 s (fading) when it's ready; only holding a mining tool, no bar in menus.
+- **Powder Mining** (Scatha mining): pure `mining/WormWatch`. Spawn line -> chat "Worm spawned! (n)", big red
+  title "Worm" + ping; the new worm's name tag ("[Lv10] Scatha" vs "[Lv5] Worm", tags that were there before don't
+  count, 5 s window, 24 blocks) adds "Scatha!" under it, a higher ping and "It's a Scatha! (n)". Box "Worm
+  Cooldown" (Crystal Hollows, after the first worm in this lobby): "Worm spawn · 18s / ready", "Last worm: Scatha
+  · 12s ago", "Worms 27 · Scathas 1". Faint red bar left of the crosshair for the spawn cooldown. Settings: Worm
+  cooldown box, Worm crosshair bar, Worm spawn cooldown (30 s, the number other Scatha mods use; unverified).
+- Tests: WormWatchTest (2). Smoke 175–177: a "[Lv10] Scatha" stand after the spawn line -> title "Worm / Scatha!",
+  box shown, bar drawn.
+
+### 0.5.21-alpha — Big storage view + No Fire Overlay (2026-12-05)
+- Asked for: "I want the enderchest to be like in other skyblock mods thats not how it is right now fix it", then
+  "and no fire overlay when burning".
+- **Big storage view** (Storage Overview module, setting "Big storage view", on): an ender chest page, a backpack or
+  the Storage menu (only once a page is remembered) fills the screen with all pages in a grid (masonry, up to 4
+  columns, scrolls), search on top (matches outlined, the rest dimmed; kept between pages), your inventory at the
+  bottom. The open page is the real menu: its slots are moved onto its spot in the grid (`mixin/SlotAccessor`,
+  Slot.x/y are final), menu at 0,0, so click / Shift / number keys / drag work as usual; the top row of glass +
+  page buttons is hidden. Other pages show what they held last time; a click sends `/enderchest N` or
+  `/backpack N` (from the title "Ender Chest (N/9)" / "... Backpack (Slot #N)"; one click = one command).
+  "Normal view" (top-left) turns the setting off and shows the plain menu with a "Big storage view" button.
+  `ContainerScreenMixin` draws the view instead of the chest picture; `AbstractContainerScreenMixin`: "clicked
+  outside" (drops the held item) = outside the view's panels, no old labels. Replaces 0.5.17's "other pages
+  beside" (TRIED). Pure `qol/StoragePages`, `StorageLayout.masonry`; `ui/StorageOverlay`.
+- **No Fire Overlay** (Visuals, on by default): `ScreenEffectRendererMixin` cancels `submitFire`; you still burn.
+- Tests: StorageLayoutTest +2 (masonry, page commands). Smoke 201–203: open page live (slot 10 in the grid, the
+  glass row hidden, inventory at the bottom), 3 pages, a click on another page = "enderchest 3", fire overlay
+  skipped; screenshots `storage-big-view`, `storage-big-view-search`.
+
+### 0.5.20-alpha — Updater (2026-12-05)
+- Asked for: "make an update button in the mod so you can update it withou reinsalling". The repo is private
+  with no releases, so the user chose: update from this Mac's build folder (`~/polychrome/build/libs`).
+- New module **Updater** (General, on by default; Tell me on join, Update now button) + `/polychrome update`.
+  On join it checks off-thread and says "Polychrome X is ready [Update]". Update = copy the newest
+  `polychrome-<v>+26.2.jar` next to the running jar as `.jar.part` -> atomic move to `.jar.new` (Fabric only
+  loads `.jar`; the running jar is never written to); a shutdown hook renames it to `.jar` and deletes the old
+  jar. A `.jar.new` left by a crash is finished at the next start. Dev runs (no jar) never swap.
+- Pure `update/Versions` (jar names, number-by-number compare, alpha < beta < release); `update/Updater`.
+  Tests VersionsTest (3, incl. the swap in a temp folder). Smoke 208 (check reads the build folder, dev game = no jar).
+
+### 0.5.19-alpha — Hide repetitive messages (2026-12-05)
+- Asked for: "make it so all repetetive messages can be turned off like for compact and locked chests in
+  nucleus". Their exact wording isn't known (not captured), so instead of guessed built-in filters:
+- **✖ button** beside every message (Chat Copy module, now named **Chat Buttons**: Copy button, Hide button,
+  Button side). It runs `/polychrome filter hide <id>` (client command; Fabric hooks
+  `sendUnattendedCommand`, so chat clicks reach it); the id points into `ChatHide.Buttons` (last 500
+  messages) holding a "like this" rule: `regex:^...$` of the whole cleaned line with every number (with , .)
+  as `[\d,.]+`. Added to the Chat module's own filters; reply has an [Undo] (`/polychrome filter undo` =
+  remove the newest rule). `/polychrome filter list` and undo show such rules readable ("You found # ...").
+- **Hide repeats** (Chat module: Off / 10 s / 1 min / 5 min, default Off): the exact same cleaned line again
+  within the window is hidden (a steady stream stays hidden until it pauses; last 300 lines kept).
+- Pure `chat/ChatHide` (likeRule, pretty, Buttons, Repeats); tests ChatHideTest (3). Smoke 206 also clicks
+  the ✖ command for real (rule +1, a similar line hidden, another kept, undo shows it again) and checks repeats.
+
+### 0.5.18-alpha — Chat Copy (2026-12-05)
+- Asked for: "make it so there is a copy button beside chat messages so i can coppy things".
+- New module **Chat Copy** (General, on by default; Button side Right / Left). A dark grey "⧉" is added to
+  each game message (Fabric MODIFY_GAME, via `ChatFilterListener.formatMessage`) with
+  `ClickEvent.CopyToClipboard` (plain text, § codes removed) and a "Click to copy" hover. Open chat and
+  click it. No button on the action bar, blank lines or dividers. Registered before ChatModule, so the copied
+  text has no timestamp. Only game messages (everything on Hypixel); signed player chat on other servers
+  has no Fabric modify event.
+- Pure `chat/ChatCopy`; tests ChatCopyTest (2). Smoke 206–207; screenshot `chat-copy`.
+
+### 0.5.17-alpha — Dark Menus, storage side by side, GUI scale, key combos (2026-12-05)
+- Asked for: "a dark mode for all containers and a better visual for enderchest and backpacks so every
+  window is besides themselfs so i can see everything and make it so gui scale can be scaled by 0.5 also
+  and that keybinds can have multiple keys".
+- **Dark Menus** (Visuals, off by default; Menu colour, dark grey): `visuals/DarkMenus` repaints the 21
+  container pictures (`textures/gui/container/*.png`: chest, inventory, furnace, ...) on the GPU from the
+  active resource pack's own pictures (`writeToTexture`, the textures allow COPY_DST), instant; off = the
+  real pictures written back; reload = painted again. Pure `visuals/DarkPalette` (greys keep their place
+  against the panel grey, so edges and slots stay visible; colours dimmed). Titles light via
+  `ContainerLabelsMixin` (AbstractContainerScreen + InventoryScreen `extractLabels`, only vanilla's 0xFF404040).
+- **Storage side by side**: `StorageStore` now keeps each item's menu slot and the page's storage rows
+  (old pages = packed). Pure `qol/StorageLayout` (rows of pages in reading order, the column count that
+  makes everything biggest while it fits; scrolls only below the smallest size). `ui/StorageGrid` draws
+  them; the overview (`/polychrome storage`, new Open key) uses the whole screen, and an open ender chest
+  page / backpack / Hypixel's "Storage" menu shows the other pages to its left (setting "Other pages
+  beside", read-only, item list search highlights matches). Needs room left of the menu (a smaller GUI
+  scale gives more).
+- **GUI Scale** (General, off by default; 1–6 in 0.5 steps, 2.5): `utilities/GuiScale` + `WindowMixin`
+  (setGuiScale: whole scale = half step rounded up for sharp items, GUI size = framebuffer / scale) +
+  `GuiRendererMixin` (ortho projection + scissor use the real scale). Put in when the Polychrome menu
+  closes. Never smaller than 320 x 240 GUI pixels.
+- **Key combos**: `KeySetting` holds up to 3 keys, all held = pressed (`isDown(window)`); saved as a
+  number (one key) or a list. In the menu: hold the keys, let go to save, Esc = None. Every module key
+  uses it (Zoom too). Hotkey Rules keep their own single keys.
+- 13 mixins now. Tests: SettingsTest.keyCombos, GuiScaleTest (2), DarkPaletteTest (2), StorageLayoutTest
+  (3). Smoke 201–205 (dark menus 21 pictures / 0 after off / pages beside; GUI scale 1.5 -> GUI width
+  matches, back to whole after off); screenshots `dark-menus-storage`, `gui-scale-1.5`.
+
+### 0.5.16-alpha — Mining Mode (2026-12-05)
+- Asked for: "toggle mining mode so hard stone is one color gemstones are one color like full the texture
+  only their respective color no shading just unicolor".
+- New module **Mining Mode** (Mining, off by default). Settings: On (the toggle key flips it), Toggle key
+  (unbound), Only while mining (on: Dwarven Mines, Glacite Tunnels, Crystal Hollows, Mineshafts), Hard
+  Stone + Hard Stone colour (dark grey), Gemstones. Hard Stone = the stone texture; each gem = its stained
+  glass + pane edge texture in the gem's colour (OreKind colours, Onyx near-black), fully opaque.
+- How: `visuals/FlatBlocks` writes flat-colour pixels straight into the block atlas on the GPU (every mip
+  level, padding included). Chunks point into the atlas, so it's instant: no resource reload, no chunk
+  rebuild, works the same with Sodium. Off = the sprite's own images written back (padding = nearest edge
+  pixel). A resource reload makes a new atlas texture; the module sees that and paints it again.
+  Minecraft's own face shading (sides darker than tops) and light still apply.
+- Pure `mining/MiningModeColors`; `module/impl/MiningModeModule`. No mixin.
+- Tests: MiningModeColorsTest (2). Smoke 199–200 (stone wall + red / lime glass + light blue pane, 25
+  textures painted, 0 after turning it off); screenshot `mining-mode`.
+
+### 0.5.15-alpha — AH "Same as last" (2026-12-04)
+- Asked for: "a ah feature so when i put items of the same kind so like biohazard gear ... a button
+  'same as last' so i dont have to put in the price everytime".
+- New module **AH Same as Last** (Economy, on by default). When the sign where you type an auction's
+  price opens (a sign within 10 s of the "Create BIN Auction" / "Create Auction" menu, with no other
+  menu in between), buttons appear above Done: **"Same as last: 1,200,000"** (the last price you used
+  for anything) and, when it differs, **"Last Biohazard: 1,200,000"** (the last price for the same set;
+  setting "Same set button"). A button only types the number on the sign's first line; you still press
+  Done, so nothing is clicked or sent for you.
+- The price is learned when the sign closes (the first line that reads as a price: "1.2m", "1200000";
+  stored as a plain number). The set is the item's SkyBlock id without the piece word (BIOHAZARD_HELMET
+  and BIOHAZARD_BOOTS -> BIOHAZARD; STARRED_ is dropped too). The item is read from slot 13 of the menu,
+  else the first real SkyBlock item in it. 200 sets kept, saved in module data.
+- Pure `economy/AuctionPrices`; `module/impl/AuctionPriceModule`.
+- Tests: AuctionPricesTest (4). Smoke 197–198 (fake Create BIN Auction menus + price signs: learns 1.2m
+  for Biohazard and 900m for a Hyperion, shows both buttons on the Boots' sign, fills the line, ignores a
+  sign from another menu); screenshot `ah-same-as-last`.
+- Unverified live: Create Auction menu titles, the item in slot 13, that Hypixel's price sign reads line 1.
+
+### 0.5.14-alpha — Rule Hotkeys (2026-12-04)
+- Asked for: "hotkeys that only work when specific rules apply that you can change so like a build of if
+  statements ... like scratch the game", "so i can use any / commands".
+- New module **Rule Hotkeys** (Utilities, on by default, no rules until you make one). Block editor
+  `ui/HotkeyRulesScreen` (`/polychrome hotkeys`, "Open editor" button on its settings page via the new
+  `ButtonSetting`, optional key): yellow hat "when key [G] is pressed", orange if / else if / else, green
+  condition blocks (click "is" to make it "not"; "and"/"or" between them), pink action blocks. ▾ changes a
+  block's kind, white slots are typed into, ✕ removes, ↑ ↓ reorder, + adds. The block that would run right
+  now glows yellow. Toolbar: On/Off, Run now, Copy, Delete (second click).
+- Conditions: on SkyBlock, on island, in area, holding (name or SkyBlock id), also holding key, sneaking,
+  in a party, slayer quest active, health below %, menu open called, sidebar shows, tab list shows.
+  Actions: send any /command (Fabric client commands like /polychrome work too), say in chat, turn a
+  feature on/off, do nothing.
+- Rules (Hypixel): one press = at most one action, the first "if" that fits; half a second between
+  actions; no wait / repeat / chain blocks. Keys don't fire with a screen open, except branches that have a
+  "menu open called" block, and never while typing in a text box. "else" never runs in menus.
+- Pure `hotkey/HotkeyRule` + `HotkeyFacts` (live facts read only on a key press), saved in module data.
+- Tests: HotkeyRuleTest (9). Smoke 194–196 builds a rule by clicking blocks, Run now sends
+  `/time set 1234` and checks the world time; screenshot `hotkey-editor`.
+
+### 0.5.12-alpha — Route library (2026-12-02)
+- 22 community routes from the Mining Cult Discord built in (`assets/polychrome/routes/library.json`, source copy
+  in `docs/routes/`): 17 Glacite Mineshaft types + a crystal-shaft route, 4 Glacite Tunnels gemstone loops, Peridot
+  Spawning. WP: (Waypointer) codes were converted once with Waypointer's own GPL decoder in a scratch folder; only
+  the coordinates are in the mod. Ask the route makers before shipping the library publicly.
+- In a Mineshaft the sidebar code (`JADE_1`, `RUBY_C`, ...) picks the route (yours first, then the library's);
+  leaving puts your previous route back. `mining/Mineshafts`, `RouteLibrary`, `RouteImport` (pure, tested).
+- Ordered routes show the point you're at, 2 before and 4 ahead, with a line from you to the next point;
+  static routes show every point. Point notes ("1-7 + Reset") are shown instead of the number.
+- Routes menu (`/polychrome routes`, optional key): Library / My routes tabs, search, Show/Hide, Keep (your
+  editable copy), Ordered/Static, Use here (link to this shaft), Delete (second click), Import clipboard.
+- Import reads Skyblocker and Skytils codes (several routes at once), ColeWeight/SkyHanni lists, x y z lines;
+  a WP: code points to waypointermod.com/converter.
+- Next: the online route list (catalog file on GitHub, needs a public repo) once this is tested.
+
+### 0.5.11-alpha — Diana helper (2026-12-01)
+- Asked for: "an actual good helper for diana so a toggle for auto waypoint sharer for party when
+  rare stuff and good waypoints to guess burrows and etc".
+- **What was wrong:** the old guess needed two spade uses 8+ blocks apart and crossed two straight
+  lines, but the trail is a curve, so the lines missed. It took the most common particle type of
+  3 s (burrow and lava particles count too), polled the mouse (fast clicks got lost), never saw
+  burrows, only knew "Ancestral Spade", and kept its waypoint when changing Hub lobby. `dugOut`
+  looked for its text anywhere in a line, so a player writing it in guild chat counted as a dig.
+  It didn't know the mobs from the November 2025 rework.
+- **Guess** (`events/DianaGuess`, pure): the trail is a cubic Bezier curve with particles at equal
+  steps. A least-squares cubic gives its shape. Its first control point is 4 blocks along your
+  view + 3 up, so it is d = 3u + sqrt(9u² + 7) blocks away (u = start steepness), and the whole
+  curve has 3d / (start speed) steps. Repeats, far-away points and one stray point are left out.
+  No guess if the points aren't one curve, the end is impossible, or dropping the newest point
+  moves the end by more than 2 blocks. The guess goes to the nearest grass block with room above.
+- **Burrows** (`DianaParticles`, `DianaBurrows`, pure): the sparkle plus 2 particles of one type,
+  within 2 s, on grass. Removed when dug (the block you clicked), when you stand there with the
+  spade out for 5 s and see nothing, and on a new lobby / island. A confirmed burrow replaces the
+  guess near it. Waypoint source `diana`: guess = flat 3x3 outline, burrow = exact block.
+- **Auto-share** (Party Alerts, OFF by default): `party/DianaShare` (pure) decides. Own digs only
+  (the whole chat line must match), once per find, 10 s between messages of a kind, 5 per 5
+  minutes, never queued, nothing unless Hub + event on + a known party with someone else in it.
+  If it isn't sent, the one-press share is offered as before. That share now sends the burrow's
+  spot instead of where you are when you press, and forgets it when you change lobby.
+- **Rules check (2026-12-01):** Hypixel's support pages refuse automated reading, so this is from
+  search results that quote the Allowed Modifications page: all mods are at your own risk, automating
+  player actions is disallowed, and what doesn't clearly fit an allowed category should be assumed
+  disallowed. They don't mention automatic chat messages. Forum players disagree; no staff answer
+  was found. So the setting says "Not Clearly Allowed", not "Disallowed".
+- **Sources:** hypixelskyblock.minecraft.wiki (Mythological Ritual, Griffin Burrows, Ancestral
+  Spade, King Minos, changelogs of 4 and 9 November 2025) and SkyHanni's and Skyblocker's public
+  source for particle numbers, chat lines and the curve. Facts only, no code: the formula for d
+  was worked out from the geometry and checked against theirs.
+- `/polychrome capture` did not record particles; it now has a "Diana particles" section.
+- Ideas, not built: next burrow from the arrow after digging (needs a capture first), a warp
+  suggestion, a Diana profit / mob counter, highlighting the new mobs.
+- Tests: `DianaTest` (13), `DianaShareTest` (7), WaypointServiceTest +1 (339 in total). Smoke
+  132–135 (real click + packets: guess, 3 burrow types, capture, dig, clearing) and 165
+  (auto-share, only recorded, never sent).
+- Unverified live: see "Known unknowns" in `CLAUDE.md`.
+
 ## Later
 
 ### 0.6.x-beta — Live Hypixel parser fixes & stabilisation
@@ -1227,3 +1456,37 @@ See `docs/TRIED.md` (one row per reverted or skipped feature, with what was lear
 No automation, no ESP/x-ray, only data the client already receives plus public APIs. Mobs,
 players and NPCs are only ever drawn depth-tested. Since M26, fixed **places** (waypoints) may
 be drawn through blocks (user request, setting on by default), never entities.
+The exceptions the user asked for (all off by default, with the risk in the setting's name) are listed
+in `CLAUDE.md`; since 0.5.11-alpha one of them is sending rare Diana finds to party chat.
+
+### 0.5.23-alpha — Profile Viewer + Player Interactions (2026-12-09)
+- `/pv [name]`, `/polychrome pv`, `/po pv`: `ui/ProfileScreen` tabs Gear (armor, equipment, hotbar, inventory with
+  real tooltips), Accessories & Pets, Stats (skills + average, Catacombs + classes, secrets, slayers, HOTM + powder),
+  Money (purse, bank, personal bank, item value, rough net worth). Profile switch button, refresh, 5 min cache.
+- Data: Hypixel API with the user's own key only (`ProfileService.fetchRaw`); SkyCrypt's API is behind a Cloudflare
+  check, so there is no no-key fallback. Without a key the screen explains how to get one.
+- Pure `profile/ProfileData` (+ `Gear.Item` now has id, coloured lore, count) and `profile/PlayerActions`.
+- Right-clicking a real player (not an NPC) then a container opening within 3 s adds a "Player Interactions" button
+  (`ProfileViewerModule`, Category.PARTY); `ui/PlayerInteractionsScreen`: View Profile, Party invite/kick, Trade,
+  Visit, Friend add, Copy name. One click = one command, 0.5 s gap.
+
+### 0.5.24-alpha — Profile Viewer Compare page (2026-12-09)
+- Fifth tab "Compare" in `ui/ProfileScreen`; also `/polychrome compare <name>` and "Compare with me" in Player
+  Interactions. Your own profile is looked up with the same key (cached 5 min).
+- Pure `profile/ProfileCompare`: stats, skills, classes, secrets, HOTM, fairy souls, slayers, purse, bank, rough net
+  worth, each armor/equipment slot (item names + value), best hotbar item, accessory and pet counts. Only differences;
+  both sides must know a number (hidden API parts are left out); sorted by relative gap. Green = higher.
+
+### 0.5.25-alpha — Metal Detector solver (2026-12-09)
+- Asked for before the 0.5.26 profile pages. `MetalDetectorModule` (Mining, on): in the Crystal Hollows, zone "Mines of
+  Divan", each action bar "TREASURE: 12.3m" read after standing still 10 ticks is a sphere; pure `mining/MetalDetector`
+  centres the readings, checks they spread sideways (not one line), least-squares x/z (+ y when readings differ in height
+  by > 0.9), else two mirror heights (below shown first) until a reading from another height decides. A reading that
+  misses the answer by > 2.4 m = new treasure, start over. New lobby clears. Waypoint source `metal_detector` (the
+  Waypoints module's own through-walls setting applies: it's a place, not an entity). Only reads; never digs or moves.
+
+### 0.5.26-alpha — Profile Viewer: Collections, Minions, Bestiary, Garden (2026-12-09)
+- Second row of tabs in `ui/ProfileScreen`. `ProfileData` reads `collection` (biggest first, names from the item list),
+  `player_data.crafted_generators` (highest tier per minion type + unique tiers), `bestiary.kills` (total + per mob).
+- Garden: one more request per profile, only when the tab is opened (`ProfileService.fetchGarden`,
+  `/v2/skyblock/garden?profile=`), pure `profile/ProfileGarden` (level from XP, plots, visitors, crop + composter upgrades).

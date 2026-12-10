@@ -3,6 +3,7 @@ package dev.senlxng.skyblockmod.module.setting;
 import com.google.gson.JsonPrimitive;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -69,5 +70,21 @@ class SettingsTest {
 		assertFalse(k.isBound());
 		k.fromJson(new JsonPrimitive(72));
 		assertEquals(72, k.get());
+	}
+
+	@Test
+	void keyCombos() {
+		KeySetting k = new KeySetting("k", "K", "", 71);
+		assertEquals(new JsonPrimitive(71), k.toJson(), "one key is still saved as a number");
+		k.set(new int[] {340, 71, 340, KeySetting.NONE, 72, 73});
+		assertArrayEquals(new int[] {340, 71, 72}, k.keys(), "no repeats, no NONE, at most 3");
+		assertEquals(72, k.get(), "main key = the last one");
+		KeySetting back = new KeySetting("k", "K", "", KeySetting.NONE);
+		back.fromJson(k.toJson());
+		assertArrayEquals(k.keys(), back.keys(), "combo survives a save");
+		back.fromJson(new JsonPrimitive(-1));
+		assertFalse(back.isBound());
+		k.reset();
+		assertArrayEquals(new int[] {71}, k.keys());
 	}
 }

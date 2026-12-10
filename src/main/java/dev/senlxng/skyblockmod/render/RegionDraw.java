@@ -36,6 +36,43 @@ public final class RegionDraw {
 		return m;
 	}
 
+	/**
+	 * Drops blocks near {@code me} that no longer have their colour (mined, or turned to bedrock) and
+	 * rebuilds the mesh, so a broken block loses its outline the same tick instead of at the next sweep.
+	 * Returns the new count, or -1 if nothing changed.
+	 */
+	public static int prune(net.minecraft.client.multiplayer.ClientLevel level, net.minecraft.core.BlockPos me,
+			net.minecraft.core.BlockPos.MutableBlockPos pos, net.minecraft.core.BlockPos.MutableBlockPos near,
+			long[] at, int[] color, int n, RegionMesh mesh, java.util.function.ToIntFunction<net.minecraft.world.level.block.Block> colorOf) {
+		int kept = 0;
+		for (int i = 0; i < n; i++) {
+			long p = at[i];
+			int dx = net.minecraft.core.BlockPos.getX(p) - me.getX();
+			int dy = net.minecraft.core.BlockPos.getY(p) - me.getY();
+			int dz = net.minecraft.core.BlockPos.getZ(p) - me.getZ();
+			if (dx * dx + dy * dy + dz * dz <= 64 && colorOf.applyAsInt(level.getBlockState(pos.set(p)).getBlock()) != color[i]) {
+				continue;
+			}
+			at[kept] = p;
+			color[kept] = color[i];
+			kept++;
+		}
+		if (kept == n) {
+			return -1;
+		}
+		mesh.clear();
+		for (int i = 0; i < kept; i++) {
+			long p = at[i];
+			int x = net.minecraft.core.BlockPos.getX(p), y = net.minecraft.core.BlockPos.getY(p), z = net.minecraft.core.BlockPos.getZ(p);
+			int mask = airMask(level, near, x, y, z);
+			if (mask != 0) {
+				mesh.add(x, y, z, color[i], mask);
+			}
+		}
+		mesh.build();
+		return kept;
+	}
+
 	/** Queues the mesh for this frame. {@code tintPercent} 0 = no tint. */
 	public void submit(LevelRenderContext ctx, RegionMesh m, boolean throughWalls, int tintPercent) {
 		if (m == null || m.edges == 0) {

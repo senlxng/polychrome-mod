@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Diana: sees particle packets for a few seconds after the Ancestral Spade is used. Powder
+ * Diana: sees particle packets while you're in the Hub with a spade on your hotbar. Powder
  * Mining: particles next to treasure chests while on a mining island. Hide Snow: snow-type
  * particles are dropped at HEAD (before the game thread hop; only the packet is read). Fabric has
  * no particle event. At TAIL the packet is already on the game thread; one boolean check
