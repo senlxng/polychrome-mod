@@ -77,7 +77,7 @@ Solvers, Party Finder gear) done; M42 (2026-11-09/10) Modrinth move, performance
 Focus Mode, Glossy Look (built then reverted on request: Polychrome Sky, modern + cozy menu
 sketches, the Monet look, Mouse Tweaks, Seasonal Colours, the brush-stroke menu; the user wants a
 clean, glossy, slightly reflective look): the whole backlog is built; waiting for live-testing feedback. Also open: real-Hypixel testing by the user. Details of each feature are in
-`README.md`; the look is in `docs/STYLE.md`. Features that were tried and taken out (or
+`docs/USAGE.md` (list: `docs/FEATURES.md`; building: `docs/DEVELOPING.md`; `README.md` is the short GitHub page); the look is in `docs/STYLE.md`. Features that were tried and taken out (or
 skipped) are in `docs/TRIED.md`: check it before suggesting something, and add a row for every
 revert (latest: the Fast Travel Map, 2026-11-19, reverted after the first live look). Don't re-read those whole unless the task needs it.
 
@@ -133,6 +133,9 @@ Repo on branch `main`. Since 2026-11-17 `origin` = private GitHub `senlxng/polyc
 old repo `senlxng/polychrome` is the remote `old-origin` (no longer pushed). `.gitignore` keeps out
 `build/`, `.gradle/`, `run/` (configs, saves, third-party shader zip) and `logs/`. The user's API
 key lives in `run/config` / the game instance's config only, never in `src`.
+
+First GitHub release: `v0.5.34-alpha` (2026-12-20, pre-release, jar attached). Never run `gradlew clean`: it
+deletes the older version jars in `build/libs`.
 
 ## Build / test (macOS, zsh)
 Java 25 isn't installed system-wide; use the JDK left in Horizon's folder (just a Java location):
