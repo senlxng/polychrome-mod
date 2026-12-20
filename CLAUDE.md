@@ -65,8 +65,8 @@ particle packet is a record (`x()`, `xDist()`, `xMaxSpeed()`), `InputConstants.i
 shaders need `layout(location=…)` (SPIR-V), pipelines need `withColorTargetState`; smoke test presses buttons via `onPress`), built,
 smoke test 108 PASS, installed in hakeroni only (the "polychrome" instance is still MC 26.2, so don't install 0.5.31+ there); **`0.5.32-alpha`** (Puzzle Solvers for every puzzle room: pure `dungeon/puzzle/IcePath`,
 `Boulder` (own BFS, not tables), `WaterBoard` (lever table); rooms found from chests with fixed blocks around them; facts
-from Skytils' public solvers, no code copied; smoke steps 209–213), built, smoke test 109 PASS, waiting for feedback; **`0.5.33-alpha`** (fix: 26.3 uses SDL input numbers, so menu clicks and mod keys were dead; see the 26.3 gotcha below; config v4 converts saved keys), built, smoke test 111 PASS, waiting for feedback; **`0.5.34-alpha`** (new players start with only Updater, Item List, Item Prices, Safeguards on; new modules default off unless the user asks), built, waiting for feedback; then
-back to `0.2.1-alpha`…`0.4.1-alpha` in order (version numbers keep counting up from 0.5.x so the updater sees them as newer). (2026-11-22: a 0.5.2–0.6.1 round was built and then rolled back to
+from Skytils' public solvers, no code copied; smoke steps 209–213), built, smoke test 109 PASS, waiting for feedback; **`0.5.33-alpha`** (fix: 26.3 uses SDL input numbers, so menu clicks and mod keys were dead; see the 26.3 gotcha below; config v4 converts saved keys), built, smoke test 111 PASS, waiting for feedback; **`0.5.34-alpha`** (new players start with only Item List, Item Prices, Safeguards on; new modules default off unless the user asks), built, waiting for feedback; **`0.5.35-alpha`** (Updater removed, see TRIED), built, smoke test 110 PASS; then
+back to `0.2.1-alpha`…`0.4.1-alpha` in order (version numbers keep counting up from 0.5.x). (2026-11-22: a 0.5.2–0.6.1 round was built and then rolled back to
 0.5.1 on request, see the "0.5.2–0.6.1 round" row in `docs/TRIED.md`; don't redo it unless asked.)
 
 **History (2026-11-02):** milestones 1–26 done (see `docs/PLAN.md`). Round 4 = the user's big
@@ -154,9 +154,7 @@ export JAVA_HOME="$HOME/Library/Application Support/horizon-launcher/minecraft/r
 - Shader test: `run/shaderpacks/ComplementaryReimagined_r5.9.3.zip`; turn on by setting
   `shaderPack=ComplementaryReimagined_r5.9.3.zip` in `run/config/iris.properties` (currently
   empty = off), then run with `-Pcompat`.
-- Since 0.5.20 a running game can update itself: after `./gradlew build`, the user clicks [Update] in chat (or
-  `/polychrome update`) and restarts; that never touches the running jar. `tools/install.sh` is still the way when
-  the game is closed (or for an instance older than 0.5.20).
+- The in-game updater (0.5.20) was removed in 0.5.35: `tools/install.sh` with the game closed is the only way to install.
 - Install for the user: `tools/install.sh` (hakeroni + polychrome; or name the instances). It skips
   an instance whose game is running: ask the user to close the game, then run it again. Never `cp`
   over the jar: overwriting it under a running game crashed it twice (2026-11-29 and 11-30,

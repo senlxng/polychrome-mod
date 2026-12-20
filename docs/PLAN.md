@@ -57,7 +57,7 @@ Polychrome uses `MAJOR.MINOR.PATCH` version numbers, with `-alpha` / `-beta` whi
 | `0.5.17-alpha` | Dark Menus, storage pages side by side, half-step GUI scale, key combos | 🔨 built, waiting for feedback |
 | `0.5.18-alpha` | Chat Copy: a copy button beside every chat message | 🔨 built, waiting for feedback |
 | `0.5.19-alpha` | Hide repetitive messages: ✖ "hide messages like this" button + Hide repeats | 🔨 built, waiting for feedback |
-| `0.5.20-alpha` | Updater: update from this Mac's build folder inside the game, used after a restart | 🔨 built, waiting for feedback |
+| `0.5.20-alpha` | Updater: update from the build folder inside the game | removed in `0.5.35-alpha` |
 | `0.5.21-alpha` | Big storage view (all pages on one screen, open page live, click to open) + No Fire Overlay | 🔨 built, waiting for feedback |
 | `0.5.22-alpha` | Scatha mining: worm spawn cooldown box + last worm, Worm / Scatha! title, crosshair bars; pickaxe abilities only in the Pickaxe box | 🔨 built, waiting for feedback |
 | `0.5.23-alpha` | Profile Viewer (`/pv`): gear, accessories & pets, stats, money; Player Interactions button on Hypixel's right-click menu | 🔨 built, waiting for feedback |
@@ -67,6 +67,7 @@ Polychrome uses `MAJOR.MINOR.PATCH` version numbers, with `-alpha` / `-beta` whi
 | `0.5.32-alpha` | Puzzle Solvers for every puzzle room: + Ice Path, Boulder, Water Board | 🔨 built, waiting for feedback |
 | `0.5.33-alpha` | Fix: menu clicks + mod keys broken since the 26.3 port (SDL input numbers), saved keys converted | 🔨 built, waiting for feedback |
 | `0.5.34-alpha` | New players start with most features off (only Updater, Item List, Item Prices, Safeguards on) | 🔨 built, waiting for feedback |
+| `0.5.35-alpha` | Updater removed (module, `/polychrome update`) | 🔨 built, waiting for feedback |
 | `0.6.x-beta` | Live Hypixel parser fixes & stabilisation | later |
 | `1.0.0` | First full public release | later |
 
@@ -1527,3 +1528,6 @@ handle must be the real one: 0 is ignored). Smoke test 111 PASS.
 Only `updater`, `item_list`, `item_prices`, `safeguards` keep `enabledByDefault() = true` (93 overrides removed).
 Defaults are used only when the config has no entry for a module (fresh install, or a feature added later), so
 existing players keep their own on/off choices.
+
+### 0.5.35-alpha — Updater removed (2026-12-20)
+The Updater module, `/polychrome update` and the `update/` package are gone, on request. New versions come from GitHub Releases.

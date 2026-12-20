@@ -101,7 +101,6 @@ import dev.senlxng.skyblockmod.module.impl.ZoomModule;
 import dev.senlxng.skyblockmod.module.impl.GlossyModule;
 import dev.senlxng.skyblockmod.module.impl.PowderMiningModule;
 import dev.senlxng.skyblockmod.module.impl.TooltipScrollModule;
-import dev.senlxng.skyblockmod.module.impl.UpdaterModule;
 
 /** The list of all modules. Add one line here for every new module. */
 public final class Modules {
@@ -111,7 +110,6 @@ public final class Modules {
 	public static void registerAll() {
 		ModuleManager.register(new DebugOverlayModule());
 		ModuleManager.register(new CaptureModule());
-		ModuleManager.register(new UpdaterModule());
 		ModuleManager.register(new ChatCopyModule()); // before Chat: copies the message without the timestamp
 		ModuleManager.register(new ChatModule());
 		ModuleManager.register(new SkillTrackerModule());

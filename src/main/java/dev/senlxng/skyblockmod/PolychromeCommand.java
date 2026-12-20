@@ -76,13 +76,6 @@ public final class PolychromeCommand {
 				.executes(PolychromeCommand::help)
 				.then(literal("menu").executes(c -> open(() -> new MenuScreen())))
 				.then(literal("hud").executes(c -> open(() -> new HudEditScreen(null))))
-				.then(literal("update").executes(c -> {
-					if (ModuleManager.byId("updater") instanceof dev.senlxng.skyblockmod.module.impl.UpdaterModule u) {
-						say(c, "Looking for a newer Polychrome...", ChatFormatting.GRAY);
-						u.update(msg -> c.getSource().sendFeedback(msg));
-					}
-					return 1;
-				}))
 				.then(literal("guide")
 						.executes(c -> open(() -> new dev.senlxng.skyblockmod.ui.GuideScreen(-1)))
 						.then(literal("mod").executes(c -> open(() -> new dev.senlxng.skyblockmod.ui.GuideScreen(0))))
@@ -405,7 +398,6 @@ public final class PolychromeCommand {
 		say(c, "/polychrome forge  -  Forge Helper  ·  /polychrome hotm  -  HOTM powder spent / to max", ChatFormatting.GRAY);
 		say(c, "/polychrome slayer reset [all]  -  new slayer session", ChatFormatting.GRAY);
 		say(c, "/polychrome highlight add|remove <mob>  ·  highlight list", ChatFormatting.GRAY);
-		say(c, "/polychrome update  -  take the newest Polychrome build (used after a restart)", ChatFormatting.GRAY);
 		say(c, "/polychrome filter add|remove <text>  ·  filter list  ·  filter undo  -  hide chat lines (or click ✖ beside a message)", ChatFormatting.GRAY);
 		say(c, "/polychrome find <words>  -  highlight items in menus (no words = stop)", ChatFormatting.GRAY);
 		say(c, "/polychrome share [note]  -  send your coordinates to party chat", ChatFormatting.GRAY);

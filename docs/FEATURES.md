@@ -115,5 +115,4 @@ Every feature can be turned on and off by itself in the Right Shift menu. How to
 | **GUI Scale** | Half steps (1.5, 2.5, ...), and key combos for every Polychrome key (0.5.17) |
 | **Chat Copy** | A copy button beside every chat message (0.5.18) |
 | **Hide repetitive messages** | ✖ beside a message hides it and all like it; Hide repeats in the Chat module (0.5.19) |
-| **Updater** | [Update] in chat / General > Updater / `/polychrome update` takes the newest build from this Mac, used after a restart (0.5.20) |
 | **AH Same as Last** | A button on the auction price sign that types the price you used last, or the last price for the same set (0.5.15) |

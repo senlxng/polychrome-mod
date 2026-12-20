@@ -50,7 +50,6 @@ Some Hypixel items have descriptions taller than the screen. Polychrome shows as
 - No Fire Overlay: no flames over your screen while you burn (Visuals).
 - Dark Menus (Visuals) makes every chest and inventory menu dark. GUI Scale (General) allows half steps like 2.5.
 - Chat Copy: open chat (T) and click the small ⧉ beside a message to copy its text.
-- Updates: when a newer Polychrome is built, chat says so with [Update] (or /polychrome update). Click it, then quit and press Play.
 - Spam: click the ✖ beside a message to hide it and every message like it (only the numbers differ). [Undo] or /polychrome filter undo brings it back. General > Chat > Hide repeats hides the exact same message shown again soon after.
 - Keys: in the menu, click a key box, hold one to three keys together (like Shift + G), then let go.
 

@@ -2664,14 +2664,6 @@ final class DevSmokeTest {
 				mc.gui.hud.getChat().clearMessages(false);
 			}
 			case 208 -> {
-				// 0.5.20: the updater reads the build folder; the dev game never swaps jars
-				var r = dev.senlxng.skyblockmod.update.Updater.check();
-				boolean devJar = dev.senlxng.skyblockmod.update.Updater.runningJar() == null;
-				boolean ok = devJar && (r.status() == dev.senlxng.skyblockmod.update.Updater.Status.UP_TO_DATE
-						|| r.status() == dev.senlxng.skyblockmod.update.Updater.Status.DEV)
-						&& r.current().equals(dev.senlxng.skyblockmod.update.Updater.currentVersion());
-				Polychrome.LOGGER.info("[smoketest] updater {}: running {} newest build {} -> {}",
-						ok ? "PASS" : "FAIL", r.current(), r.newest(), r.status());
 				// 0.5.23: Profile Viewer with a pretend lookup, and Player Interactions in test mode
 				var pv = dev.senlxng.skyblockmod.module.impl.ProfileViewerModule.get();
 				var e = pv.putForTest("SmokeBob", "abc", "{\"profiles\":[{\"profile_id\":\"p\",\"cute_name\":\"Kiwi\",\"selected\":true,"
