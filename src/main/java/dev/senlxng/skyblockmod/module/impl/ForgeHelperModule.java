@@ -170,11 +170,6 @@ public final class ForgeHelperModule extends Module implements TickListener, Scr
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		if (ItemListOverlay.hiddenOn == overlayScreen) {
 			ItemListOverlay.hiddenOn = null;

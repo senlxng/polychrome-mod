@@ -67,11 +67,6 @@ public final class ChatModule extends Module implements ChatFilterListener {
 		super("chat", "Chat", "Chat filters (ready-made and your own) and timestamps", Category.GENERAL);
 	}
 
-	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
 	public ChatRules rules() {
 		return rules;
 	}

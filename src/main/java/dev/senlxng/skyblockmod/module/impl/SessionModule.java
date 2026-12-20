@@ -45,11 +45,6 @@ public final class SessionModule extends Module implements TickListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	public void saveData(JsonObject out) {
 		JsonArray a = new JsonArray();
 		lastSummary.forEach(a::add);

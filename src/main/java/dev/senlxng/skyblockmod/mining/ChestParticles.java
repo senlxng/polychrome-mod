@@ -28,13 +28,13 @@ public final class ChestParticles {
 
 	public static void particle(ClientboundLevelParticlesPacket p) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.level == null || mc.player == null || mc.player.distanceToSqr(p.getX(), p.getY(), p.getZ()) > 12 * 12) {
+		if (mc.level == null || mc.player == null || mc.player.distanceToSqr(p.x(), p.y(), p.z()) > 12 * 12) {
 			return;
 		}
-		if (!nextToChest(mc, p.getX(), p.getY(), p.getZ())) {
+		if (!nextToChest(mc, p.x(), p.y(), p.z())) {
 			return;
 		}
-		add(p.getX(), p.getY(), p.getZ(), System.currentTimeMillis());
+		add(p.x(), p.y(), p.z(), System.currentTimeMillis());
 	}
 
 	/** Keeps a spot (smoke test calls this directly). Spots closer than 0.2 to one kept are merged. */

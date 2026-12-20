@@ -1,4 +1,5 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
 // Polychrome Glossy Look: a clean, polished world.
 //  1. Smooth: an edge-aware blur evens out the busy pixel textures on surfaces, but keeps the
@@ -13,7 +14,7 @@
 uniform sampler2D InSampler;
 uniform sampler2D DepthSampler;
 
-in vec2 texCoord;
+layout(location = 0) in vec2 texCoord;
 
 layout(std140) uniform SamplerInfo {
     vec2 OutSize;
@@ -26,7 +27,7 @@ layout(std140) uniform GlossConfig {
     vec4 DepthMode; // x = 1 if the depth range is 0..1 (else -1..1)
 };
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 

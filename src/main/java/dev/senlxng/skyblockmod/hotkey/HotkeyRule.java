@@ -64,7 +64,7 @@ public final class HotkeyRule {
 			return switch (slot) {
 				case ISLAND -> "Hub";
 				case NUMBER -> "50";
-				case KEY -> "340"; // left shift
+				case KEY -> "225"; // left shift (SDL scancode, Minecraft 26.3+)
 				default -> "";
 			};
 		}

@@ -112,11 +112,6 @@ public final class FarmingTrackerModule extends Module implements TickListener, 
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		box.clear();
 		anglesBox.clear();

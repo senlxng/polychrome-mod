@@ -153,7 +153,7 @@ public final class HudEditScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		HudElement hit = elementAt(event.x(), event.y());
 		if (hit != null) {
-			if (event.button() == 0) {
+			if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
 				boolean preview = !hit.hasContent();
 				dragging = hit;
 				selected = hit;
@@ -161,7 +161,7 @@ public final class HudEditScreen extends Screen {
 				grabY = event.y() - hit.screenY(height, preview);
 				return true;
 			}
-			if (event.button() == 1) {
+			if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT) {
 				hit.reset();
 				selected = hit;
 				ConfigManager.markDirty();
@@ -177,7 +177,7 @@ public final class HudEditScreen extends Screen {
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-		if (dragging != null && event.button() == 0) {
+		if (dragging != null && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
 			move(dragging, event.x() - grabX, event.y() - grabY, !event.hasShiftDown());
 			return true;
 		}

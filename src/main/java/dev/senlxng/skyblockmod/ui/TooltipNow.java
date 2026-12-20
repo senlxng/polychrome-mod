@@ -32,12 +32,12 @@ public final class TooltipNow {
 		}
 		stack.getTooltipImage().ifPresent(img -> parts.add(parts.isEmpty() ? 0 : 1, ClientTooltipComponent.create(img)));
 		g.nextStratum();
-		g.tooltip(font, parts, x, y, DefaultTooltipPositioner.INSTANCE, stack.get(DataComponents.TOOLTIP_STYLE));
+		g.tooltip(font, parts, x, y, DefaultTooltipPositioner.INSTANCE, stack.get(DataComponents.TOOLTIP_STYLE), false);
 	}
 
 	public static void text(GuiGraphicsExtractor g, Font font, Component text, int x, int y) {
 		g.nextStratum();
 		g.tooltip(font, List.of(ClientTooltipComponent.create(text.getVisualOrderText())), x, y,
-				DefaultTooltipPositioner.INSTANCE, null);
+				DefaultTooltipPositioner.INSTANCE, null, false);
 	}
 }

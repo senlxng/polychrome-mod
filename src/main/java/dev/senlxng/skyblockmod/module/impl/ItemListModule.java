@@ -17,7 +17,7 @@ import net.minecraft.client.gui.screens.Screen;
  * Click an item for its price and recipe. The toggle key (default O) hides or shows it.
  */
 public final class ItemListModule extends Module implements TickListener, ScreenListener {
-	private static final int KEY_O = 79;
+	private static final int KEY_O = com.mojang.blaze3d.platform.InputConstants.KEY_O;
 
 	private final BooleanSetting visible = add(new BooleanSetting(
 			"visible", "Show list", "Show the list next to inventories (the toggle key flips this)", true));
@@ -47,7 +47,7 @@ public final class ItemListModule extends Module implements TickListener, Screen
 					+ " behind is covered so the list is easy to read", true));
 	private final KeySetting compareKey = add(new KeySetting(
 			"compare_key", "Compare key", "Press on one item, then on another (in the list or any menu)"
-					+ " to compare their stats and value side by side", 67)); // C
+					+ " to compare their stats and value side by side", com.mojang.blaze3d.platform.InputConstants.KEY_C));
 
 	public ItemListModule() {
 		super("item_list", "Item List",

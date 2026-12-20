@@ -121,11 +121,6 @@ public final class DianaModule extends Module implements TickListener, MessageLi
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		DianaState.stop();
 		forget();

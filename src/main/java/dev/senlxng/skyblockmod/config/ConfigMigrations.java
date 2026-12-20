@@ -11,7 +11,7 @@ import com.google.gson.JsonObject;
  * very old file runs every step in order.
  */
 public final class ConfigMigrations {
-	public static final int CURRENT_VERSION = 3;
+	public static final int CURRENT_VERSION = 4;
 
 	private ConfigMigrations() {
 	}
@@ -37,6 +37,10 @@ public final class ConfigMigrations {
 				// v2 -> v3: new default HUD layout (boxes overlapped). Boxes still exactly at
 				// their old default go to the new one; boxes the player moved stay put.
 				resetOldDefaults(object(root, "modules"));
+				// fall through
+			case 3:
+				// v3 -> v4: Minecraft 26.3 numbers keys differently (GLFW -> SDL scancodes).
+				convertKeys(object(root, "modules"));
 				// fall through
 			default:
 				break;
@@ -97,6 +101,96 @@ public final class ConfigMigrations {
 				// odd values: leave them alone
 			}
 		}
+	}
+
+	/** Key settings are the ones named "key", "bypass", "..._key" or "key_..." (all KeySettings). */
+	static boolean isKeySetting(String id) {
+		return id.equals("key") || id.equals("bypass") || id.endsWith("_key") || id.startsWith("key_");
+	}
+
+	private static void convertKeys(JsonObject modules) {
+		if (modules == null) {
+			return;
+		}
+		for (var entry : modules.entrySet()) {
+			if (!entry.getValue().isJsonObject()) {
+				continue;
+			}
+			JsonObject module = entry.getValue().getAsJsonObject();
+			JsonObject settings = object(module, "settings");
+			if (settings != null) {
+				for (var s : settings.entrySet()) {
+					if (isKeySetting(s.getKey())) {
+						s.setValue(convertKey(s.getValue()));
+					}
+				}
+			}
+			// Rule Hotkeys keep their own keys: the rule's key and "also holding key" blocks
+			JsonObject data = object(module, "data");
+			JsonElement rules = data == null ? null : data.get("rules");
+			if (rules != null && rules.isJsonArray()) {
+				for (JsonElement r : rules.getAsJsonArray()) {
+					if (r.isJsonObject()) {
+						convertRule(r.getAsJsonObject());
+					}
+				}
+			}
+		}
+	}
+
+	private static void convertRule(JsonObject rule) {
+		if (rule.has("key")) {
+			rule.add("key", convertKey(rule.get("key")));
+		}
+		JsonElement branches = rule.get("branches");
+		if (branches == null || !branches.isJsonArray()) {
+			return;
+		}
+		for (JsonElement b : branches.getAsJsonArray()) {
+			JsonElement conds = b.isJsonObject() ? b.getAsJsonObject().get("if") : null;
+			if (conds == null || !conds.isJsonArray()) {
+				continue;
+			}
+			for (JsonElement c : conds.getAsJsonArray()) {
+				if (!c.isJsonObject()) {
+					continue;
+				}
+				JsonObject co = c.getAsJsonObject();
+				JsonElement type = co.get("type");
+				JsonElement value = co.get("value");
+				if (type != null && type.isJsonPrimitive() && "KEY_HELD".equals(type.getAsString())
+						&& value != null && value.isJsonPrimitive()) {
+					try {
+						co.addProperty("value", String.valueOf(GlfwToSdl.key(Integer.parseInt(value.getAsString().trim()))));
+					} catch (NumberFormatException ignored) {
+						// not a number: leave it
+					}
+				}
+			}
+		}
+	}
+
+	/** One key (a number) or a combo (a list of numbers); anything else is left alone. */
+	private static JsonElement convertKey(JsonElement v) {
+		if (v.isJsonPrimitive() && v.getAsJsonPrimitive().isNumber()) {
+			int k = v.getAsInt();
+			return new com.google.gson.JsonPrimitive(k < 0 ? k : GlfwToSdl.key(k));
+		}
+		if (v.isJsonArray()) {
+			com.google.gson.JsonArray out = new com.google.gson.JsonArray();
+			for (JsonElement e : v.getAsJsonArray()) {
+				if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isNumber()) {
+					int k = GlfwToSdl.key(e.getAsInt());
+					if (k >= 0) {
+						out.add(k);
+					}
+				} else {
+					return v; // odd data: leave it
+				}
+			}
+			return out;
+		}
+		return v;
 	}
 
 	private static JsonObject object(JsonObject parent, String key) {

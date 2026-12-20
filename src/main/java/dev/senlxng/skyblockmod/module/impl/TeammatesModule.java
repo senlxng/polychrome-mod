@@ -38,11 +38,6 @@ public final class TeammatesModule extends Module implements TickListener, Messa
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		max.clear();
 		warned.clear();

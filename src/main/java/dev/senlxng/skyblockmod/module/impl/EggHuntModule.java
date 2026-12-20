@@ -35,11 +35,6 @@ public final class EggHuntModule extends Module implements MessageListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		WaypointService.removeSource("egg");
 	}

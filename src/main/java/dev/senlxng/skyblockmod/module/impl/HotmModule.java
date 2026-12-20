@@ -51,11 +51,6 @@ public final class HotmModule extends Module implements TickListener, ScreenList
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		open = null;
 		box.clear();

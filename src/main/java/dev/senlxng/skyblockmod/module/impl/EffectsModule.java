@@ -77,11 +77,6 @@ public final class EffectsModule extends Module implements TickListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		hud.clear();
 		lastFooter = null;

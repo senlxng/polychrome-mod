@@ -87,11 +87,6 @@ public final class DpsModule extends Module implements TickListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		hud.clear();
 		seen.clear();

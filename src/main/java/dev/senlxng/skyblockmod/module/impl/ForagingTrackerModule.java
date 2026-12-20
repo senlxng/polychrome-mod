@@ -14,7 +14,7 @@ import dev.senlxng.skyblockmod.skyblock.XpRate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.AxeItem;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
 
@@ -48,11 +48,6 @@ public final class ForagingTrackerModule extends Module implements TickListener 
 
 	public ForagingTrackerModule() {
 		super("foraging_tracker", "Foraging Tracker", "Logs per hour, foraging fortune and axe cooldown", Category.FORAGING);
-	}
-
-	@Override
-	public boolean enabledByDefault() {
-		return true;
 	}
 
 	@Override
@@ -99,7 +94,7 @@ public final class ForagingTrackerModule extends Module implements TickListener 
 			logs.add(t, count - lastLogCount, idleMs);
 		}
 		lastLogCount = count;
-		boolean axe = held.getItem() instanceof AxeItem;
+		boolean axe = held.is(ItemTags.AXES);
 		boolean recent = logs.sessionXp() > 0 && !logs.idle(t, 5 * 60_000);
 		if (!axe && !recent) {
 			hud.clear();

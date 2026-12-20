@@ -64,6 +64,9 @@ Polychrome uses `MAJOR.MINOR.PATCH` version numbers, with `-alpha` / `-beta` whi
 | `0.5.24-alpha` | Profile Viewer Compare page: only the differences, biggest gaps first | 🔨 built, waiting for feedback |
 | `0.5.25-alpha` | Metal Detector solver (Mines of Divan): treasure waypoint from the action bar distances | 🔨 built, waiting for feedback |
 | `0.5.26-alpha` | Profile Viewer: collections, minions, bestiary, garden | 🔨 built, waiting for feedback |
+| `0.5.32-alpha` | Puzzle Solvers for every puzzle room: + Ice Path, Boulder, Water Board | 🔨 built, waiting for feedback |
+| `0.5.33-alpha` | Fix: menu clicks + mod keys broken since the 26.3 port (SDL input numbers), saved keys converted | 🔨 built, waiting for feedback |
+| `0.5.34-alpha` | New players start with most features off (only Updater, Item List, Item Prices, Safeguards on) | 🔨 built, waiting for feedback |
 | `0.6.x-beta` | Live Hypixel parser fixes & stabilisation | later |
 | `1.0.0` | First full public release | later |
 
@@ -1490,3 +1493,37 @@ in `CLAUDE.md`; since 0.5.11-alpha one of them is sending rare Diana finds to pa
   `player_data.crafted_generators` (highest tier per minion type + unique tiers), `bestiary.kills` (total + per mob).
 - Garden: one more request per profile, only when the tab is opened (`ProfileService.fetchGarden`,
   `/v2/skyblock/garden?profile=`), pure `profile/ProfileGarden` (level from XP, plots, visitors, crop + composter upgrades).
+
+### 0.5.32-alpha — Ice Path, Boulder and Water Board solvers (2026-12-14)
+- Asked for: "Dungeon solvers for any room", best guess from ideas people published. With these, Puzzle Solvers +
+  Puzzle Helper cover all 10 current puzzle rooms. Three new switches in Puzzle Solvers (all on).
+- Rooms are found every 2 s from chests within 25 blocks (block entities of the 5x5 chunks around you) with fixed blocks
+  around them; facing = the side block. Facts (shapes, gate cell, lever spots, layout signs, lever table) are from
+  Skytils' public solvers (AGPL; Water Board credited there to Danker's Skyblock Mod); no code copied (CREDITS.md).
+- Pure `dungeon/puzzle/IcePath`: slide until a wall, BFS over stop cells, must stop ON the gate (col 9, row 0 of the
+  17x17 board 4 blocks behind the chest). Green line = next slide, HUD "face <direction> and hit it".
+- Pure `dungeon/puzzle/Boulder`: our own search instead of the fixed 8-layout table: 7x6 cells of 3 blocks, BFS over box
+  positions (bitmask), goal = walk from the entrance (past row 5) to the middle cell of row 0. Only buttons you can walk
+  to first; if none works, any button. Yellow outline = the box, green box = the button (2 out on the far side, 1 down).
+  Re-solved only when a box moves.
+- Pure `dungeon/puzzle/WaterBoard`: layout from the gate blocks around the piston head 26 above the chest, lever sets
+  per layout and door colour; doors left = wool in front of the chest; yellow boxes on the levers to flip for the first
+  door left; levers looked for within a block of the expected spot.
+- Smoke test steps 209–213 build tiny copies of the three rooms (PASS: ice 2 hits, boulder push (3,0) right, water
+  layout 3 / orange / flip quartz + coal). 7 new unit tests.
+- Unverified live: every room fact above (all from another mod's source), whether boxes are solid at the chest's height,
+  whether Boulder's buttons can be pressed from anywhere, the water lever and timing.
+
+### 0.5.33-alpha — fix clicks and keys after the 26.3 port (2026-12-15)
+Minecraft 26.3 replaced GLFW with SDL, so every input number changed: left click is 1 (was 0), right click 3
+(was 1), keys are SDL scancodes (O = 18; 79 is now Right arrow). The port only renamed methods, so the menu's on/off
+switches, right-click settings, HUD editor drags, item list / storage / Forge Helper clicks and every mod key (O, C,
+L, N, saved keys) stopped working. Fixed: mouse checks use `InputConstants.MOUSE_BUTTON_LEFT/RIGHT`, default keys use
+`InputConstants.KEY_*`, config v4 converts saved GLFW keys (+ Rule Hotkeys keys) with pure `config/GlfwToSdl`
+(`KeyMigrationTest`). Smoke steps 214–217 send real input through Minecraft's mouse/keyboard handlers (window
+handle must be the real one: 0 is ignored). Smoke test 111 PASS.
+
+### 0.5.34-alpha — most features off for new players (2026-12-15)
+Only `updater`, `item_list`, `item_prices`, `safeguards` keep `enabledByDefault() = true` (93 overrides removed).
+Defaults are used only when the config has no entry for a module (fresh install, or a feature added later), so
+existing players keep their own on/off choices.

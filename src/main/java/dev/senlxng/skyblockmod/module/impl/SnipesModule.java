@@ -52,11 +52,6 @@ public final class SnipesModule extends Module implements TickListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	public void saveData(JsonObject out) {
 		JsonArray a = new JsonArray();
 		watch.forEach(a::add);

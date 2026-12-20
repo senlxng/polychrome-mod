@@ -516,7 +516,7 @@ public final class HotkeyRulesScreen extends Screen {
 		if (key == HotkeyRule.NO_KEY) {
 			return "none";
 		}
-		return InputConstants.Type.KEYSYM.getOrCreate(key).getDisplayName().getString();
+		return InputConstants.Type.KEYBOARD.getOrCreate(key).getDisplayName().getString();
 	}
 
 	// ------------------------------------------------------------------ editing

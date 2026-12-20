@@ -82,11 +82,6 @@ public final class PowderMiningModule extends Module implements TickListener, Wo
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		wormHud.clear();
 		ChestParticles.listening = false;

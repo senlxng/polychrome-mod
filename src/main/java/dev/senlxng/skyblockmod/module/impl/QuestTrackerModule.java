@@ -47,11 +47,6 @@ public final class QuestTrackerModule extends Module implements TickListener, Me
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onEnable() {
 		tracker.clear();
 		tickCounter = REFRESH_TICKS;

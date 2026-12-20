@@ -68,11 +68,6 @@ public final class CommissionsModule extends Module implements TickListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		hud.clear();
 		WaypointService.removeSource("commission");

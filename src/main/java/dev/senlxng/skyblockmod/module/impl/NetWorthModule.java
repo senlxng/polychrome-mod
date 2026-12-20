@@ -34,11 +34,6 @@ public final class NetWorthModule extends Module implements TickListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	public void saveData(JsonObject out) {
 		JsonObject o = new JsonObject();
 		profiles.forEach((k, v) -> o.add(k, v.toJson()));

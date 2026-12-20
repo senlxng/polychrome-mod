@@ -43,11 +43,6 @@ public final class PartyFinderModule extends Module implements TooltipListener,
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		lastStack = null;
 		lastLine = null;

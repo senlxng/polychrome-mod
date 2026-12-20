@@ -66,11 +66,6 @@ public final class SlayerRingModule extends Module implements TickListener, Worl
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		mob = null;
 		tag = null;

@@ -182,15 +182,15 @@ final class DevSmokeTest {
 			if (mc.level != null && mc.player != null && mc.gui.screen() == null) {
 				waitingForWorld = false;
 				Polychrome.LOGGER.info("[smoketest] test world loaded");
-			} else if (mc.gui.screen() instanceof ConfirmScreen confirm && ticks % 40 == 0) {
+			} else if (mc.gui.screen() instanceof CreateWorldScreen cws && ticks % 40 == 0) {
+				// 26.3 prepares the world in the background; Create only works once that is done, so press it again
+				clickButton(cws, "selectWorld.create");
+			} else if (mc.level == null && mc.gui.screen() instanceof ConfirmScreen confirm && ticks % 40 == 0) {
 				// e.g. the "this is a test world" warning: press the first button (Yes / Proceed)
 				for (var child : confirm.children()) {
 					if (child instanceof Button b) {
 						Polychrome.LOGGER.info("[smoketest] confirming '{}'", b.getMessage().getString());
-						MouseButtonEvent e = new MouseButtonEvent(b.getX() + b.getWidth() / 2.0, b.getY() + b.getHeight() / 2.0,
-								new MouseButtonInfo(0, 0));
-						confirm.mouseClicked(e, false);
-						confirm.mouseReleased(e);
+						b.onPress(new net.minecraft.client.input.KeyEvent(0, 0, 0));
 						break;
 					}
 				}
@@ -894,7 +894,7 @@ final class DevSmokeTest {
 					// The real path: Fabric's click event with the mouse over the fuel
 					dev.senlxng.skyblockmod.ui.ContainerAccess.setHoveredSlotForTest(cs, slots.get(19));
 					boolean allowed = net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents.allowMouseClick(cs).invoker()
-							.allowMouseClick(cs, new MouseButtonEvent(0, 0, new MouseButtonInfo(0, 0)));
+							.allowMouseClick(cs, new MouseButtonEvent(0, 0, new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)));
 					dev.senlxng.skyblockmod.ui.ContainerAccess.setHoveredSlotForTest(cs, null);
 					boolean ok = fuel && pickup && !other && !allowed;
 					Polychrome.LOGGER.info("[smoketest] safeguards {}: fuel blocked={}, pickup blocked={}, cobblestone blocked={}, click allowed={}",
@@ -1707,9 +1707,10 @@ final class DevSmokeTest {
 				ReduceMotionModule rm = (ReduceMotionModule) ModuleManager.byId("reduce_motion");
 				int swing = -1;
 				try {
-					var m = net.minecraft.world.entity.LivingEntity.class.getDeclaredMethod("getCurrentSwingDuration");
+					var m = net.minecraft.world.entity.LivingEntity.class.getDeclaredMethod("getModifiedSwingDuration",
+							net.minecraft.world.item.component.SwingAnimation.class);
 					m.setAccessible(true);
-					swing = (int) m.invoke(mc.player);
+					swing = (int) m.invoke(mc.player, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
 				} catch (ReflectiveOperationException e) {
 					Polychrome.LOGGER.info("[smoketest] swing duration not readable: {}", e.toString());
 				}
@@ -2484,7 +2485,7 @@ final class DevSmokeTest {
 				var other = new net.minecraft.world.level.block.entity.SignBlockEntity(mc.player.blockPosition(),
 						net.minecraft.world.level.block.Blocks.OAK_SIGN.defaultBlockState());
 				other.setLevel(mc.level);
-				mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.SignEditScreen(other, true, false));
+				mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.SignEditScreen(other, net.minecraft.world.level.block.entity.SignTextSlot.FRONT, false));
 				boolean otherIgnored = !ah.priceSignOpenForTest();
 				ahSign(mc, "BIOHAZARD_BOOTS", "Biohazard Boots");
 				ah.pressForTest(0); // the screenshot shows the sign with the price in it
@@ -2719,6 +2720,127 @@ final class DevSmokeTest {
 			case 209 -> {
 				shoot(mc, "profile-viewer-compare");
 				mc.gui.setScreen(null);
+				// 0.5.32: tiny copies of the Ice Path, Boulder and Water Board rooms, all facing north
+				PuzzleSolversModule ps = (PuzzleSolversModule) ModuleManager.byId("puzzle_solvers");
+				ps.setTestMode(true);
+				BlockPos p = mc.player.blockPosition();
+				roomX = p.getX() + 60;
+				roomY = p.getY();
+				roomZ = p.getZ();
+				mc.player.connection.sendCommand("tp @s " + (roomX + 0.5) + " " + roomY + " " + (roomZ - 3.5) + " 180 30");
+			}
+			case 210 -> {
+				// Build once the chunks there are loaded
+				int x = roomX;
+				int y = roomY;
+				int z = roomZ;
+				int kx = x - 22; // boulder chest
+				int wx = x + 20; // water chest
+				var c = mc.player.connection;
+				c.sendCommand("fill " + (x - 9) + " " + y + " " + (z - 5) + " " + (x + 9) + " " + (y + 3) + " " + (z + 21) + " air");
+				c.sendCommand("fill " + (kx - 11) + " " + y + " " + (z - 1) + " " + (kx + 11) + " " + (y + 3) + " " + (z + 22) + " air");
+				c.sendCommand("fill " + (wx - 6) + " " + (y - 2) + " " + (z - 2) + " " + (wx + 6) + " " + (y + 6) + " " + (z + 13) + " air");
+				c.sendCommand("fill " + (wx - 2) + " " + (y + 20) + " " + (z + 6) + " " + (wx + 2) + " " + (y + 27) + " " + (z + 10) + " air");
+				// Ice Path: chest on packed ice, hopper two up, stone bricks north; 17x17 ice floor behind it,
+				// one wall so the silverfish stops on the gate (col 9, row 0); silverfish in the far corner
+				c.sendCommand("fill " + (x - 8) + " " + (y - 1) + " " + (z + 4) + " " + (x + 8) + " " + (y - 1) + " " + (z + 20) + " packed_ice");
+				c.sendCommand("setblock " + x + " " + (y - 1) + " " + z + " packed_ice");
+				c.sendCommand("setblock " + x + " " + y + " " + z + " chest[facing=south]");
+				c.sendCommand("setblock " + x + " " + (y + 2) + " " + z + " hopper");
+				c.sendCommand("setblock " + x + " " + y + " " + (z - 1) + " stone_bricks");
+				c.sendCommand("setblock " + (x + 2) + " " + y + " " + (z + 4) + " stone");
+				c.sendCommand("summon silverfish " + (x - 7.5) + " " + y + " " + (z + 12.5)
+						+ " {NoAI:1b,Silent:1b,PersistenceRequired:1b,Invulnerable:1b,Tags:[\"pcroom\"]}");
+				// Boulder: chest on stone bricks, barrier three up, terracotta north; boxes (one block each)
+				// row 0 "...B...", row 1 "BB..BBB"
+				c.sendCommand("setblock " + kx + " " + (y - 1) + " " + z + " stone_bricks");
+				c.sendCommand("setblock " + kx + " " + y + " " + z + " chest[facing=south]");
+				c.sendCommand("setblock " + kx + " " + (y + 3) + " " + z + " barrier");
+				c.sendCommand("setblock " + kx + " " + y + " " + (z - 1) + " white_terracotta");
+				for (int[] b : new int[][] {{3, 0}, {0, 1}, {1, 1}, {4, 1}, {5, 1}, {6, 1}}) {
+					c.sendCommand("setblock " + (kx - 9 + 3 * b[0]) + " " + y + " " + (z + 5 + 3 * b[1]) + " stone");
+				}
+				// Water Board: chest on stone, stained glass two up, sticky piston behind and down, stone in front;
+				// layout 3 (gold + quartz by the spout); orange and green doors left; quartz + gold levers on
+				c.sendCommand("setblock " + wx + " " + (y - 1) + " " + z + " stone");
+				c.sendCommand("setblock " + wx + " " + y + " " + z + " chest[facing=south]");
+				c.sendCommand("setblock " + wx + " " + (y + 2) + " " + z + " red_stained_glass");
+				c.sendCommand("setblock " + wx + " " + (y - 2) + " " + (z + 3) + " sticky_piston");
+				c.sendCommand("setblock " + wx + " " + y + " " + (z - 2) + " stone");
+				c.sendCommand("setblock " + wx + " " + y + " " + (z + 4) + " orange_wool");
+				c.sendCommand("setblock " + wx + " " + y + " " + (z + 6) + " green_wool");
+				c.sendCommand("setblock " + wx + " " + (y + 26) + " " + (z + 8) + " piston_head[facing=down]");
+				c.sendCommand("setblock " + (wx + 1) + " " + (y + 21) + " " + (z + 8) + " gold_block");
+				c.sendCommand("setblock " + (wx - 1) + " " + (y + 22) + " " + (z + 8) + " quartz_block");
+				for (int i = 0; i < 6; i++) {
+					int lx = wx + (i < 3 ? 5 : -5);
+					int lz = z + 2 + 5 * (i % 3);
+					c.sendCommand("setblock " + lx + " " + (y + 4) + " " + lz + " stone");
+					c.sendCommand("setblock " + lx + " " + (y + 5) + " " + lz + " lever[face=floor,powered=" + (i <= 1) + "]");
+				}
+				c.sendCommand("tp @s " + (x + 0.5) + " " + y + " " + (z - 3.5) + " 0 30");
+			}
+			case 211 -> {
+				// wait: the rooms are looked for every 2 seconds
+			}
+			case 212 -> {
+				PuzzleSolversModule ps = (PuzzleSolversModule) ModuleManager.byId("puzzle_solvers");
+				List<int[]> ice = ps.iceRouteForTest();
+				boolean iceOk = ice != null && ice.size() == 3 && ice.get(1)[0] == 0 && ice.get(1)[1] == 0
+						&& ice.get(2)[0] == 9 && ice.get(2)[1] == 0;
+				boolean boulderOk = List.of(new dev.senlxng.skyblockmod.dungeon.puzzle.Boulder.Push(3, 0, 2)).equals(ps.boulderForTest());
+				boolean waterOk = ps.waterLayoutForTest() == 3 && ps.waterColorForTest() == 1 && ps.waterFlipForTest() == 5;
+				shoot(mc, "puzzle-rooms");
+				Polychrome.LOGGER.info("[smoketest] puzzle rooms {}: {} (ice {} boulder {} water {})",
+						iceOk && boulderOk && waterOk ? "PASS" : "FAIL", ps.roomsForTest(), iceOk, boulderOk, waterOk);
+				logCosts(mc, "puzzle rooms");
+			}
+			case 213 -> {
+				PuzzleSolversModule ps = (PuzzleSolversModule) ModuleManager.byId("puzzle_solvers");
+				mc.player.connection.sendCommand("kill @e[tag=pcroom]");
+				ps.setTestMode(false);
+			}
+			case 214 -> mc.gui.setScreen(new MenuScreen(Category.GENERAL, null));
+			case 215 -> {
+				// Real input: click each card's on/off switch through the mouse handler, like a player
+				StringBuilder res = new StringBuilder();
+				boolean ok = mc.gui.screen() instanceof MenuScreen;
+				if (ok) {
+					MenuScreen ms = (MenuScreen) mc.gui.screen();
+					for (int n = 0; n < 3 && ms.cardModule(n) != null; n++) {
+						dev.senlxng.skyblockmod.module.Module m = ms.cardModule(n);
+						boolean before = m.isEnabled();
+						int[] p = ms.toggleSpot(n);
+						realClick(mc, p[0], p[1]);
+						boolean flipped = m.isEnabled() != before;
+						realClick(mc, p[0], p[1]);
+						boolean back = m.isEnabled() == before;
+						res.append(m.id).append(flipped ? " off/on" : " NO CHANGE").append(back ? "" : " NOT RESTORED").append("; ");
+						ok &= flipped && back;
+						m.setEnabled(before);
+					}
+				}
+				Polychrome.LOGGER.info("[smoketest] real menu clicks {}: {}", ok ? "PASS" : "FAIL", res);
+			}
+			case 216 -> {
+				ModuleManager.byId("item_list").setEnabled(true);
+				mc.gui.setScreen(new ContainerScreen(ChestMenu.sixRows(97, mc.player.getInventory(), new SimpleContainer(54)),
+						mc.player.getInventory(), Component.literal("Chest"))); // like a Hypixel menu (creative inventory has no list)
+			}
+			case 217 -> {
+				// Real input: press O through the keyboard handler while the inventory is open
+				ItemListModule il = (ItemListModule) ModuleManager.byId("item_list");
+				boolean before = il.listVisible();
+				realKey(mc, il.toggleKey());
+				boolean flipped = il.listVisible() != before;
+				boolean stillOpen = mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+				realKey(mc, il.toggleKey());
+				boolean back = il.listVisible() == before;
+				Polychrome.LOGGER.info("[smoketest] real O key {}: flipped {} back {} inventory still open {}",
+						flipped && back && stillOpen ? "PASS" : "FAIL", flipped, back, stillOpen);
+				mc.gui.setScreen(null);
+			}
+			case 218 -> {
 				// Put back every setting the test changed, so runs don't affect each other
 				NpcHighlightModule npc = (NpcHighlightModule) ModuleManager.byId("npc_highlight");
 				npc.setEnabled(true);
@@ -2762,6 +2884,33 @@ final class DevSmokeTest {
 		}
 	}
 
+	/** A left click at a GUI point, sent through Minecraft's own mouse handler (press + release). */
+	private static void realClick(Minecraft mc, int guiX, int guiY) {
+		var w = mc.getWindow();
+		double sx = (double) w.getScreenWidth() / w.getGuiScaledWidth();
+		double sy = (double) w.getScreenHeight() / w.getGuiScaledHeight();
+		try {
+			var fx = net.minecraft.client.MouseHandler.class.getDeclaredField("xpos");
+			var fy = net.minecraft.client.MouseHandler.class.getDeclaredField("ypos");
+			fx.setAccessible(true);
+			fy.setAccessible(true);
+			fx.setDouble(mc.mouseHandler, (guiX + 0.5) * sx);
+			fy.setDouble(mc.mouseHandler, (guiY + 0.5) * sy);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+		var info = new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0);
+		mc.mouseHandler.onButton(mc.getWindow().handle(), info, 1);
+		mc.mouseHandler.onButton(mc.getWindow().handle(), info, 0);
+	}
+
+	/** A key press + release sent through Minecraft's own keyboard handler. */
+	private static void realKey(Minecraft mc, int key) {
+		var e = new net.minecraft.client.input.KeyEvent(key, 0, 0);
+		mc.keyboardHandler.keyPress(mc.getWindow().handle(), 1, e);
+		mc.keyboardHandler.keyPress(mc.getWindow().handle(), 0, e);
+	}
+
 	private static com.google.gson.JsonObject ahSaved;
 	private static boolean gsOk;
 	private static boolean bigViewOk;
@@ -2789,7 +2938,7 @@ final class DevSmokeTest {
 		var sign = new net.minecraft.world.level.block.entity.SignBlockEntity(mc.player.blockPosition(),
 				net.minecraft.world.level.block.Blocks.OAK_SIGN.defaultBlockState());
 		sign.setLevel(mc.level);
-		mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.SignEditScreen(sign, true, false));
+		mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.SignEditScreen(sign, net.minecraft.world.level.block.entity.SignTextSlot.FRONT, false));
 	}
 
 	private static int dianaSlot;
@@ -3005,8 +3154,12 @@ final class DevSmokeTest {
 		for (var child : screen.children()) {
 			if (child instanceof AbstractWidget w && w.getMessage().getContents() instanceof TranslatableContents t
 					&& t.getKey().equals(key)) {
+				if (w instanceof net.minecraft.client.gui.components.AbstractButton b) {
+					b.onPress(new net.minecraft.client.input.KeyEvent(0, 0, 0)); // 26.3: a synthetic click through the screen no longer reaches the button
+					return;
+				}
 				MouseButtonEvent e = new MouseButtonEvent(w.getX() + w.getWidth() / 2.0, w.getY() + w.getHeight() / 2.0,
-						new MouseButtonInfo(0, 0));
+						new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0));
 				screen.mouseClicked(e, false);
 				screen.mouseReleased(e);
 				return;
@@ -3137,7 +3290,7 @@ final class DevSmokeTest {
 		int grabY = e.screenY(h, preview) + 5;
 		int targetX = w / 2 - e.scaledWidth(preview) / 2 + 3;
 		int targetY = h / 2 + 4;
-		MouseButtonInfo left = new MouseButtonInfo(0, 0);
+		MouseButtonInfo left = new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0);
 		screen.mouseClicked(new MouseButtonEvent(grabX, grabY, left), false);
 		int dropX = targetX + (grabX - e.screenX(w, preview));
 		screen.mouseDragged(new MouseButtonEvent(dropX, targetY + 5, left), 0, 0);
@@ -3182,6 +3335,9 @@ final class DevSmokeTest {
 	private static int qolTab;
 	private static String qolCooldown = "";
 	private static int puzX;
+	private static int roomX;
+	private static int roomY;
+	private static int roomZ;
 	private static int glossFrames;
 	private static boolean partyMenuButton;
 	private static boolean partyPressed;

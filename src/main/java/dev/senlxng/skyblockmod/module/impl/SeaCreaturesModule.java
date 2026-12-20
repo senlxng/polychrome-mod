@@ -49,11 +49,6 @@ public final class SeaCreaturesModule extends Module implements MessageListener,
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		hud.clear();
 	}

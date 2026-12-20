@@ -2,7 +2,9 @@ package dev.senlxng.skyblockmod.mixin;
 
 import com.mojang.blaze3d.resource.CrossFrameResourcePool;
 import dev.senlxng.skyblockmod.visuals.Glossy;
-import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.renderer.state.OptionsRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Final;
@@ -27,10 +29,11 @@ public abstract class GameRendererMixin {
 	@Final
 	private CrossFrameResourcePool resourcePool;
 
-	@Inject(method = "renderLevel", at = @At(value = "INVOKE",
-			target = "Lcom/mojang/blaze3d/systems/CommandEncoder;clearDepthTexture(Lcom/mojang/blaze3d/textures/GpuTexture;D)V",
+	@Inject(method = "render3dHud", at = @At(value = "INVOKE",
+			target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;clearDepthTexture(Lcom/mojang/renderpearl/api/textures/GpuTexture;D)V",
 			ordinal = 0))
-	private void polychrome$glossy(DeltaTracker deltaTracker, CallbackInfo ci) {
+	private void polychrome$glossy(CameraRenderState camera, PlayerRenderState player, OptionsRenderState options, boolean flag,
+			CallbackInfo ci) {
 		Glossy.process(minecraft, resourcePool);
 	}
 }

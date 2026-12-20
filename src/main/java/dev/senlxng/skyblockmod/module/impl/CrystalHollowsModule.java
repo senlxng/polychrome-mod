@@ -36,11 +36,6 @@ public final class CrystalHollowsModule extends Module implements TickListener {
 				Category.MINING);
 	}
 
-	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
 	/** Adds a waypoint here for this lobby (command). */
 	public void addHere(Minecraft mc, String name) {
 		if (mc.player != null) {

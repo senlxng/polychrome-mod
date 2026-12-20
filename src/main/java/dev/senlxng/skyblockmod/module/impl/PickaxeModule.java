@@ -74,11 +74,6 @@ public final class PickaxeModule extends Module implements TickListener, Message
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		hud.clear();
 	}

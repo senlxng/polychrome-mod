@@ -136,11 +136,6 @@ public final class GemstoneModule extends Module implements TickListener, WorldR
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		drawMesh.clear();
 		scanMesh.clear();

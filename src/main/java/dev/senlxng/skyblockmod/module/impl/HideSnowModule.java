@@ -30,11 +30,6 @@ public final class HideSnowModule extends Module implements TickListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		HideSnow.weather = false;
 		HideSnow.particles = false;

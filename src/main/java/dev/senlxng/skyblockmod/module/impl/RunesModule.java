@@ -32,11 +32,6 @@ public final class RunesModule extends Module implements TooltipListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		lastStack = null;
 	}

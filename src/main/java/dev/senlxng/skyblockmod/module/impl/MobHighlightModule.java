@@ -111,11 +111,6 @@ public final class MobHighlightModule extends Module implements TickListener, Lo
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		MobGlow.clear();
 		alerted.clear();

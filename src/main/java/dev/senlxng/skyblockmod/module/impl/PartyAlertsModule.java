@@ -98,11 +98,6 @@ public final class PartyAlertsModule extends Module implements MessageListener, 
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onEnable() {
 		wasDown = true;
 	}
@@ -226,7 +221,7 @@ public final class PartyAlertsModule extends Module implements MessageListener, 
 
 	private void offerShare(Minecraft mc, String mob) {
 		String how = shareKey.isBound()
-				? "Press " + InputConstants.Type.KEYSYM.getOrCreate(shareKey.get()).getDisplayName().getString() + " or click here"
+				? "Press " + InputConstants.Type.KEYBOARD.getOrCreate(shareKey.get()).getDisplayName().getString() + " or click here"
 				: "Click here";
 		Component click = Component.literal(how + " to send its spot to your party.")
 				.withStyle(s -> s.withColor(ChatFormatting.YELLOW).withUnderlined(true)

@@ -60,11 +60,6 @@ public final class ItemFinderModule extends Module implements ScreenListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		java.util.Arrays.fill(checked, null);
 	}

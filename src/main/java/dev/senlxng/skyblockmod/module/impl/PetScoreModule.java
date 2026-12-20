@@ -47,11 +47,6 @@ public final class PetScoreModule extends Module implements TickListener, Toolti
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		lastStack = null;
 	}

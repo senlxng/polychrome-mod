@@ -11,7 +11,7 @@ import net.minecraft.client.Minecraft;
 
 /** M11: hold a key to zoom in, scroll to zoom further. The work happens in {@link Zoom}. */
 public final class ZoomModule extends Module implements TickListener {
-	private static final int KEY_C = 67;
+	private static final int KEY_C = com.mojang.blaze3d.platform.InputConstants.KEY_C;
 
 	private final KeySetting key = add(new KeySetting(
 			"key", "Zoom key", "Hold to zoom (only when no screen is open)", KEY_C));
@@ -26,11 +26,6 @@ public final class ZoomModule extends Module implements TickListener {
 
 	public ZoomModule() {
 		super("zoom", "Zoom", "Hold a key to zoom in, scroll to zoom further", Category.UTILITIES);
-	}
-
-	@Override
-	public boolean enabledByDefault() {
-		return true;
 	}
 
 	@Override

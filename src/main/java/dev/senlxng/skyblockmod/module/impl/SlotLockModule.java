@@ -30,7 +30,7 @@ import java.util.List;
  * again to unlock. It only blocks things you do yourself; it never clicks for you.
  */
 public final class SlotLockModule extends Module implements ScreenListener, TickListener, HudListener {
-	private static final int KEY_L = 76;
+	private static final int KEY_L = com.mojang.blaze3d.platform.InputConstants.KEY_L;
 	private static final int GOLD = 0xFFFFC832;
 	private static final int GOLD_DARK = 0xFF8A6A10;
 
@@ -44,11 +44,6 @@ public final class SlotLockModule extends Module implements ScreenListener, Tick
 	public SlotLockModule() {
 		super("slot_lock", "Slot Locker",
 				"Lock inventory slots so their items can't be dropped or moved (press L over a slot)", Category.UTILITIES);
-	}
-
-	@Override
-	public boolean enabledByDefault() {
-		return true;
 	}
 
 	@Override

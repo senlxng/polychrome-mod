@@ -36,11 +36,6 @@ public final class FossilModule extends Module implements ScreenListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	public void onScreenInit(Minecraft mc, Screen screen, int width, int height) {
 		if (screen instanceof AbstractContainerScreen<?> cs && TextUtil.clean(screen.getTitle().getString()).contains("Fossil")) {
 			ScreenEvents.afterExtract(screen).register((s, g, mx, my, pt) -> render(cs, g));

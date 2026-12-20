@@ -1,7 +1,7 @@
 # Polychrome — context for new chats
 
 Client-side Fabric mod for **Hypixel SkyBlock**, Minecraft **26.2**. Mod id `polychrome`,
-package `dev.senlxng.skyblockmod`, authors senlxng, MIT. The original spec was
+package `dev.senlxng.skyblockmod`, author senlxng (the only names to use anywhere: senlxng, senlong, sen.long), MIT. The original spec was
 `$HOME/Downloads/skyblock-mod-prompt.md` (read only if needed).
 
 **Versioning (since 2026-11-20):** `docs/PLAN.md` is now organised as `MAJOR.MINOR.PATCH`
@@ -59,6 +59,13 @@ from Coflnet's public API, pure `profile/PublicTrades`, `ProfileService.fetchPub
 never use other mods' keys), built, waiting for feedback; **`0.5.30-alpha`** (= roadmap 0.2.0: Item List "When to show" Always /
 Only while searching / Right screen edge, Icon Scale 1–2× (`slot` field in ItemListOverlay), Scoreboard "Hide in menus"), built,
 smoke test PASS, waiting for feedback; then
+**`0.5.31-alpha`** (port to Minecraft **26.3**, Fabric API 0.169.4+26.3: GPU classes moved `com.mojang.blaze3d.*` -> `com.mojang.renderpearl.api.*`,
+particle packet is a record (`x()`, `xDist()`, `xMaxSpeed()`), `InputConstants.isKeyDown(key)` (no window), `Type.KEYBOARD`, Q-drop now
+`MultiPlayerGameMode.dropItem` (LocalPlayerMixin removed), swing `getModifiedSwingDuration`, hand depth clear in `GameRenderer.render3dHud`,
+shaders need `layout(location=…)` (SPIR-V), pipelines need `withColorTargetState`; smoke test presses buttons via `onPress`), built,
+smoke test 108 PASS, installed in hakeroni only (the "polychrome" instance is still MC 26.2, so don't install 0.5.31+ there); **`0.5.32-alpha`** (Puzzle Solvers for every puzzle room: pure `dungeon/puzzle/IcePath`,
+`Boulder` (own BFS, not tables), `WaterBoard` (lever table); rooms found from chests with fixed blocks around them; facts
+from Skytils' public solvers, no code copied; smoke steps 209–213), built, smoke test 109 PASS, waiting for feedback; **`0.5.33-alpha`** (fix: 26.3 uses SDL input numbers, so menu clicks and mod keys were dead; see the 26.3 gotcha below; config v4 converts saved keys), built, smoke test 111 PASS, waiting for feedback; **`0.5.34-alpha`** (new players start with only Updater, Item List, Item Prices, Safeguards on; new modules default off unless the user asks), built, waiting for feedback; then
 back to `0.2.1-alpha`…`0.4.1-alpha` in order (version numbers keep counting up from 0.5.x so the updater sees them as newer). (2026-11-22: a 0.5.2–0.6.1 round was built and then rolled back to
 0.5.1 on request, see the "0.5.2–0.6.1 round" row in `docs/TRIED.md`; don't redo it unless asked.)
 
@@ -131,13 +138,13 @@ key lives in `run/config` / the game instance's config only, never in `src`.
 Java 25 isn't installed system-wide; use the JDK left in Horizon's folder (just a Java location):
 ```
 export JAVA_HOME="$HOME/Library/Application Support/horizon-launcher/minecraft/runtime/java-runtime-epsilon/mac-os-arm64/java-runtime-epsilon/jre.bundle/Contents/Home"
-./gradlew build            # compile + 356 unit tests + jar -> build/libs/polychrome-<mod_version>+26.2.jar
+./gradlew build            # compile + 411 unit tests + jar -> build/libs/polychrome-<mod_version>+26.2.jar
 ./gradlew runSmokeTest     # ~2 min, real game: checks every feature, screenshots run/screenshots/
 ./gradlew runSmokeTest -Pcompat   # same + Sodium/Lithium/ImmediatelyFast/Iris (dev only, localRuntime)
 ```
 - Read smoke results with: `grep -E "\[smoketest\]" <log>`; every line should say PASS, plus a
   `cost (...)` line with per-module µs.
-- Smoke test = `DevSmokeTest.java` (steps 0–209, one per 40 ticks; enabled by
+- Smoke test = `DevSmokeTest.java` (steps 0–214, one per 40 ticks; enabled by
   `-Dpolychrome.smoketest=true`). It creates `run/saves/New World` each run: delete it by its
   exact path (a glob `rm -rf run/saves/*` is blocked by a safety check). It restores the
   settings it changes.
@@ -159,6 +166,9 @@ Loom 1.19-SNAPSHOT (`net.fabricmc.fabric-loom`, plain `implementation`/`localRun
 configurations), Gradle 9.8.2, Java 25, mixin compatibility `JAVA_25`, MixinExtras available.
 
 ## 26.2 API gotchas (verified with javap; check the jar before guessing)
+- **26.3 input = SDL, not GLFW**: mouse left = `InputConstants.MOUSE_BUTTON_LEFT` (1), right = 3; key numbers are
+  SDL scancodes (`InputConstants.KEY_O` = 18). Never write raw button/key numbers; old GLFW numbers go through
+  `config/GlfwToSdl`. Smoke tests must send real input (`DevSmokeTest.realClick/realKey`, real window handle).
 Minecraft jar: `.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-a8e9c7b123/26.2/*.jar`
 (use `$JAVA_HOME/bin/javap -cp <jar> -public <class>`; Fabric jars are in `~/.gradle/caches`).
 - GUI: `GuiGraphicsExtractor` (`fill`, `outline`, `text`, `centeredText`, `fillGradient`, `item`,

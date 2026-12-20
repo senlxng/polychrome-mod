@@ -131,7 +131,7 @@ public final class DianaState {
 			return;
 		}
 		long now = System.currentTimeMillis();
-		ParticleType<?> t = p.getParticle().getType();
+		ParticleType<?> t = p.particle().getType();
 		DianaParticles.Type type = t == ParticleTypes.ENCHANTED_HIT ? DianaParticles.Type.ENCHANTED_HIT
 				: t == ParticleTypes.CRIT ? DianaParticles.Type.CRIT
 				: t == ParticleTypes.DRIPPING_LAVA ? DianaParticles.Type.DRIPPING_LAVA
@@ -140,24 +140,24 @@ public final class DianaState {
 		if (open) {
 			AFTER_USE.add(p, now);
 		} else if ((type != DianaParticles.Type.OTHER || t == ParticleTypes.DUST)
-				&& mc.player.distanceToSqr(p.getX(), p.getY(), p.getZ()) < 8 * 8) {
+				&& mc.player.distanceToSqr(p.x(), p.y(), p.z()) < 8 * 8) {
 			NEAR.add(p, now);
 		}
-		DianaParticles.Kind kind = DianaParticles.classify(type, p.getCount(), p.getMaxSpeed(),
-				p.getXDist(), p.getYDist(), p.getZDist());
+		DianaParticles.Kind kind = DianaParticles.classify(type, p.count(), p.xMaxSpeed(),
+				p.xDist(), p.yDist(), p.zDist());
 		if (kind == DianaParticles.Kind.NONE) {
 			return;
 		}
 		if (kind == DianaParticles.Kind.TRAIL) {
-			if (open && TRAIL.add(p.getX(), p.getY(), p.getZ(), ox, oy, oz)) {
+			if (open && TRAIL.add(p.x(), p.y(), p.z(), ox, oy, oz)) {
 				lastTrailAt = now;
 			}
 			return;
 		}
 		// Burrow particles are in the air right above its grass block
-		int x = (int) Math.floor(p.getX());
-		int y = (int) Math.floor(p.getY()) - 1;
-		int z = (int) Math.floor(p.getZ());
+		int x = (int) Math.floor(p.x());
+		int y = (int) Math.floor(p.y()) - 1;
+		int z = (int) Math.floor(p.z());
 		if (!isGrass(mc, x, y, z)) {
 			if (!isGrass(mc, x, ++y, z)) {
 				return; // not a burrow (they're only on grass): crits, an enchanting table...
@@ -191,15 +191,15 @@ public final class DianaState {
 
 		void add(ClientboundLevelParticlesPacket p, long now) {
 			int i = next;
-			what[i] = p.getParticle();
-			pos[i * 3] = p.getX();
-			pos[i * 3 + 1] = p.getY();
-			pos[i * 3 + 2] = p.getZ();
-			num[i * 4] = p.getMaxSpeed();
-			num[i * 4 + 1] = p.getXDist();
-			num[i * 4 + 2] = p.getYDist();
-			num[i * 4 + 3] = p.getZDist();
-			count[i] = p.getCount();
+			what[i] = p.particle();
+			pos[i * 3] = p.x();
+			pos[i * 3 + 1] = p.y();
+			pos[i * 3 + 2] = p.z();
+			num[i * 4] = p.xMaxSpeed();
+			num[i * 4 + 1] = p.xDist();
+			num[i * 4 + 2] = p.yDist();
+			num[i * 4 + 3] = p.zDist();
+			count[i] = p.count();
 			at[i] = now;
 			next = (i + 1) % what.length;
 		}

@@ -2,6 +2,7 @@ package dev.senlxng.skyblockmod.mixin;
 
 import dev.senlxng.skyblockmod.utilities.SlotLock;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,6 +21,14 @@ public abstract class MultiPlayerGameModeMixin {
 	private void polychrome$slotLock(int containerId, int slotId, int button, ContainerInput input, Player player,
 			CallbackInfo ci) {
 		if (SlotLock.enabled && SlotLock.blocksInput(containerId, slotId, button, input, player)) {
+			ci.cancel();
+		}
+	}
+
+	/** Drop key (Q, Ctrl+Q) with no screen open: since 26.3 it goes through here instead of LocalPlayer.drop. */
+	@Inject(method = "dropItem", at = @At("HEAD"), cancellable = true)
+	private void polychrome$slotLockDrop(LocalPlayer player, boolean all, CallbackInfo ci) {
+		if (SlotLock.enabled && SlotLock.blocksDrop(player)) {
 			ci.cancel();
 		}
 	}

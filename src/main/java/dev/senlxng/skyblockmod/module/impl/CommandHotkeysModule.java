@@ -43,11 +43,6 @@ public final class CommandHotkeysModule extends Module implements TickListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onEnable() {
 		java.util.Arrays.fill(wasDown, true); // a key already held when turning on doesn't fire
 	}

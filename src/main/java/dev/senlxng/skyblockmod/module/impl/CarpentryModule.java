@@ -71,11 +71,6 @@ public final class CarpentryModule extends Module implements ScreenListener, Tic
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		hud.clear();
 		crafting = null;

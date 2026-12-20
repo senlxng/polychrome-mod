@@ -46,11 +46,6 @@ public final class HotspotsModule extends Module implements TickListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		WaypointService.removeSource("hotspot");
 	}

@@ -57,7 +57,7 @@ import java.util.TreeMap;
  * ColeWeight / Skyblocker format).
  */
 public final class MiningRoutesModule extends Module implements TickListener, WorldRenderListener {
-	private static final int KEY_N = 78;
+	private static final int KEY_N = com.mojang.blaze3d.platform.InputConstants.KEY_N;
 	private static final double MARK_RANGE = 61; // the longest Etherwarp (57 + 4 tuned)
 	private static final double AT_POINT = 2.5;
 	private static final double LABEL_DIST = 64;
@@ -124,11 +124,6 @@ public final class MiningRoutesModule extends Module implements TickListener, Wo
 	public MiningRoutesModule() {
 		super("mining_routes", "Mining Routes",
 				"Mark blocks to Etherwarp/AOTV to in order, numbered with lines; save routes by name", Category.MINING);
-	}
-
-	@Override
-	public boolean enabledByDefault() {
-		return true;
 	}
 
 	@Override
@@ -672,7 +667,7 @@ public final class MiningRoutesModule extends Module implements TickListener, Wo
 	}
 
 	private String keyName() {
-		return markKey.isBound() ? InputConstants.Type.KEYSYM.getOrCreate(markKey.get()).getDisplayName().getString() : "the mark key";
+		return markKey.isBound() ? InputConstants.Type.KEYBOARD.getOrCreate(markKey.get()).getDisplayName().getString() : "the mark key";
 	}
 
 	// ------------------------------------------------------------------ smoke test

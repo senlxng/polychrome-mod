@@ -502,6 +502,17 @@ public final class MenuScreen extends Screen {
 		}
 	}
 
+	/** Smoke test: the module on the n-th visible card, or null. */
+	public Module cardModule(int n) {
+		return n < filteredCount ? modules.get(filtered[n]) : null;
+	}
+
+	/** Smoke test: GUI point in the middle of the n-th card's on/off switch. */
+	public int[] toggleSpot(int n) {
+		int y = listY() - Math.round(scroll) + n * (CARD_H + CARD_GAP);
+		return new int[] {cx + cw - 6 - TOGGLE_W / 2, y + CARD_H / 2};
+	}
+
 	/** Top of the card list (below the title line). */
 	private int listY() {
 		return cy + HEAD_H;
@@ -710,7 +721,7 @@ public final class MenuScreen extends Screen {
 			return "None";
 		}
 		return keyNames.computeIfAbsent(key,
-				k -> InputConstants.Type.KEYSYM.getOrCreate(k).getDisplayName().getString());
+				k -> InputConstants.Type.KEYBOARD.getOrCreate(k).getDisplayName().getString());
 	}
 
 	// ------------------------------------------------------------------ input
@@ -768,9 +779,9 @@ public final class MenuScreen extends Screen {
 			boolean onGear = !m.settings().isEmpty() && inside(mx, my, gx, gy, GEAR, GEAR);
 			boolean onToggle = inside(mx, my, tx - 2, y, TOGGLE_W + 8, CARD_H);
 			boolean settingHit = !query.isEmpty() && hitSetting[idx] >= 0;
-			if (onGear || (button == 1 && !m.settings().isEmpty()) || (settingHit && !onToggle && button == 0)) {
+			if (onGear || (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT && !m.settings().isEmpty()) || (settingHit && !onToggle && button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT)) {
 				openSettings(m, settingHit ? hitSetting[idx] : -1);
-			} else if (button == 0) {
+			} else if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
 				m.toggle();
 				refilter(); // updates the "x of y on" line
 			}
@@ -815,7 +826,7 @@ public final class MenuScreen extends Screen {
 				draggingX = ex;
 				n.setFraction((mx - ex - 2) / (EDITOR_W - 4));
 			} else if (s instanceof ChoiceSetting c && onEditor) {
-				if (button == 1) {
+				if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT) {
 					c.previous(); // right-click steps back without opening the list
 				} else {
 					openPopup(c, ex, ey);

@@ -60,11 +60,6 @@ public final class DungeonMapModule extends Module implements TickListener, Scre
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		hud.setLayout(null);
 		hud.setMarkerCount(0);
@@ -227,7 +222,7 @@ public final class DungeonMapModule extends Module implements TickListener, Scre
 		}
 		// Drawn right away: Fabric's after-render event runs after the screen's own tooltips
 		g.nextStratum();
-		g.tooltip(mc.font, parts, mx, my, DefaultTooltipPositioner.INSTANCE, null);
+		g.tooltip(mc.font, parts, mx, my, DefaultTooltipPositioner.INSTANCE, null, false);
 	}
 
 	/** Tooltip lines for a cell ("Puzzle", "2×1 room", "All secrets found"), empty for nothing. */

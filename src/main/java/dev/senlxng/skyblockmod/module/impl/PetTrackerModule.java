@@ -47,11 +47,6 @@ public final class PetTrackerModule extends Module implements TickListener, Mess
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		hud.clear();
 		seenTab = -1;

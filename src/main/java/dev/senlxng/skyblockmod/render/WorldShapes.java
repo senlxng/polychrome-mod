@@ -1,8 +1,8 @@
 package dev.senlxng.skyblockmod.render;
 
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.senlxng.skyblockmod.Polychrome;
@@ -10,7 +10,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
-import net.minecraft.client.renderer.rendertype.OutputTarget;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -44,10 +43,10 @@ public final class WorldShapes {
 				RenderPipeline pipeline = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
 						.withLocation(Identifier.fromNamespaceAndPath(Polychrome.MOD_ID, "pipeline/lines_through_walls"))
 						.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+						.withColorTargetState(com.mojang.renderpearl.api.pipeline.ColorTargetState.DEFAULT)
 						.build());
 				throughLines = RenderType.create("polychrome_lines_through_walls", RenderSetup.builder(pipeline)
 						.setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
-						.setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
 						.createRenderSetup());
 			} catch (Throwable t) {
 				Polychrome.LOGGER.warn("Couldn't create the through-walls line style; waypoints will be depth-tested", t);
@@ -99,7 +98,7 @@ public final class WorldShapes {
 			FormattedCharSequence text, double x, double y, double z, int color, boolean throughWalls, float scale) {
 		ps.pushPose();
 		ps.translate(x, y, z);
-		ps.mulPose(cam.orientation);
+		ps.rotate(cam.orientation);
 		ps.scale(0.025f * scale, -0.025f * scale, 0.025f * scale);
 		float w = font.width(text);
 		out.submitText(ps, -w / 2f, 0, text, false,

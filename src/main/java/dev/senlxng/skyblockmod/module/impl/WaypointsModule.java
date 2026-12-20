@@ -102,11 +102,6 @@ public final class WaypointsModule extends Module implements TickListener, World
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		shown = 0;
 		java.util.Arrays.fill(text, null);
@@ -156,7 +151,7 @@ public final class WaypointsModule extends Module implements TickListener, World
 			return;
 		}
 		String how = shareKey.isBound()
-				? "Press " + InputConstants.Type.KEYSYM.getOrCreate(shareKey.get()).getDisplayName().getString() + " or click here"
+				? "Press " + InputConstants.Type.KEYBOARD.getOrCreate(shareKey.get()).getDisplayName().getString() + " or click here"
 				: "Click here";
 		Component click = Component.literal(how + " to send its spot to your party.")
 				.withStyle(s -> s.withColor(ChatFormatting.YELLOW)

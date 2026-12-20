@@ -1,6 +1,6 @@
 package dev.senlxng.skyblockmod.mixin;
 
-import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import dev.senlxng.skyblockmod.utilities.GuiScale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.navigation.ScreenRectangle;

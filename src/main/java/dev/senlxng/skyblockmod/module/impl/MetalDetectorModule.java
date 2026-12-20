@@ -48,11 +48,6 @@ public final class MetalDetectorModule extends Module implements MessageListener
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		reset();
 	}

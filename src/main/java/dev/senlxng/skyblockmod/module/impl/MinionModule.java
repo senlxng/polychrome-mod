@@ -59,11 +59,6 @@ public final class MinionModule extends Module implements ScreenListener, TickLi
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		open = null;
 		box.clear();

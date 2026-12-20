@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntitySwingMixin {
-	@ModifyReturnValue(method = "getCurrentSwingDuration", at = @At("RETURN"))
+	@ModifyReturnValue(method = "getModifiedSwingDuration", at = @At("RETURN"))
 	private int polychrome$slowSwing(int ticks) {
 		if (!ReduceMotion.slowSwing) {
 			return ticks;

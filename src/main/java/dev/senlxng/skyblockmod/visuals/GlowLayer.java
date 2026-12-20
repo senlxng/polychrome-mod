@@ -49,6 +49,6 @@ public final class GlowLayer<S extends LivingEntityRenderState, M extends Entity
 			type = RenderTypes.eyes(WHITE);
 		}
 		collector.order(1).submitModel(getParentModel(), state, poseStack, type, light, OverlayTexture.NO_OVERLAY,
-				color, null, EntityRenderState.NO_OUTLINE, null);
+				color, null, EntityRenderState.NO_OUTLINE);
 	}
 }

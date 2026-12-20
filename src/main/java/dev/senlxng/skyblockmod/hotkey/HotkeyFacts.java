@@ -16,7 +16,7 @@ public interface HotkeyFacts {
 	/** Name + SkyBlock id of the held item ("Titanium Drill DR-X555 TITANIUM_DRILL_2"), "" for empty hand. */
 	String held();
 
-	/** True while this GLFW key is held. */
+	/** True while this key (SDL scancode, Minecraft 26.3+) is held. */
 	boolean keyDown(int key);
 
 	boolean sneaking();

@@ -36,11 +36,6 @@ public final class TreeTimersModule extends Module implements TickListener, Worl
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		shown = 0;
 	}

@@ -89,11 +89,6 @@ public final class EtherwarpModule extends Module implements TickListener, World
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		lastStack = null;
 		range = 0;

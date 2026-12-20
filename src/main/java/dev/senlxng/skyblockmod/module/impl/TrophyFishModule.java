@@ -34,11 +34,6 @@ public final class TrophyFishModule extends Module implements MessageListener, T
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		hud.clear();
 	}

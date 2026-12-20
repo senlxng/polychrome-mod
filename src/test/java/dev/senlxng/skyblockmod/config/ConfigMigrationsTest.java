@@ -61,7 +61,7 @@ class ConfigMigrationsTest {
 				+ "\"quest_tracker\":{\"hud\":{\"quests\":{\"x\":0.0,\"y\":0.42,\"scale\":1.5}}}," // resized: keep
 				+ "\"scoreboard\":{\"hud\":{\"scoreboard\":{\"x\":1.0,\"y\":0.5}}}}}");               // unchanged default
 		JsonObject modules = root.getAsJsonObject("modules");
-		assertEquals(3, root.get("version").getAsInt());
+		assertEquals(ConfigMigrations.CURRENT_VERSION, root.get("version").getAsInt());
 		assertFalse(modules.getAsJsonObject("item_info").getAsJsonObject("hud").has("held_item"));
 		assertEquals(0.7f, modules.getAsJsonObject("skill_tracker").getAsJsonObject("hud")
 				.getAsJsonObject("skill").get("x").getAsFloat(), 1e-6);

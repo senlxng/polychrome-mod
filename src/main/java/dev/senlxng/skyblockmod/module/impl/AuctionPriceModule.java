@@ -73,11 +73,6 @@ public final class AuctionPriceModule extends Module implements ScreenListener {
 				Category.ECONOMY);
 	}
 
-	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
 	private static VarHandle signField(String name, Class<?> type) {
 		try {
 			return MethodHandles.privateLookupIn(AbstractSignEditScreen.class, MethodHandles.lookup())

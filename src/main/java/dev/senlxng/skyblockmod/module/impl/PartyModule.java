@@ -49,11 +49,6 @@ public final class PartyModule extends Module implements MessageListener, TickLi
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onEnable() {
 		wasDown = true; // a key already held when turning on doesn't fire
 	}

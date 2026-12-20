@@ -63,11 +63,6 @@ public final class StorageModule extends Module implements TickListener, ScreenL
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	public void saveData(JsonObject out) {
 		JsonObject o = new JsonObject();
 		profiles.forEach((k, v) -> o.add(k, v.toJson()));

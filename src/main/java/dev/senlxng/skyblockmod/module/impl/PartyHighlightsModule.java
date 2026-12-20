@@ -108,11 +108,6 @@ public final class PartyHighlightsModule extends Module implements TickListener,
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		fill.clear();
 		outline.clear();

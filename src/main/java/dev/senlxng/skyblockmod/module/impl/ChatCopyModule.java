@@ -43,11 +43,6 @@ public final class ChatCopyModule extends Module implements ChatFilterListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	public boolean hideMessage(Component message, boolean actionBar) {
 		return false;
 	}

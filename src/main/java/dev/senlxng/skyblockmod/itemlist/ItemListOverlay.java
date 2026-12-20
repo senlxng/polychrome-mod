@@ -770,7 +770,7 @@ public final class ItemListOverlay {
 		}
 		double mx = e.x();
 		double my = e.y();
-		if (e.button() == 0 && onEdge(mx, my)) {
+		if (e.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && onEdge(mx, my)) {
 			dragging = true;
 			dragCols = cols;
 			return false;
@@ -778,7 +778,7 @@ public final class ItemListOverlay {
 		if (insideSearch(mx, my)) {
 			setSearchFocus(true);
 			search.mouseClicked(e, false);
-			if (e.button() == 1) {
+			if (e.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT) {
 				search.setValue(""); // right-click clears, like in many item list mods
 			}
 			return false;
@@ -794,7 +794,7 @@ public final class ItemListOverlay {
 			int r = (int) ((my - GRID_Y) / slot);
 			if (mx >= gridX && my >= GRID_Y && c < cols && r < rows) {
 				int i = (scrollRow + r) * cols + c;
-				if (i < resultCount && e.button() == 0) {
+				if (i < resultCount && e.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
 					openInfo(ItemRepository.db().get(results[i]).id);
 				}
 			}
@@ -828,8 +828,8 @@ public final class ItemListOverlay {
 		if (!shown() || !insidePanel(mx, my) || infoId != null) {
 			return true;
 		}
-		if ((InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_LSHIFT)
-				|| InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_RSHIFT))
+		if ((InputConstants.isKeyDown(InputConstants.KEY_LSHIFT)
+				|| InputConstants.isKeyDown(InputConstants.KEY_RSHIFT))
 				&& dev.senlxng.skyblockmod.ui.TooltipWindow.active(System.currentTimeMillis())) {
 			return true; // Shift + wheel scrolls a long tooltip (Tooltip Scroll)
 		}
@@ -1004,7 +1004,7 @@ public final class ItemListOverlay {
 	}
 
 	private static String keyName(int key) {
-		return key < 0 ? "?" : InputConstants.Type.KEYSYM.getOrCreate(key).getDisplayName().getString();
+		return key < 0 ? "?" : InputConstants.Type.KEYBOARD.getOrCreate(key).getDisplayName().getString();
 	}
 
 	// ------------------------------------------------------------------ navigation
@@ -1068,17 +1068,17 @@ public final class ItemListOverlay {
 	/** Smoke test, step by step with frames in between (like a real drag): press on the edge. */
 	public boolean dragPressForTest() {
 		layout();
-		return !allowClick(new MouseButtonEvent(x0 - 4, 50, new MouseButtonInfo(0, 0)));
+		return !allowClick(new MouseButtonEvent(x0 - 4, 50, new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)));
 	}
 
 	/** Smoke test: move while held, to where {@code targetCols} columns would show. */
 	public boolean dragMoveForTest(int targetCols) {
-		return !allowDrag(new MouseButtonEvent(x1 - targetCols * SLOT - 4, 50, new MouseButtonInfo(0, 0)));
+		return !allowDrag(new MouseButtonEvent(x1 - targetCols * SLOT - 4, 50, new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)));
 	}
 
 	/** Smoke test: let go. */
 	public boolean dragReleaseForTest() {
-		boolean handled = !allowRelease(new MouseButtonEvent(x0 - 4, 50, new MouseButtonInfo(0, 0)));
+		boolean handled = !allowRelease(new MouseButtonEvent(x0 - 4, 50, new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)));
 		layout();
 		return handled;
 	}
@@ -1090,7 +1090,7 @@ public final class ItemListOverlay {
 
 	public boolean dragEdgeForTest(int targetCols) {
 		layout();
-		MouseButtonInfo left = new MouseButtonInfo(0, 0);
+		MouseButtonInfo left = new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0);
 		boolean press = !allowClick(new MouseButtonEvent(x0 - 4, 50, left));
 		boolean move = !allowDrag(new MouseButtonEvent(x1 - targetCols * SLOT - 4, 50, left));
 		boolean release = !allowRelease(new MouseButtonEvent(x1 - targetCols * SLOT - 4, 50, left));

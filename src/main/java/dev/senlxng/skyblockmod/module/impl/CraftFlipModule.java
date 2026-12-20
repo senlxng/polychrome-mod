@@ -59,11 +59,6 @@ public final class CraftFlipModule extends Module implements TickListener, Toolt
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		queue.clear();
 		loading.clear();

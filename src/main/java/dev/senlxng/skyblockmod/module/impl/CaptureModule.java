@@ -27,11 +27,6 @@ public final class CaptureModule extends Module implements TickListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	public void onTick(Minecraft mc) {
 		if (!key.isBound()) {
 			return;

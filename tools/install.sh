@@ -11,7 +11,8 @@ cd "$(dirname "$0")/.." || exit 1
 
 root="${HORIZON_INSTANCES:-$HOME/Library/Application Support/horizon/instances}"
 version="$(sed -n 's/^mod_version *= *//p' gradle.properties | tr -d '[:space:]')"
-jar="build/libs/polychrome-${version}+26.2.jar"
+mc="$(sed -n 's/^minecraft_version *= *//p' gradle.properties | tr -d '[:space:]')"
+jar="build/libs/polychrome-${version}+${mc}.jar"
 name="$(basename "$jar")"
 
 if [ -z "$version" ] || ! unzip -tq "$jar" >/dev/null 2>&1; then

@@ -9,7 +9,7 @@ import com.mojang.blaze3d.platform.Window;
 import java.util.Arrays;
 
 /**
- * A key for a module action (e.g. "reset XP/hour"). Stores GLFW key codes; NONE (-1) means
+ * A key for a module action (e.g. "reset XP/hour"). Stores key codes (SDL scancodes since Minecraft 26.3; old GLFW ones are converted by ConfigMigrations v4); NONE (-1) means
  * unbound. Since 0.5.17 a key can be a combo of up to {@link #MAX} keys held together
  * ("Left Shift + G"): every key in it must be down. Saved as a number (one key, like before)
  * or a list of numbers (a combo). Kept separate from vanilla's Controls screen so modules can
@@ -50,7 +50,7 @@ public final class KeySetting extends Setting {
 			return false;
 		}
 		for (int k : keys) {
-			if (!InputConstants.isKeyDown(window, k)) {
+			if (!InputConstants.isKeyDown(k)) {
 				return false;
 			}
 		}

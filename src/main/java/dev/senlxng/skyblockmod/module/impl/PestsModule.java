@@ -50,11 +50,6 @@ public final class PestsModule extends Module implements TickListener, MessageLi
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		hud.clear();
 		WaypointService.removeSource("pest");

@@ -81,11 +81,6 @@ public final class BazaarOrdersModule extends Module implements TickListener, Me
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onEnable() {
 		builtVersion = -1;
 		keyWasDown = true;

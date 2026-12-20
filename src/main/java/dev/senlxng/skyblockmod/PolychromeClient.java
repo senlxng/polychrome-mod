@@ -36,11 +36,11 @@ public final class PolychromeClient implements ClientModInitializer {
 
 	/** Opens the main menu. Default Right Shift; change it in Options > Controls. */
 	public static final KeyMapping MENU_KEY = new KeyMapping(
-			"key.polychrome.menu", InputConstants.Type.KEYSYM, InputConstants.KEY_RSHIFT, KEY_CATEGORY);
+			"key.polychrome.menu", InputConstants.Type.KEYBOARD, InputConstants.KEY_RSHIFT, KEY_CATEGORY);
 
 	/** Opens HUD edit mode directly. Not bound by default (the menu has a button). */
 	public static final KeyMapping EDIT_HUD_KEY = new KeyMapping(
-			"key.polychrome.edit_hud", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), KEY_CATEGORY);
+			"key.polychrome.edit_hud", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), KEY_CATEGORY);
 
 	@Override
 	public void onInitializeClient() {

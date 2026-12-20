@@ -157,7 +157,7 @@ public final class StorageOverlay {
 		restoreSlots(cs);
 		ScreenEvents.afterExtract(cs).register((s, g, mx, my, pt) -> drawButton(g, mc.font, BIG, mx, my));
 		ScreenMouseEvents.allowMouseClick(cs).register((s, e) -> {
-			if (e.button() == 0 && inButton(mc.font, BIG, e.x(), e.y())) {
+			if (e.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && inButton(mc.font, BIG, e.x(), e.y())) {
 				onClick.run();
 				return false;
 			}
@@ -527,14 +527,14 @@ public final class StorageOverlay {
 	private boolean allowClick(MouseButtonEvent e) {
 		double mx = e.x();
 		double my = e.y();
-		if (e.button() == 0 && inButton(font, NORMAL, mx, my)) {
+		if (e.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && inButton(font, NORMAL, mx, my)) {
 			module.setBigView(false);
 			return false;
 		}
 		if (mx >= search.getX() && mx < search.getX() + search.getWidth() && my >= search.getY() && my < search.getY() + search.getHeight()) {
 			setSearchFocus(true);
 			search.mouseClicked(e, false);
-			if (e.button() == 1) {
+			if (e.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT) {
 				search.setValue(""); // right-click clears
 			}
 			return false;
@@ -542,7 +542,7 @@ public final class StorageOverlay {
 		if (search.isFocused()) {
 			setSearchFocus(false);
 		}
-		if (e.button() == 0) {
+		if (e.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
 			String cmd = commandAt(mx, my);
 			if (cmd != null && mc.player != null) {
 				mc.player.connection.sendCommand(cmd); // your click opens that page, like its page button

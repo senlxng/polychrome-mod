@@ -91,11 +91,6 @@ public final class ProfileViewerModule extends Module implements ScreenListener 
 		return instance;
 	}
 
-	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
 	/** Opens the viewer for {@code name} (empty = you). */
 	public void open(String name) {
 		open(name, 0);

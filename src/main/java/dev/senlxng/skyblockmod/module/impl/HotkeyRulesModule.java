@@ -61,11 +61,6 @@ public final class HotkeyRulesModule extends Module implements TickListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onEnable() {
 		wasDown = new boolean[rules.size()];
 		java.util.Arrays.fill(wasDown, true); // a key held while turning on doesn't fire
@@ -117,7 +112,7 @@ public final class HotkeyRulesModule extends Module implements TickListener {
 				continue;
 			}
 			boolean can = free || (menu && r.worksInMenus());
-			boolean down = can && InputConstants.isKeyDown(mc.getWindow(), r.key);
+			boolean down = can && InputConstants.isKeyDown(r.key);
 			if (down && !wasDown[i]) {
 				press(mc, r);
 			}
@@ -278,7 +273,7 @@ public final class HotkeyRulesModule extends Module implements TickListener {
 
 		@Override
 		public boolean keyDown(int key) {
-			return key >= 0 && InputConstants.isKeyDown(mc.getWindow(), key);
+			return key >= 0 && InputConstants.isKeyDown(key);
 		}
 
 		@Override

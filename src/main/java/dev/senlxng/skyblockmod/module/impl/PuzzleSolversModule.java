@@ -2,11 +2,14 @@ package dev.senlxng.skyblockmod.module.impl;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.senlxng.skyblockmod.dungeon.puzzle.Boulder;
 import dev.senlxng.skyblockmod.dungeon.puzzle.CreeperBeams;
+import dev.senlxng.skyblockmod.dungeon.puzzle.IcePath;
 import dev.senlxng.skyblockmod.dungeon.puzzle.IceFill;
 import dev.senlxng.skyblockmod.dungeon.puzzle.Quiz;
 import dev.senlxng.skyblockmod.dungeon.puzzle.TeleportMaze;
 import dev.senlxng.skyblockmod.dungeon.puzzle.TicTacToe;
+import dev.senlxng.skyblockmod.dungeon.puzzle.WaterBoard;
 import dev.senlxng.skyblockmod.events.SkyblockCalendar;
 import dev.senlxng.skyblockmod.hud.TextBoxElement;
 import dev.senlxng.skyblockmod.module.Category;
@@ -32,12 +35,21 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Silverfish;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.StainedGlassBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
 
@@ -54,12 +66,17 @@ import java.util.List;
  *   <li><b>Creeper Beams</b>: the sea lantern pairs whose beam goes through the creeper,
  *       one colour per pair.</li>
  *   <li><b>Teleport Maze</b>: pads you used turn red; the likely exit pad turns green.</li>
+ *   <li><b>Ice Path</b> (0.5.32): the silverfish's fewest-hits route to the gate, and which way
+ *       to face for the next hit.</li>
+ *   <li><b>Boulder</b> (0.5.32): the next button to press (searched, not a fixed table).</li>
+ *   <li><b>Water Board</b> (0.5.32): the levers to flip for the next door colour.</li>
  * </ul>
  * Everything drawn is a fixed block (pads, lanterns, ice, the board) and is depth-tested:
  * nothing shows through walls, and no mob is highlighted.
  *
- * <p>Water Board and Boulder are not here: they need pre-made solution tables per room layout
- * that can't be read from the game.
+ * <p>The three 0.5.32 rooms are found from a chest with fixed blocks around it; the room
+ * shapes, gate cell and Water Board lever table are facts published by other mods' solvers
+ * (CREDITS.md), not checked by us on Hypixel yet.
  */
 public final class PuzzleSolversModule extends Module implements MessageListener, TickListener, WorldRenderListener {
 	private static final int MAX_BOXES = 96;
@@ -77,10 +94,16 @@ public final class PuzzleSolversModule extends Module implements MessageListener
 			"creeper_beams", "Creeper Beams", "Show which sea lanterns go together", true));
 	private final BooleanSetting teleportMaze = add(new BooleanSetting(
 			"teleport_maze", "Teleport Maze", "Mark used pads and the likely exit", true));
+	private final BooleanSetting icePathOn = add(new BooleanSetting(
+			"ice_path", "Ice Path", "Show the silverfish's route to the gate", true));
+	private final BooleanSetting boulderOn = add(new BooleanSetting(
+			"boulder", "Boulder", "Show the next box button to press", true));
+	private final BooleanSetting waterOn = add(new BooleanSetting(
+			"water_board", "Water Board", "Show which levers to flip for the next door", true));
 
 	private final TextBoxElement hud = addHud(new TextBoxElement("puzzle_solvers", "Puzzle Solvers", 0.5f, 0.26f,
 			"Quiz: ⓑ Pat", "Ice Fill: follow the line (24 blocks)"));
-	private final String[] lines = new String[5];
+	private final String[] lines = new String[8];
 
 	// What to draw (filled on ticks, drawn every frame)
 	private final float[] boxPos = new float[MAX_BOXES * 6];
@@ -116,18 +139,30 @@ public final class PuzzleSolversModule extends Module implements MessageListener
 	private double lastX = Double.NaN;
 	private double lastZ;
 
+	// Ice Path / Boulder / Water Board: the room's chest and which way the room faces
+	private static final Direction[] SIDES = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+	private BlockPos iceChest;
+	private Direction iceFacing;
+	private List<int[]> iceRoute; // grid cells, silverfish first
+	private boolean iceNoRoute;
+	private BlockPos boulderChest;
+	private Direction boulderFacing;
+	private long boulderState = -1;
+	private List<Boulder.Push> boulderPushes;
+	private BlockPos waterChest;
+	private Direction waterFacing;
+	private int waterLayout = -1;
+	private final BlockPos[] levers = new BlockPos[6];
+	private int waterColor = -1;
+	private int waterFlip;
+
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 	private int ticks;
 	private boolean testMode;
 
 	public PuzzleSolversModule() {
 		super("puzzle_solvers", "Puzzle Solvers",
-				"Quiz, Tic-Tac-Toe, Ice Fill, Creeper Beams and Teleport Maze answers (you solve it)", Category.DUNGEONS);
-	}
-
-	@Override
-	public boolean enabledByDefault() {
-		return true;
+				"Quiz, Tic-Tac-Toe, Ice Fill, Creeper Beams, Teleport Maze, Ice Path, Boulder and Water Board answers (you solve it)", Category.DUNGEONS);
 	}
 
 	@Override
@@ -147,6 +182,16 @@ public final class PuzzleSolversModule extends Module implements MessageListener
 		lanterns.clear();
 		maze.clear();
 		lastX = Double.NaN;
+		iceChest = null;
+		iceRoute = null;
+		iceNoRoute = false;
+		boulderChest = null;
+		boulderState = -1;
+		boulderPushes = null;
+		waterChest = null;
+		waterLayout = -1;
+		java.util.Arrays.fill(levers, null);
+		waterColor = -1;
 		boxCount = 0;
 		lineCount = 0;
 	}
@@ -219,6 +264,20 @@ public final class PuzzleSolversModule extends Module implements MessageListener
 		if (teleportMaze.get()) {
 			drawMaze();
 		}
+		if (icePathOn.get() || boulderOn.get() || waterOn.get()) {
+			if (ticks % 40 == 0) {
+				findRooms(level, player);
+			}
+			if (icePathOn.get() && iceChest != null) {
+				icePath(level, player);
+			}
+			if (boulderOn.get() && boulderChest != null) {
+				boulder(level);
+			}
+			if (waterOn.get() && waterChest != null) {
+				waterBoard(level);
+			}
+		}
 		updateHud(mc);
 	}
 
@@ -240,6 +299,33 @@ public final class PuzzleSolversModule extends Module implements MessageListener
 		}
 		if (maze.hasPads() && maze.likelyExit() >= 0) {
 			lines[n++] = "Teleport Maze: green pad is the likely exit";
+		}
+		if (iceChest != null && icePathOn.get()) {
+			if (iceRoute != null && iceRoute.size() > 1) {
+				int d = IcePath.direction(iceRoute.get(0), iceRoute.get(1));
+				lines[n++] = "Ice Path: " + (iceRoute.size() - 1) + (iceRoute.size() == 2 ? " hit" : " hits")
+						+ ", face " + worldDir(iceFacing, d).getName() + " and hit it";
+			} else if (iceRoute != null) {
+				lines[n++] = "Ice Path: done";
+			} else if (iceNoRoute) {
+				lines[n++] = "Ice Path: no route to the gate from here";
+			}
+		}
+		if (boulderChest != null && boulderOn.get() && boulderPushes != null) {
+			lines[n++] = boulderPushes.isEmpty() ? "Boulder: the way is open"
+					: "Boulder: " + boulderPushes.size() + (boulderPushes.size() == 1 ? " push" : " pushes")
+							+ " left, press the green button";
+		} else if (boulderChest != null && boulderOn.get() && boulderState >= 0) {
+			lines[n++] = "Boulder: no solution found";
+		}
+		if (waterChest != null && waterOn.get()) {
+			if (waterLayout < 0) {
+				lines[n++] = "Water Board: layout not recognised";
+			} else if (waterColor >= 0) {
+				int flips = Integer.bitCount(waterFlip);
+				lines[n++] = "Water Board: " + WaterBoard.COLORS[waterColor] + " door, "
+						+ (flips == 0 ? "levers set, let the water run" : "flip the " + flips + " yellow lever" + (flips == 1 ? "" : "s"));
+			}
 		}
 		if (n == 0) {
 			hud.clear();
@@ -558,6 +644,307 @@ public final class PuzzleSolversModule extends Module implements MessageListener
 		}
 	}
 
+	// ---- 0.5.32: finding the Ice Path, Boulder and Water Board rooms ----
+
+	/** Looks at chests near you for the fixed blocks each puzzle room has around its chest. */
+	private void findRooms(ClientLevel level, Player player) {
+		BlockPos me = player.blockPosition();
+		if (iceChest != null && iceChest.distSqr(me) > 40 * 40) {
+			iceChest = null;
+			iceRoute = null;
+			iceNoRoute = false;
+		}
+		if (boulderChest != null && boulderChest.distSqr(me) > 40 * 40) {
+			boulderChest = null;
+			boulderPushes = null;
+			boulderState = -1;
+		}
+		if (waterChest != null && waterChest.distSqr(me) > 40 * 40) {
+			waterChest = null;
+			waterLayout = -1;
+			java.util.Arrays.fill(levers, null);
+			waterColor = -1;
+		}
+		if (iceChest != null && boulderChest != null && waterChest != null) {
+			return;
+		}
+		int cx = me.getX() >> 4;
+		int cz = me.getZ() >> 4;
+		for (int x = cx - 2; x <= cx + 2; x++) {
+			for (int z = cz - 2; z <= cz + 2; z++) {
+				LevelChunk chunk = level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
+				if (chunk == null) {
+					continue;
+				}
+				for (BlockEntity be : chunk.getBlockEntities().values()) {
+					if (!(be instanceof ChestBlockEntity) || be.getBlockPos().distSqr(me) > 25 * 25) {
+						continue;
+					}
+					BlockPos c = be.getBlockPos();
+					Direction d;
+					if (iceChest == null && (d = iceFacingAt(level, c)) != null) {
+						iceChest = c;
+						iceFacing = d;
+					} else if (boulderChest == null && (d = boulderFacingAt(level, c)) != null) {
+						boulderChest = c;
+						boulderFacing = d;
+						boulderState = -1;
+					} else if (waterChest == null && (d = waterFacingAt(level, c)) != null) {
+						waterChest = c;
+						waterFacing = d;
+						waterLayout = -1;
+					}
+				}
+			}
+		}
+	}
+
+	/** Ice Path: packed ice under the chest, a hopper two above; the stone bricks beside it = facing. */
+	private static Direction iceFacingAt(ClientLevel level, BlockPos c) {
+		if (level.getBlockState(c.below()).getBlock() != Blocks.PACKED_ICE || level.getBlockState(c.above(2)).getBlock() != Blocks.HOPPER) {
+			return null;
+		}
+		for (Direction d : SIDES) {
+			if (level.getBlockState(c.relative(d)).is(BlockTags.STONE_BRICKS)) {
+				return d;
+			}
+		}
+		return null;
+	}
+
+	/** Boulder: stone bricks under the chest, a barrier three above; the terracotta beside it = facing. */
+	private static Direction boulderFacingAt(ClientLevel level, BlockPos c) {
+		if (!level.getBlockState(c.below()).is(BlockTags.STONE_BRICKS) || level.getBlockState(c.above(3)).getBlock() != Blocks.BARRIER) {
+			return null;
+		}
+		for (Direction d : SIDES) {
+			if (level.getBlockState(c.relative(d)).is(BlockTags.TERRACOTTA)) {
+				return d;
+			}
+		}
+		return null;
+	}
+
+	/** Water Board: stone under the chest, stained glass two above, a sticky piston behind and stone in front. */
+	private static Direction waterFacingAt(ClientLevel level, BlockPos c) {
+		if (level.getBlockState(c.below()).getBlock() != Blocks.STONE
+				|| !(level.getBlockState(c.above(2)).getBlock() instanceof StainedGlassBlock)) {
+			return null;
+		}
+		for (Direction d : SIDES) {
+			if (level.getBlockState(c.relative(d.getOpposite(), 3).below(2)).getBlock() == Blocks.STICKY_PISTON
+					&& level.getBlockState(c.relative(d, 2)).getBlock() == Blocks.STONE) {
+				return d;
+			}
+		}
+		return null;
+	}
+
+	/** base + back blocks away from facing + right blocks clockwise of facing + up. */
+	private static BlockPos.MutableBlockPos roomPos(BlockPos.MutableBlockPos m, BlockPos base, Direction facing, int back, int right, int up) {
+		Direction b = facing.getOpposite();
+		Direction r = facing.getClockWise();
+		return m.set(base.getX() + b.getStepX() * back + r.getStepX() * right, base.getY() + up,
+				base.getZ() + b.getStepZ() * back + r.getStepZ() * right);
+	}
+
+	/** The world direction of a grid step: columns run clockwise of facing, rows away from it. */
+	private static Direction worldDir(Direction facing, int d) {
+		return switch (d) {
+			case 0 -> facing.getClockWise();
+			case 1 -> facing.getCounterClockWise();
+			case 2 -> facing.getOpposite();
+			default -> facing;
+		};
+	}
+
+	// ---- Ice Path ----
+
+	private static final int ICE = 17;
+	private static final int ICE_GOAL_COL = 9;
+
+	private void icePath(ClientLevel level, Player player) {
+		Silverfish fish = null;
+		for (Entity e : level.entitiesForRendering()) {
+			if (e instanceof Silverfish s && !s.isInvisible() && s.distanceToSqr(player) < 20 * 20) {
+				fish = s;
+				break;
+			}
+		}
+		if (fish == null) {
+			iceRoute = null;
+			iceNoRoute = false;
+			return;
+		}
+		// The silverfish's cell: undo roomPos (back = 4 + row, right = col - 8)
+		Direction b = iceFacing.getOpposite();
+		Direction r = iceFacing.getClockWise();
+		BlockPos f = fish.blockPosition();
+		int dx = f.getX() - iceChest.getX();
+		int dz = f.getZ() - iceChest.getZ();
+		int col = dx * r.getStepX() + dz * r.getStepZ() + 8;
+		int row = dx * b.getStepX() + dz * b.getStepZ() - 4;
+		if (col < 0 || row < 0 || col >= ICE || row >= ICE) {
+			iceRoute = null;
+			iceNoRoute = false;
+			return;
+		}
+		boolean[][] open = new boolean[ICE][ICE];
+		for (int c = 0; c < ICE; c++) {
+			for (int w = 0; w < ICE; w++) {
+				open[c][w] = level.getBlockState(roomPos(pos, iceChest, iceFacing, 4 + w, c - 8, 0)).isAir();
+			}
+		}
+		open[col][row] = true; // the silverfish's own cell
+		iceRoute = IcePath.solve(open, col, row, ICE_GOAL_COL, 0);
+		iceNoRoute = iceRoute == null;
+		if (iceRoute == null) {
+			return;
+		}
+		float y = iceChest.getY() + 0.1f;
+		for (int i = 1; i < iceRoute.size(); i++) {
+			int[] a = iceRoute.get(i - 1);
+			int[] z = iceRoute.get(i);
+			roomPos(pos, iceChest, iceFacing, 4 + a[1], a[0] - 8, 0);
+			float ax = pos.getX() + 0.5f;
+			float az = pos.getZ() + 0.5f;
+			roomPos(pos, iceChest, iceFacing, 4 + z[1], z[0] - 8, 0);
+			addLine(ax, y, az, pos.getX() + 0.5f, y, pos.getZ() + 0.5f, i == 1 ? 0xFF40FF60 : 0xFF60E0FF);
+		}
+		roomPos(pos, iceChest, iceFacing, 4, ICE_GOAL_COL - 8, 0);
+		addBox(pos.getX() + 0.1f, pos.getY(), pos.getZ() + 0.1f, pos.getX() + 0.9f, pos.getY() + 0.2f, pos.getZ() + 0.9f, 0xFF40FF60);
+	}
+
+	// ---- Boulder ----
+
+	private void boulder(ClientLevel level) {
+		boolean[][] filled = new boolean[Boulder.COLS][Boulder.ROWS];
+		for (int c = 0; c < Boulder.COLS; c++) {
+			for (int r = 0; r < Boulder.ROWS; r++) {
+				filled[c][r] = !boulderCell(level, c, r).isAir();
+			}
+		}
+		long state = Boulder.state(filled);
+		if (state != boulderState) {
+			boulderState = state;
+			boulderPushes = Boulder.solve(filled); // only when a box moved
+		}
+		if (boulderPushes == null || boulderPushes.isEmpty()) {
+			return;
+		}
+		Boulder.Push next = boulderPushes.get(0);
+		int back = 5 + next.row() * 3;
+		int right = -9 + next.col() * 3;
+		// The box: a 3x3 outline around the cell, one below to one above
+		roomPos(pos, boulderChest, boulderFacing, back, right, 0);
+		int bx = pos.getX();
+		int by = pos.getY();
+		int bz = pos.getZ();
+		addBox(bx - 1.02f, by - 1.02f, bz - 1.02f, bx + 2.02f, by + 2.02f, bz + 2.02f, 0xFFFFE040);
+		// The button: two blocks out on the side opposite the push, one down
+		int step = next.dir();
+		int bBack = back - Boulder.DR[step] * 2;
+		int bRight = right - Boulder.DC[step] * 2;
+		roomPos(pos, boulderChest, boulderFacing, bBack, bRight, -1);
+		addBox(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1, 0xFF40FF60);
+	}
+
+	private BlockState boulderCell(ClientLevel level, int c, int r) {
+		return level.getBlockState(roomPos(pos, boulderChest, boulderFacing, 5 + r * 3, -9 + c * 3, 0));
+	}
+
+	// ---- Water Board ----
+
+	private void waterBoard(ClientLevel level) {
+		if (waterLayout < 0 && ticks % 40 == 0) {
+			waterLayout = waterLayoutAt(level);
+		}
+		// Doors still to do: wool in front of the chest, one per colour
+		boolean[] doors = new boolean[WaterBoard.COLORS.length];
+		for (int i = 0; i < doors.length; i++) {
+			doors[i] = level.getBlockState(roomPos(pos, waterChest, waterFacing, 3 + i, 0, 0)).is(BlockTags.WOOL);
+		}
+		waterColor = WaterBoard.nextColor(doors);
+		if (waterLayout < 0 || waterColor < 0) {
+			waterFlip = 0;
+			return;
+		}
+		int on = 0;
+		for (int i = 0; i < 6; i++) {
+			BlockPos l = lever(level, i);
+			if (l != null && level.getBlockState(l).getValue(LeverBlock.POWERED)) {
+				on |= 1 << i;
+			}
+		}
+		waterFlip = WaterBoard.toFlip(waterLayout, waterColor, on);
+		for (int i = 0; i < 6; i++) {
+			BlockPos l = levers[i];
+			if ((waterFlip >> i & 1) != 0 && l != null) {
+				addBox(l.getX() + 0.15f, l.getY(), l.getZ() + 0.15f, l.getX() + 0.85f, l.getY() + 0.7f, l.getZ() + 0.85f, 0xFFFFE040);
+			}
+		}
+	}
+
+	/** Lever i: 5 up, 2 / 7 / 12 back, 5 to the right (0-2) or left (3-5); looked for within a block. */
+	private BlockPos lever(ClientLevel level, int i) {
+		BlockPos known = levers[i];
+		if (known != null && level.getBlockState(known).getBlock() instanceof LeverBlock) {
+			return known;
+		}
+		BlockPos centre = roomPos(new BlockPos.MutableBlockPos(), waterChest, waterFacing, 2 + 5 * (i % 3), i < 3 ? 5 : -5, 5).immutable();
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dy = -1; dy <= 1; dy++) {
+				for (int dz = -1; dz <= 1; dz++) {
+					if (level.getBlockState(pos.set(centre.getX() + dx, centre.getY() + dy, centre.getZ() + dz)).getBlock() instanceof LeverBlock) {
+						levers[i] = pos.immutable();
+						return levers[i];
+					}
+				}
+			}
+		}
+		levers[i] = null;
+		return null;
+	}
+
+	/** The layout: which gate blocks sit around the water spout (a piston head 26 above the chest). */
+	private int waterLayoutAt(ClientLevel level) {
+		int y = waterChest.getY() + 26;
+		for (int dx = -24; dx <= 24; dx++) {
+			for (int dz = -24; dz <= 24; dz++) {
+				Block b = level.getBlockState(pos.set(waterChest.getX() + dx, y, waterChest.getZ() + dz)).getBlock();
+				if (b != Blocks.PISTON_HEAD) {
+					continue;
+				}
+				int hx = pos.getX();
+				int hz = pos.getZ();
+				int found = 0;
+				for (int ox = -1; ox <= 1; ox++) {
+					for (int oz = -1; oz <= 1; oz++) {
+						for (int oy = 21; oy <= 22; oy++) {
+							Block g = level.getBlockState(pos.set(hx + ox, waterChest.getY() + oy, hz + oz)).getBlock();
+							if (g == Blocks.GOLD_BLOCK) {
+								found |= WaterBoard.GOLD;
+							} else if (g == Blocks.TERRACOTTA) {
+								found |= WaterBoard.CLAY;
+							} else if (g == Blocks.EMERALD_BLOCK) {
+								found |= WaterBoard.EMERALD;
+							} else if (g == Blocks.QUARTZ_BLOCK) {
+								found |= WaterBoard.QUARTZ;
+							} else if (g == Blocks.DIAMOND_BLOCK) {
+								found |= WaterBoard.DIAMOND;
+							}
+						}
+					}
+				}
+				int layout = WaterBoard.layout(found);
+				if (layout >= 0) {
+					return layout;
+				}
+			}
+		}
+		return -1;
+	}
+
 	// ---- drawing ----
 
 	private void addBox(float x1, float y1, float z1, float x2, float y2, float z2, int color) {
@@ -650,6 +1037,32 @@ public final class PuzzleSolversModule extends Module implements MessageListener
 
 	public double[] mazePadForTest(int i) {
 		return maze.pad(i);
+	}
+
+	public String roomsForTest() {
+		return "ice=" + (iceChest == null ? "none" : iceRoute == null ? "noroute" : String.valueOf(iceRoute.size() - 1))
+				+ " boulder=" + (boulderChest == null ? "none" : boulderPushes == null ? "nosolution" : boulderPushes.toString())
+				+ " water=" + (waterChest == null ? "none" : waterLayout + "/" + waterColor + "/" + waterFlip);
+	}
+
+	public List<int[]> iceRouteForTest() {
+		return iceRoute;
+	}
+
+	public List<Boulder.Push> boulderForTest() {
+		return boulderPushes;
+	}
+
+	public int waterLayoutForTest() {
+		return waterLayout;
+	}
+
+	public int waterColorForTest() {
+		return waterColor;
+	}
+
+	public int waterFlipForTest() {
+		return waterFlip;
 	}
 
 	public int mazeUsedForTest() {

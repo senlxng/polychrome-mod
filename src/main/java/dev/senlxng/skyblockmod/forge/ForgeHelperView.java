@@ -645,11 +645,11 @@ public final class ForgeHelperView {
 		if (!visible) {
 			return false;
 		}
-		if (button == 0 && nearLeftEdge(mx, my)) {
+		if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && nearLeftEdge(mx, my)) {
 			dragging = 1;
 			return true;
 		}
-		if (button == 0 && nearRightEdge(mx, my)) {
+		if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && nearRightEdge(mx, my)) {
 			dragging = 2;
 			return true;
 		}
@@ -693,7 +693,7 @@ public final class ForgeHelperView {
 		if (mx >= lX0 && mx < lX1 && my >= listY0 && my < lY1) {
 			int i = scroll + (int) ((my - listY0) / ROW_H);
 			if (i >= 0 && i < view.size()) {
-				if (button == 1) {
+				if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT) {
 					source.toggleBookmark(view.get(i).id());
 				} else {
 					selected = view.get(i).id();

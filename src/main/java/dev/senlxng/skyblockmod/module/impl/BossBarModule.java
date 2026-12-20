@@ -84,11 +84,6 @@ public final class BossBarModule extends Module implements TickListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		hud.setCount(0);
 		bossTagId = -1;

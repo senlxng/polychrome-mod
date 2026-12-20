@@ -89,11 +89,6 @@ public final class ItemInfoModule extends Module implements TickListener, Toolti
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onEnable() {
 		data = loadData();
 		clearCaches();

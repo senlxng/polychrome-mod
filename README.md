@@ -71,7 +71,7 @@ By senlxng.
 | ✅ | Dungeon Splits: blood open/done, to boss, boss, total, with bests per floor; run summary |
 | ✅ | Teammate Alerts: title when a dungeon teammate is low or dies |
 | ✅ | Puzzle Helper: Three Weirdos answer, Blaze puzzle order (you solve it) |
-| ✅ | Puzzle Solvers: Quiz answer, Tic-Tac-Toe best square, Ice Fill path, Creeper Beams pairs, Teleport Maze used pads + likely exit (you solve it) |
+| ✅ | Puzzle Solvers: Quiz answer, Tic-Tac-Toe best square, Ice Fill path, Creeper Beams pairs, Teleport Maze used pads + likely exit, Ice Path route, Boulder next push, Water Board levers (you solve it) |
 | ✅ | Chest Profit: reward chest value/cost/profit, best chest marked, Dungeon Chest Key worth |
 | ✅ | Party Finder: also Catacombs level, secrets and gear (weapon + armour) of members and joiners (with your API key) |
 | ✅ | Sea Creatures: catches, catches/time since a rare one, rare alert, sea creature cap counter |
@@ -575,9 +575,14 @@ Entity Culling 1.11.3 and Dynamic FPS 3.11.9.
       through the creeper.
     - **Teleport Maze**: pads you've used turn red; after a teleport, the pad you're turned
       to face (the likely exit) turns green.
-    - Not included: **Water Board** and **Boulder**. Their solutions come from tables made
-      per room layout, which can't be worked out from what the game shows, so Polychrome
-      leaves them out rather than guess.
+    - **Ice Path** (silverfish): a line on the ice shows the fewest-hits route to the gate; the
+      first slide is green and the box says which way to face ("face north and hit it").
+    - **Boulder**: the box to push next has a yellow outline and its button a green one; the box
+      counts the pushes left. Worked out from the boxes you see, so it re-plans after any push.
+    - **Water Board**: the levers to flip for the next door colour get a yellow box; the box says
+      which door ("Orange door, flip the 2 yellow levers", then "levers set, let the water run").
+    - The last three are a best guess from how other mods describe these rooms; not yet checked
+      on Hypixel.
     - Everything is drawn on blocks (pads, lanterns, ice, the board) and walls hide it.
   - **Chest Profit**: reward chest items (end of run and at Croesus) get "Value · Cost ·
     Profit" in the tooltip; the most profitable chest is outlined green and a line above the

@@ -102,11 +102,6 @@ public final class ScoreboardModule extends Module implements TickListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onEnable() {
 		builtVersion = -1;
 		tickCounter = 10;

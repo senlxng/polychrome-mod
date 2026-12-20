@@ -48,11 +48,6 @@ public final class VisitorsModule extends Module implements TooltipListener, Tic
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		hud.clear();
 		lastStack = null;

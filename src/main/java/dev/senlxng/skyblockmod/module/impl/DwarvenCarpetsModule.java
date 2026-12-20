@@ -93,11 +93,6 @@ public final class DwarvenCarpetsModule extends Module implements TickListener, 
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		drawCount = 0;
 		scanCount = 0;

@@ -122,7 +122,7 @@ public final class SafeguardsModule extends Module implements ScreenListener {
 			return;
 		}
 		lastNotice = now;
-		String key = bypass.isBound() ? InputConstants.Type.KEYSYM.getOrCreate(bypass.get()).getDisplayName().getString() : null;
+		String key = bypass.isBound() ? InputConstants.Type.KEYBOARD.getOrCreate(bypass.get()).getDisplayName().getString() : null;
 		mc.player.sendSystemMessage(Component.literal("[Polychrome] ").withStyle(ChatFormatting.LIGHT_PURPLE)
 				.append(Component.literal("Blocked: " + why + (key != null ? " Hold " + key + " to do it anyway." : ""))
 						.withStyle(ChatFormatting.RED)));

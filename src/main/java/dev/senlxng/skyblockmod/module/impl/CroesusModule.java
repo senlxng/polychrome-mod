@@ -55,11 +55,6 @@ public final class CroesusModule extends Module implements TooltipListener, Scre
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		cache.clear();
 	}

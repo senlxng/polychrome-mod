@@ -14,11 +14,6 @@ public final class NoFireOverlayModule extends Module {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onEnable() {
 		NoFire.on = true;
 	}

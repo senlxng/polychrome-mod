@@ -73,11 +73,6 @@ public final class SlayerTrackerModule extends Module implements TickListener, M
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onEnable() {
 		lastTickAt = 0;
 		keyWasDown = true;

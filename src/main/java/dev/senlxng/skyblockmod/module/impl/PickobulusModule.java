@@ -74,11 +74,6 @@ public final class PickobulusModule extends Module implements TickListener, Worl
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		show = false;
 		count = 0;

@@ -34,11 +34,6 @@ public final class EnchantValueModule extends Module implements TooltipListener 
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		lastStack = null;
 	}

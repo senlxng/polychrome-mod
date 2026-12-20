@@ -271,7 +271,7 @@ public final class DungeonSecretsModule extends Module implements TickListener, 
 					FormattedCharSequence text = labelText[s.kind().ordinal()];
 					ps.pushPose();
 					ps.translate(rx + 0.5, ry + 1.3, rz + 0.5);
-					ps.mulPose(cam.orientation);
+					ps.rotate(cam.orientation);
 					ps.scale(0.02f, -0.02f, 0.02f);
 					out.submitText(ps, -font.width(text) / 2f, 0, text, false, Font.DisplayMode.NORMAL, FULL_BRIGHT,
 							argb, 0x40000000, 0);

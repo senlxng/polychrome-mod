@@ -28,11 +28,6 @@ public final class TooltipScrollModule extends Module implements TooltipListener
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		TooltipWindow.reset();
 	}

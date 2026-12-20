@@ -68,11 +68,6 @@ public final class TabListModule extends Module {
 		}
 	}
 
-	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
 	private void layout(Font font, int screenW, int screenH) {
 		int n = SkyblockContext.tabCount();
 		String[] raw = new String[n];

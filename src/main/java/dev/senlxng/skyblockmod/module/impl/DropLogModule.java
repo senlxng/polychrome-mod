@@ -54,11 +54,6 @@ public final class DropLogModule extends Module implements MessageListener, Tick
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		hud.clear();
 	}

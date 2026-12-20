@@ -24,7 +24,7 @@ public abstract class ClientPacketListenerMixin {
 	@Inject(method = "handleParticleEvent", at = @At("HEAD"), cancellable = true)
 	private void polychrome$hideSnow(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
 		if (HideSnow.particles) {
-			ParticleType<?> t = packet.getParticle().getType();
+			ParticleType<?> t = packet.particle().getType();
 			if (t == ParticleTypes.SNOWFLAKE || t == ParticleTypes.ITEM_SNOWBALL || t == ParticleTypes.WHITE_ASH) {
 				HideSnow.dropped++;
 				ci.cancel();

@@ -102,11 +102,6 @@ public final class NpcHighlightModule extends Module implements TickListener, Wo
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		clearTracked();
 		nav.clear();
@@ -345,7 +340,7 @@ public final class NpcHighlightModule extends Module implements TickListener, Wo
 			if (st == 1 || st == 2) {
 				ps.pushPose();
 				ps.translate(rx, ry + top + bob, rz);
-				ps.mulPose(cam.orientation);
+				ps.rotate(cam.orientation);
 				out.submitCustomGeometry(ps, RenderTypes.lines(), diamond);
 				ps.popPose();
 			}
@@ -362,7 +357,7 @@ public final class NpcHighlightModule extends Module implements TickListener, Wo
 			FormattedCharSequence text, double x, double y, double z, int textColor) {
 		ps.pushPose();
 		ps.translate(x, y, z);
-		ps.mulPose(cam.orientation);
+		ps.rotate(cam.orientation);
 		ps.scale(0.025f, -0.025f, 0.025f);
 		float w = font.width(text);
 		out.submitText(ps, -w / 2f, 0, text, false, Font.DisplayMode.NORMAL, FULL_BRIGHT, textColor, 0x40000000, 0);

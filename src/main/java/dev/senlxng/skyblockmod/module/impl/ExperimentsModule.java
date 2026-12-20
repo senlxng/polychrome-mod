@@ -69,11 +69,6 @@ public final class ExperimentsModule extends Module implements ScreenListener, T
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		hud.clear();
 	}

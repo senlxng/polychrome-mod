@@ -45,11 +45,6 @@ public final class TradeModule extends Module implements ScreenListener, TickLis
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		open = null;
 		box.clear();

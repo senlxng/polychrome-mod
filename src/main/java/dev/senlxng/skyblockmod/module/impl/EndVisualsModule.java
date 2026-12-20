@@ -52,11 +52,6 @@ public final class EndVisualsModule extends Module implements TickListener {
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		EndVisuals.active = false;
 		EndVisuals.worldFactor = 1f;

@@ -69,11 +69,6 @@ public final class KuudraModule extends Module implements TickListener, MessageL
 	}
 
 	@Override
-	public boolean enabledByDefault() {
-		return true;
-	}
-
-	@Override
 	protected void onDisable() {
 		hud.clear();
 		chest = null;
