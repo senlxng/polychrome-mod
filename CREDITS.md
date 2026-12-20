@@ -1,14 +1,7 @@
 # Credits and third-party material
 
 Polychrome's own code is © senlxng under the MIT licence (see [LICENSE](LICENSE)).
-The MIT licence covers **only our own code and assets**. The material below belongs to other people,
-is listed here with where it came from, and is **not** relicensed by us.
-
-## Data shipped inside the mod
-
-| What | Where it is | Source | Status |
-|---|---|---|---|
-| 22 Mining Cult mining routes (coordinates and labels) | `src/main/resources/assets/polychrome/routes/library.json`, source copy in `docs/routes/` | The Mining Cult community | Route data belongs to its authors. **Permission: TODO — ask the authors; remove the routes if they refuse.** |
+The MIT licence covers **only our own code and assets**. No third-party data is shipped inside the mod.
 
 ## Used as a reference only (no code copied)
 

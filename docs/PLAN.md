@@ -49,7 +49,7 @@ Polychrome uses `MAJOR.MINOR.PATCH` version numbers, with `-alpha` / `-beta` whi
 | `0.5.9-alpha` | Tooltips on top of the Forge Helper; Tooltip Scroll down to one line on any tooltip | 🔨 built, tested (feedback → 0.5.10) |
 | `0.5.10-alpha` | Slot Locker, pets in the item list, item list search off by default, Glacite Map shows tunnels + works on the whole island | 🔨 built, waiting for feedback |
 | `0.5.11-alpha` | Diana helper: one-use burrow guess, confirmed burrows with type, next-burrow box, opt-in auto-share of rare finds | 🔨 built, waiting for feedback |
-| `0.5.12-alpha` | Route library: 22 Mining Cult routes built in, Mineshaft routes load by themselves, Routes menu, Skyblocker/Skytils import, ordered/static routes | 🔨 built, waiting for feedback |
+| `0.5.12-alpha` | Route library (built-in routes removed in `0.5.36-alpha`), Mineshaft routes load by themselves, Routes menu, Skyblocker/Skytils import, ordered/static routes | 🔨 built, waiting for feedback |
 | `0.5.13-alpha` | Glacite Map removed, mined ores lose their outline at once, cheaper block scans | 🔨 built, waiting for feedback |
 | `0.5.14-alpha` | Rule Hotkeys: your own keys built from Scratch-like if / else blocks, any /command | 🔨 built, waiting for feedback |
 | `0.5.15-alpha` | AH "Same as last": a button on the auction price sign that types the last price (and the last price for the same set) | 🔨 built, waiting for feedback |
@@ -68,6 +68,7 @@ Polychrome uses `MAJOR.MINOR.PATCH` version numbers, with `-alpha` / `-beta` whi
 | `0.5.33-alpha` | Fix: menu clicks + mod keys broken since the 26.3 port (SDL input numbers), saved keys converted | 🔨 built, waiting for feedback |
 | `0.5.34-alpha` | New players start with most features off (only Updater, Item List, Item Prices, Safeguards on) | 🔨 built, waiting for feedback |
 | `0.5.35-alpha` | Updater removed (module, `/polychrome update`) | 🔨 built, waiting for feedback |
+| `0.5.36-alpha` | Built-in community routes removed; your own routes and importing stay | 🔨 built, waiting for feedback |
 | `0.6.x-beta` | Live Hypixel parser fixes & stabilisation | later |
 | `1.0.0` | First full public release | later |
 
@@ -1390,10 +1391,7 @@ Asked for after the rollback to 0.5.1 (the earlier 0.5.2–0.6.1 round is in doc
   `/time set 1234` and checks the world time; screenshot `hotkey-editor`.
 
 ### 0.5.12-alpha — Route library (2026-12-02)
-- 22 community routes from the Mining Cult Discord built in (`assets/polychrome/routes/library.json`, source copy
-  in `docs/routes/`): 17 Glacite Mineshaft types + a crystal-shaft route, 4 Glacite Tunnels gemstone loops, Peridot
-  Spawning. WP: (Waypointer) codes were converted once with Waypointer's own GPL decoder in a scratch folder; only
-  the coordinates are in the mod. Ask the route makers before shipping the library publicly.
+- A built-in library of community routes (removed in 0.5.36: no permission to share them).
 - In a Mineshaft the sidebar code (`JADE_1`, `RUBY_C`, ...) picks the route (yours first, then the library's);
   leaving puts your previous route back. `mining/Mineshafts`, `RouteLibrary`, `RouteImport` (pure, tested).
 - Ordered routes show the point you're at, 2 before and 4 ahead, with a line from you to the next point;
@@ -1531,3 +1529,7 @@ existing players keep their own on/off choices.
 
 ### 0.5.35-alpha — Updater removed (2026-12-20)
 The Updater module, `/polychrome update` and the `update/` package are gone, on request. New versions come from GitHub Releases.
+
+### 0.5.36-alpha — built-in routes removed (2026-12-20)
+The route library (`RouteLibrary`, its data files, the Library tab) is gone: the routes belong to their authors and there was no permission to
+share them. Your own routes, Import clipboard, and auto-loading your own route in a Mineshaft stay.

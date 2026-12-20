@@ -26,7 +26,7 @@ search boxes / signs, clickable snipes, Shift tooltip scroll fix), built. `0.5.8
 resizable smaller panels, icon tabs, bookmarks, Can make, 3×3 / furnace recipe + tree, tooltips), built. `0.5.9-alpha` (tooltips on top of the Forge Helper via `ui/TooltipNow`, Tooltip Scroll down to one line), built. `0.5.10-alpha`
 (Slot Locker `utilities/SlotLock*` + `MultiPlayerGameModeMixin`, pets in the item list `itemlist/PetCatalog`, item list search not focused on open, Glacite Map tunnels), built, waiting for feedback. **`0.5.11-alpha`** (Diana helper: one-use burrow
 guess from the trail's curve, confirmed burrows with type, box; opt-in auto-share of rare finds), built, waiting for feedback.
-**Current: `0.5.12-alpha`** (route library: 22 Mining Cult routes built in, Mineshaft routes auto-load from the sidebar
+**Current: `0.5.12-alpha`** (route library, its built-in routes removed in 0.5.36; Mineshaft routes auto-load from the sidebar
 code, Routes menu `/polychrome routes`, Skyblocker/Skytils import), built. `0.5.13-alpha` (Glacite Map removed, see TRIED; mined ores/gems lose their outline the same tick via `RegionDraw.prune`, sweep 4 slices/tick; `render/BlockScan` reads chunk sections directly and skips sections whose palette can't hold a wanted block (ores/gems/carpets 5× cheaper); boss tag parsed once per name change), built, waiting for feedback. **`0.5.14-alpha`** (Rule Hotkeys: Scratch-like if / else block editor `ui/HotkeyRulesScreen`,
 pure `hotkey/HotkeyRule`, any /command, one action per press; `module/setting/ButtonSetting`), built, waiting for feedback.
 **`0.5.15-alpha`** (AH Same as Last: buttons on the auction price sign type the last price / last price for the same set;
@@ -65,7 +65,7 @@ particle packet is a record (`x()`, `xDist()`, `xMaxSpeed()`), `InputConstants.i
 shaders need `layout(location=…)` (SPIR-V), pipelines need `withColorTargetState`; smoke test presses buttons via `onPress`), built,
 smoke test 108 PASS, installed in hakeroni only (the "polychrome" instance is still MC 26.2, so don't install 0.5.31+ there); **`0.5.32-alpha`** (Puzzle Solvers for every puzzle room: pure `dungeon/puzzle/IcePath`,
 `Boulder` (own BFS, not tables), `WaterBoard` (lever table); rooms found from chests with fixed blocks around them; facts
-from Skytils' public solvers, no code copied; smoke steps 209–213), built, smoke test 109 PASS, waiting for feedback; **`0.5.33-alpha`** (fix: 26.3 uses SDL input numbers, so menu clicks and mod keys were dead; see the 26.3 gotcha below; config v4 converts saved keys), built, smoke test 111 PASS, waiting for feedback; **`0.5.34-alpha`** (new players start with only Item List, Item Prices, Safeguards on; new modules default off unless the user asks), built, waiting for feedback; **`0.5.35-alpha`** (Updater removed, see TRIED), built, smoke test 110 PASS; then
+from Skytils' public solvers, no code copied; smoke steps 209–213), built, smoke test 109 PASS, waiting for feedback; **`0.5.33-alpha`** (fix: 26.3 uses SDL input numbers, so menu clicks and mod keys were dead; see the 26.3 gotcha below; config v4 converts saved keys), built, smoke test 111 PASS, waiting for feedback; **`0.5.34-alpha`** (new players start with only Item List, Item Prices, Safeguards on; new modules default off unless the user asks), built, waiting for feedback; **`0.5.35-alpha`** (Updater removed, see TRIED), built, smoke test 110 PASS; **`0.5.36-alpha`** (built-in community routes removed, never ship them again without permission), built; then
 back to `0.2.1-alpha`…`0.4.1-alpha` in order (version numbers keep counting up from 0.5.x). (2026-11-22: a 0.5.2–0.6.1 round was built and then rolled back to
 0.5.1 on request, see the "0.5.2–0.6.1 round" row in `docs/TRIED.md`; don't redo it unless asked.)
 
@@ -129,12 +129,12 @@ revert (latest: the Fast Travel Map, 2026-11-19, reverted after the first live l
 - Parsers fail quietly (`QuietLog.warnOnce`), never crash the game.
 
 ## Git
-Repo on branch `main`. Since 2026-11-17 `origin` = private GitHub `senlxng/polychrome-mod`; the
-old repo `senlxng/polychrome` is the remote `old-origin` (no longer pushed). `.gitignore` keeps out
+Repo on branch `main`. `origin` = **public** GitHub `senlxng/polychrome-mod` (since 2026-12-20, history cleaned of old
+names and the route library). `private-backup` = the old private repo `senlxng/polychrome-mod-private`: never push its history to `origin`. `.gitignore` keeps out
 `build/`, `.gradle/`, `run/` (configs, saves, third-party shader zip) and `logs/`. The user's API
 key lives in `run/config` / the game instance's config only, never in `src`.
 
-First GitHub release: `v0.5.34-alpha` (2026-12-20, pre-release, jar attached). Never run `gradlew clean`: it
+First public release: `v0.5.36-alpha` (2026-12-20, pre-release, jar attached). Never run `gradlew clean`: it
 deletes the older version jars in `build/libs`.
 
 ## Build / test (macOS, zsh)
@@ -238,10 +238,9 @@ Minecraft jar: `.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged
   `GardenState.tick()`/`onChat`), `SkyblockContext.tabLine/tabIndented` (setTabForTest pins a
   fake tab), `price/ItemValue`, `hud/BarBoxElement`, `ui/Alerts`. Modules in Category.GARDEN:
   FarmingTracker, Pests, Visitors, Composter, Jacob, FarmingFortune.
-- 0.5.12 (routes): `mining/Mineshafts` (sidebar code JADE_1 / RUBY_C -> type), `RouteLibrary` (loads
-  `assets/polychrome/routes/library.json`; source data in `docs/routes/`), `RouteImport` (Skyblocker, Skytils,
-  ColeWeight, x y z; WP: -> converter hint), `ui/RoutesScreen`. `MiningRoute` has area / ordered / by / libraryId
-  / per-point notes. Library routes are never edited in place (marking makes a copy). Waypointer is GPL: never copy
+- 0.5.12 (routes): `mining/Mineshafts` (sidebar code JADE_1 / RUBY_C -> type), `RouteImport` (Skyblocker, Skytils,
+  ColeWeight, x y z; WP: -> converter hint), `ui/RoutesScreen`. `MiningRoute` has area / ordered / by
+  / per-point notes. Waypointer is GPL: never copy
   its code; convert WP: codes offline and add only coordinates.
 - 0.5.11 (Diana): pure `events/DianaGuess` (cubic fit of the trail; first control point = 4 blocks along the view
   + 3 up, so d = 3u + sqrt(9u²+7); no guess unless the points are one curve and `steady()`), `DianaParticles`

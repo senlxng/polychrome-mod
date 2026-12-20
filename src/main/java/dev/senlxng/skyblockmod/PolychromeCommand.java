@@ -394,7 +394,7 @@ public final class PolychromeCommand {
 		say(c, "/polychrome waypoint <name>  -  show or hide a waypoint", ChatFormatting.GRAY);
 		say(c, "/polychrome waypoint add|remove <name>  ·  waypoint clear", ChatFormatting.GRAY);
 		say(c, "/polychrome route  -  mining routes (mark blocks with N, save, load, list)", ChatFormatting.GRAY);
-		say(c, "/polychrome routes  -  Routes menu (Mineshaft routes load by themselves)", ChatFormatting.GRAY);
+		say(c, "/polychrome routes  -  Routes menu (your Mineshaft routes load by themselves)", ChatFormatting.GRAY);
 		say(c, "/polychrome forge  -  Forge Helper  ·  /polychrome hotm  -  HOTM powder spent / to max", ChatFormatting.GRAY);
 		say(c, "/polychrome slayer reset [all]  -  new slayer session", ChatFormatting.GRAY);
 		say(c, "/polychrome highlight add|remove <mob>  ·  highlight list", ChatFormatting.GRAY);
@@ -815,7 +815,7 @@ public final class PolychromeCommand {
 		say(c, "Now: " + (cur.name.isEmpty() ? "unsaved route" : "\"" + cur.name + "\"") + ", " + cur.size() + " points.", ChatFormatting.GRAY);
 		say(c, "/polychrome route save <name>  ·  load <name>  ·  list  ·  delete <name>", ChatFormatting.GRAY);
 		say(c, "/polychrome route new  ·  undo  ·  export (copy)  ·  import [name] (paste)", ChatFormatting.GRAY);
-		say(c, "/polychrome routes  -  the Routes menu: built-in Mineshaft routes, yours, import Skyblocker/Skytils codes",
+		say(c, "/polychrome routes  -  the Routes menu: your routes, import Skyblocker/Skytils codes",
 				ChatFormatting.GRAY);
 		return 1;
 	}

@@ -46,7 +46,7 @@ See [all features](docs/FEATURES.md) for the full list.
 |:---:|:---:|
 | <img src="docs/images/item-prices.png" alt="Item tooltip with prices"><br>**Item Prices** | <img src="docs/images/forge-helper.png" alt="Forge Helper panels beside the Forge"><br>**Forge Helper** |
 | <img src="docs/images/storage.png" alt="All storage pages on one screen"><br>**Storage on one screen** | <img src="docs/images/party.png" alt="Party menu with one-click commands"><br>**Party Menu** |
-| <img src="docs/images/rule-hotkeys.png" alt="If / else block editor for hotkeys"><br>**Rule Hotkeys** | <img src="docs/images/routes.png" alt="Mining routes menu"><br>**Mining Routes** |
+| <img src="docs/images/rule-hotkeys.png" alt="If / else block editor for hotkeys"><br>**Rule Hotkeys** | <img src="docs/images/routes-menu.png" alt="Mining routes menu"><br>**Mining Routes** |
 
 <sub>Taken in a test world with sample data.</sub>
 
@@ -89,7 +89,7 @@ lost items.
 
 - The authors collect nothing: [PRIVACY.md](PRIVACY.md) lists what the mod sends and stores.
 - [CREDITS.md](CREDITS.md) lists third-party data, services and references.
-- Our own code is [MIT](LICENSE). Third-party data (such as the built-in mining routes) is not covered.
+- Our own code is [MIT](LICENSE).
 
 Made by **senlxng**.
 

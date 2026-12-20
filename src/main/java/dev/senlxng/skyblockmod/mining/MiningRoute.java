@@ -29,17 +29,11 @@ public final class MiningRoute {
 	public String area = "";
 	/** Ordered (teleport point to point, shown a few at a time) or static (all points at once). */
 	public boolean ordered = true;
-	/** Who made it (library routes); empty for your own. */
+	/** Who made it, if known; empty for your own. */
 	public String by = "";
-	/** Set for routes from the built-in library: never changed in place. */
-	public String libraryId = "";
 	private final List<int[]> points = new ArrayList<>();
 	/** A short note per point ("1-7 + Reset"), or null. Same length as points. */
 	private final List<String> labels = new ArrayList<>();
-
-	public boolean fromLibrary() {
-		return !libraryId.isEmpty();
-	}
 
 	/** The point's note, or null. */
 	public String label(int i) {

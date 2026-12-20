@@ -2390,8 +2390,14 @@ final class DevSmokeTest {
 				mc.player.getInventory().setItem(6, net.minecraft.world.item.ItemStack.EMPTY);
 			}
 			case 192 -> {
-				// 0.5.12: walking into a Jade 1 Mineshaft loads the library route; the Routes menu lists it
+				// 0.5.12: walking into a Jade 1 Mineshaft loads your route for it; the Routes menu lists it
 				MiningRoutesModule mr = (MiningRoutesModule) ModuleManager.byId("mining_routes");
+				mr.newRoute();
+				mr.mark(1, 64, 1, mc);
+				mr.mark(9, 66, 4, mc);
+				mr.mark(15, 65, 12, mc);
+				mr.save("Smoke Jade");
+				mr.savedRoute("Smoke Jade").area = "JADE_1";
 				mr.newRoute();
 				mr.setShaftForTest("JADE_1", mc);
 				shaftRouteName = mr.current().name;
@@ -2406,14 +2412,13 @@ final class DevSmokeTest {
 				int rows = -1;
 				if (mc.gui.screen() instanceof dev.senlxng.skyblockmod.ui.RoutesScreen rs) {
 					rows = rs.rowCountForTest();
-					boolean kept = rs.clickForTest("Keep Jade 1") && mr.names().contains("Jade 1")
-							&& !mr.current().fromLibrary() && mr.current().size() == 71;
-					boolean mineTab = rs.clickForTest("My routes") && rs.rowCountForTest() >= 1;
-					mr.delete("Jade 1");
+					boolean shown = rs.clickForTest("Hide Smoke Jade") && mr.current().size() == 0
+							&& rs.clickForTest("Show Smoke Jade") && mr.current().size() == 3;
 					mr.setShaftForTest(null, mc);
-					ok = "Jade 1".equals(shaftRouteName) && shaftRouteSize == 71 && rows == 22 && kept && mineTab;
+					ok = "Smoke Jade".equals(shaftRouteName) && shaftRouteSize == 3 && rows >= 1 && shown;
 				}
-				Polychrome.LOGGER.info("[smoketest] routes library {}: auto-loaded '{}' ({} points), menu rows={}",
+				mr.delete("Smoke Jade");
+				Polychrome.LOGGER.info("[smoketest] routes menu {}: auto-loaded '{}' ({} points), menu rows={}",
 						ok ? "PASS" : "FAIL", shaftRouteName, shaftRouteSize, rows);
 				mr.newRoute();
 			}

@@ -85,7 +85,7 @@ Every feature can be turned on and off by itself in the Right Shift menu. How to
 | **Craft Flips** | Ingredient cost vs sell price on tooltips; best flips seen in menus (`/polychrome flips`) |
 | **Forge & HOTM round** | HOTM Powder (spent / to max in the HOTM menu), area outlines + tint for highlights, Forge Helper (`/polychrome forge`, panels around the Forge), calculator in every search box and sign, clickable snipe alerts |
 | **Mining Routes** | Press N on a block to add it to a numbered route (lines, next point in green); save / load / list / share routes (`/polychrome route`) |
-| **Routes menu (`/polychrome routes`)** | 22 built-in Mining Cult routes; Mineshaft routes load by themselves; import Skyblocker / Skytils / ColeWeight codes; ordered or static routes |
+| **Routes menu (`/polychrome routes`)** | Your saved routes in one list; routes linked to a Mineshaft type load by themselves; import Skyblocker / Skytils / ColeWeight codes; ordered or static routes |
 | **Glacite round** | Hide Snow (no falling snow / snow particles), Commission Blocks (outlines the ore your commissions need) |
 | **Raw Craft Cost** | What an item costs from raw materials, plates / refined / enchanted parts broken down too; Shift lists the materials |
 | **AH Snipe Alerts** | Chat alert when a BIN is far under its usual price (never buys); watch list |

@@ -90,7 +90,7 @@ Some Hypixel items have descriptions taller than the screen. Polychrome shows as
 - AH Same as Last (Economy): when you set an auction's price, click "Same as last" above Done to type the price you used last, or "Last Biohazard" for the last price of the same set. Then press Done yourself.
 - Calculator: type a sum like 64*5 in any search box or Hypixel sign; end it with = to use the answer.
 - Mining Routes: look at a block and press N to add it to your route (numbers, lines, next point in green). /polychrome route save <name>, load, list, export/import.
-- Routes menu: /polychrome routes. Built-in Mineshaft and Glacite Tunnels routes; in a Mineshaft the right one loads by itself. Import Skyblocker / Skytils codes from the clipboard.
+- Routes menu: /polychrome routes. All your saved routes; link one to a Mineshaft type ("Use here") and it loads by itself there. Import Skyblocker / Skytils codes from the clipboard.
 - Mining Mode (Mining): Hard Stone becomes one flat grey and every gemstone one flat colour of its own, so gems stand out. Set a Toggle key in its settings to flip it on and off. Pick the Hard Stone colour there too.
 - Glacite: Hide Snow (Visuals), Commission Blocks (outlines the ore your commissions need).
 - Slot Locker (Utilities): in your inventory, point at a slot and press L. A padlock appears and that item can't be dropped (Q), moved, shift-clicked or swapped. Press L again to unlock.

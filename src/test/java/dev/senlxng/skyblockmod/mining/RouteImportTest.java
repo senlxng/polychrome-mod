@@ -2,19 +2,29 @@ package dev.senlxng.skyblockmod.mining;
 
 import org.junit.jupiter.api.Test;
 
-import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.zip.GZIPOutputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** 0.5.12: Mineshaft codes, the built-in route library, importing other mods' route codes. */
-class RouteLibraryTest {
-	/** Mining Cult's Glacite Tunnels Sapphire route, as shared (Skyblocker format). */
-	private static final String SKYBLOCKER_SAPPHIRE = "removed";
+/** 0.5.12: Mineshaft codes, importing other mods' route codes. */
+class RouteImportTest {
+	/** A made-up route in Skyblocker's format: the prefix, then base64(gzip(JSON)). */
+	private static String skyblockerSample() throws Exception {
+		String json = "[{\"name\":\"test loop\",\"island\":\"mining_3\",\"waypoints\":["
+				+ "{\"pos\":[1,100,2],\"name\":\"Start\"},{\"pos\":[5,101,-6],\"name\":\"End\"}]}]";
+		ByteArrayOutputStream raw = new ByteArrayOutputStream();
+		try (GZIPOutputStream gz = new GZIPOutputStream(raw)) {
+			gz.write(json.getBytes(StandardCharsets.UTF_8));
+		}
+		return RouteImport.SKYBLOCKER + Base64.getEncoder().encodeToString(raw.toByteArray());
+	}
+
 	private static final String SKYTILS = "<Skytils-Waypoint-Data>(V1):H4sIAOucEGsC/12M3QrCMAxGX6Xkehts/oF3+gzeiUisQQuxGW1l1rF3N4WJILk4yfeRM4LFRDcJjiJszXEEjw/SDQ4Uk9ESKgMuMvprSW3IMSGf78IsQyzlgLkX59Pf/650L91aZVZ2yrdyoSSPF6ZiTOFJGlhhCXrW7VSZn2T/lSybzaxZzZp63XTTSecDHmamQ8MAAAA=";
 
 	@Test
@@ -35,37 +45,16 @@ class RouteLibraryTest {
 	}
 
 	@Test
-	void builtInLibrary() throws Exception {
-		String json;
-		try (InputStream in = RouteLibraryTest.class.getResourceAsStream("/assets/polychrome/routes/library.json")) {
-			assertNotNull(in);
-			json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-		}
-		RouteLibrary lib = RouteLibrary.parse(json);
-		assertEquals(22, lib.entries().size());
-		MiningRoute jade = lib.forShaft("JADE_1");
-		assertNotNull(jade);
-		assertEquals("Jade 1", jade.name);
-		assertEquals(71, jade.size());
-		assertTrue(jade.fromLibrary());
-		assertEquals("Crystal (any)", lib.forShaft("AQUA_C").name);
-		assertNull(lib.forShaft("SAPP_1"));
-		MiningRoute sap = lib.byId("glacite_tunnels_sapphire_gemstones").route();
-		assertEquals("Dwarven Mines", sap.island);
-		assertEquals("1-1 + Start", sap.label(0));
-	}
-
-	@Test
-	void skyblockerCode() {
-		RouteImport.Result r = RouteImport.read("  " + SKYBLOCKER_SAPPHIRE + "\n");
+	void skyblockerCode() throws Exception {
+		RouteImport.Result r = RouteImport.read("  " + skyblockerSample() + "\n");
 		assertTrue(r.ok(), r.problem());
 		MiningRoute m = r.routes().get(0);
-		assertEquals("glacite tunnels sapphire", m.name);
+		assertEquals("test loop", m.name);
 		assertEquals("Dwarven Mines", m.island);
-		assertEquals(22, m.size());
-		assertEquals(20, m.x(0));
-		assertEquals(123, m.y(0));
-		assertEquals("4-5 + End", m.label(21));
+		assertEquals(2, m.size());
+		assertEquals(1, m.x(0));
+		assertEquals(100, m.y(0));
+		assertEquals("End", m.label(1));
 	}
 
 	@Test

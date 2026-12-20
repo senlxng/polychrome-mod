@@ -2,7 +2,6 @@ package dev.senlxng.skyblockmod.ui;
 
 import dev.senlxng.skyblockmod.mining.Mineshafts;
 import dev.senlxng.skyblockmod.mining.MiningRoute;
-import dev.senlxng.skyblockmod.mining.RouteLibrary;
 import dev.senlxng.skyblockmod.module.impl.MiningRoutesModule;
 import dev.senlxng.skyblockmod.skyblock.SkyblockContext;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -19,9 +18,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The Routes menu ({@code /polychrome routes}): the route library (community routes built into
- * the mod, the ones for where you are first) and your own routes. Show one, keep a copy to edit,
- * switch ordered/static, delete (second click), or import any shared code from the clipboard.
+ * The Routes menu ({@code /polychrome routes}): your own routes, the ones
+ * for where you are first. Show one, switch ordered/static, delete (second click), or import any shared code from the clipboard.
  * Only changes what's drawn; it never sends anything.
  */
 public final class RoutesScreen extends Screen {
@@ -35,7 +33,6 @@ public final class RoutesScreen extends Screen {
 	private final MiningRoutesModule module;
 	/** Button label -> action (smoke test clicks through these). */
 	private final Map<String, Runnable> actions = new HashMap<>();
-	private boolean mine;
 	private String query = "";
 	private boolean searchFocused;
 	private int first;
@@ -51,7 +48,7 @@ public final class RoutesScreen extends Screen {
 	private List<Row> rows = List.of();
 
 	/** One line of the list. */
-	private record Row(String key, MiningRoute route, String libraryId, String group, boolean here) {
+	private record Row(String key, MiningRoute route, boolean here) {
 	}
 
 	public RoutesScreen(MiningRoutesModule module) {
@@ -66,11 +63,11 @@ public final class RoutesScreen extends Screen {
 		return !r.island.isEmpty() && r.island.equals(SkyblockContext.islandName());
 	}
 
-	private boolean matches(MiningRoute r, String group) {
+	private boolean matches(MiningRoute r) {
 		if (query.isBlank()) {
 			return true;
 		}
-		String hay = (r.name + " " + group + " " + Mineshafts.displayName(r.area) + " " + r.island + " " + r.by)
+		String hay = (r.name + " " + Mineshafts.displayName(r.area) + " " + r.island + " " + r.by)
 				.toLowerCase(Locale.ROOT);
 		for (String w : query.toLowerCase(Locale.ROOT).trim().split("\\s+")) {
 			if (!hay.contains(w)) {
@@ -82,21 +79,13 @@ public final class RoutesScreen extends Screen {
 
 	private List<Row> buildRows() {
 		List<Row> out = new ArrayList<>();
-		if (mine) {
-			for (String n : module.names()) {
-				MiningRoute r = module.savedRoute(n);
-				if (r != null && matches(r, "")) {
-					out.add(new Row("mine:" + n, r, "", "", isHere(r)));
-				}
-			}
-		} else {
-			for (RouteLibrary.Entry e : module.library().entries()) {
-				if (matches(e.route(), e.group())) {
-					out.add(new Row("lib:" + e.id(), e.route(), e.id(), e.group(), isHere(e.route())));
-				}
+		for (String n : module.names()) {
+			MiningRoute r = module.savedRoute(n);
+			if (r != null && matches(r)) {
+				out.add(new Row("mine:" + n, r, isHere(r)));
 			}
 		}
-		out.sort(Comparator.comparing((Row r) -> !r.here).thenComparing(Row::group).thenComparing(r -> r.route.name,
+		out.sort(Comparator.comparing((Row r) -> !r.here).thenComparing(r -> r.route.name,
 				String.CASE_INSENSITIVE_ORDER));
 		return out;
 	}
@@ -113,11 +102,9 @@ public final class RoutesScreen extends Screen {
 		px = (width - pw) / 2;
 		py = (height - ph) / 2;
 
-		// Tabs + search
+		// Search
 		int ty = py + 30;
-		button(mine ? "Library" : "▸ Library", px + PAD, ty, 64, () -> switchTab(false));
-		button(mine ? "▸ My routes" : "My routes", px + PAD + 68, ty, 76, () -> switchTab(true));
-		EditBox search = new EditBox(font, px + PAD + 150, ty, pw - PAD * 2 - 150, 16, Component.literal("Search"));
+		EditBox search = new EditBox(font, px + PAD, ty, pw - PAD * 2, 16, Component.literal("Search"));
 		search.setHint(Component.literal("Search: jade, topaz, tunnels..."));
 		search.setValue(query);
 		search.setResponder(t -> {
@@ -138,30 +125,22 @@ public final class RoutesScreen extends Screen {
 		for (int i = first; i < Math.min(rows.size(), first + visibleRows); i++) {
 			Row r = rows.get(i);
 			int bx = px + pw - PAD;
-			if (mine) {
-				bx = rowButton(r, "Delete", bx, y, 44, () -> say(module.delete(r.route.name)), true);
-				bx = rowButton(r, r.route.ordered ? "Ordered" : "Static", bx, y, 50, () -> {
-					module.setOrdered(r.route, !r.route.ordered);
-					say("\"" + r.route.name + "\" is now " + (r.route.ordered ? "ordered: a few points at a time with a line to the next"
-							: "static: every point at once"));
-				}, false);
-				if (module.shaft() != null && !Mineshafts.fits(r.route.area, module.shaft())) {
-					bx = rowButton(r, "Use here", bx, y, 52, () -> say(module.linkToShaft(r.route)), false);
-				}
-				rowButton(r, module.current() == r.route ? "Hide" : "Show", bx, y, 38, () -> toggleShow(r), false);
-			} else {
-				bx = rowButton(r, "Keep", bx, y, 38, () -> say(module.keepLibrary(r.libraryId)), false);
-				rowButton(r, module.current() == r.route ? "Hide" : "Show", bx, y, 38, () -> toggleShow(r), false);
+			bx = rowButton(r, "Delete", bx, y, 44, () -> say(module.delete(r.route.name)), true);
+			bx = rowButton(r, r.route.ordered ? "Ordered" : "Static", bx, y, 50, () -> {
+				module.setOrdered(r.route, !r.route.ordered);
+				say("\"" + r.route.name + "\" is now " + (r.route.ordered ? "ordered: a few points at a time with a line to the next"
+						: "static: every point at once"));
+			}, false);
+			if (module.shaft() != null && !Mineshafts.fits(r.route.area, module.shaft())) {
+				bx = rowButton(r, "Use here", bx, y, 52, () -> say(module.linkToShaft(r.route)), false);
 			}
+			rowButton(r, module.current() == r.route ? "Hide" : "Show", bx, y, 38, () -> toggleShow(r), false);
 			y += ROW;
 		}
 
 		int fy = py + ph - FOOTER + 6;
 		int bw = (pw - PAD * 2 - 8) / 3;
-		button("Import clipboard", px + PAD, fy, bw, () -> {
-			say(module.importClipboard(minecraft, null));
-			mine = true;
-		});
+		button("Import clipboard", px + PAD, fy, bw, () -> say(module.importClipboard(minecraft, null)));
 		button("New route", px + PAD + bw + 4, fy, bw, () -> say(module.newRoute()));
 		button("Close", px + PAD + (bw + 4) * 2, fy, bw, this::onClose);
 	}
@@ -171,13 +150,8 @@ public final class RoutesScreen extends Screen {
 			module.newRoute();
 			say("Route hidden");
 		} else {
-			say(r.libraryId.isEmpty() ? module.showSaved(r.route.name) : module.showLibrary(r.libraryId));
+			say(module.showSaved(r.route.name));
 		}
-	}
-
-	private void switchTab(boolean toMine) {
-		mine = toMine;
-		first = 0;
 	}
 
 	private int rowButton(Row r, String label, int right, int y, int w, Runnable run, boolean risky) {
@@ -205,7 +179,7 @@ public final class RoutesScreen extends Screen {
 	}
 
 	private void button(String label, int x, int y, int w, Runnable run) {
-		actions.put(label.replace("▸ ", ""), run);
+		actions.put(label, run);
 		addRenderableWidget(Button.builder(Component.literal(label), b -> {
 			run.run();
 			if (minecraft != null && minecraft.gui.screen() == this) {
@@ -241,8 +215,7 @@ public final class RoutesScreen extends Screen {
 		int y = py + HEADER;
 		if (rows.isEmpty()) {
 			String empty = !query.isBlank() ? "Nothing matches \"" + query.trim() + "\""
-					: mine ? "No routes of your own yet: Keep one from the Library, mark blocks with N, or import"
-					: "The library is empty";
+					: "No routes yet: mark blocks with " + module.keyName() + ", or copy a shared route and Import it";
 			g.centeredText(font, font.plainSubstrByWidth(empty, pw - 12), px + pw / 2, y + 8, Theme.TEXT_DIM);
 		}
 		for (int i = first; i < Math.min(rows.size(), first + visibleRows); i++) {
@@ -253,7 +226,7 @@ public final class RoutesScreen extends Screen {
 			if (showing) {
 				g.fill(px + 2, y + 1, px + 4, y + ROW - 1, Theme.ACCENT);
 			}
-			int textRight = px + pw - PAD - (mine ? 200 : 86);
+			int textRight = px + pw - PAD - 200;
 			int tx = px + PAD + 4;
 			String name = font.plainSubstrByWidth(r.route.name, textRight - tx);
 			g.text(font, name, tx, y + 4, Theme.TEXT, true);
@@ -284,8 +257,6 @@ public final class RoutesScreen extends Screen {
 		b.append(m.size()).append(m.size() == 1 ? " point" : " points");
 		if (!m.area.isEmpty()) {
 			b.append(" · ").append(Mineshafts.displayName(m.area)).append(" Mineshaft");
-		} else if (!r.group.isEmpty()) {
-			b.append(" · ").append(r.group);
 		} else if (!m.island.isEmpty()) {
 			b.append(" · ").append(m.island);
 		}
@@ -329,7 +300,7 @@ public final class RoutesScreen extends Screen {
 
 	// ---- smoke test ----
 
-	/** Clicks a button by its label ("Show Jade 1", "Library", "My routes"); false if there's none. */
+	/** Clicks a button by its label ("Show Jade 1", "Import clipboard"); false if there's none. */
 	public boolean clickForTest(String label) {
 		Runnable r = actions.get(label);
 		if (r == null) {

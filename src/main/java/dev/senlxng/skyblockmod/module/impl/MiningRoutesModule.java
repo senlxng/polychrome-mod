@@ -10,7 +10,6 @@ import dev.senlxng.skyblockmod.hud.TextBoxElement;
 import dev.senlxng.skyblockmod.mining.Mineshafts;
 import dev.senlxng.skyblockmod.mining.MiningRoute;
 import dev.senlxng.skyblockmod.mining.RouteImport;
-import dev.senlxng.skyblockmod.mining.RouteLibrary;
 import dev.senlxng.skyblockmod.module.Category;
 import dev.senlxng.skyblockmod.module.Module;
 import dev.senlxng.skyblockmod.module.listener.TickListener;
@@ -36,8 +35,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -73,7 +70,7 @@ public final class MiningRoutesModule extends Module implements TickListener, Wo
 			"numbers", "Numbers", "Each point's number above it", true));
 	private final BooleanSetting autoShaft = add(new BooleanSetting(
 			"auto_mineshaft", "Load Mineshaft routes by themselves",
-			"In a Glacite Mineshaft, show the route for that shaft type (yours first, else the library's)", true));
+			"In a Glacite Mineshaft, show your route for that shaft type", true));
 	private final ChoiceSetting showMode = add(new ChoiceSetting(
 			"show", "Points shown", "Ordered routes: only the points around you, or the whole route at once",
 			0, "Next few points", "Whole route"));
@@ -94,8 +91,6 @@ public final class MiningRoutesModule extends Module implements TickListener, Wo
 	/** The route shown and edited (one of {@link #saved}, or an unsaved one). */
 	private MiningRoute current = new MiningRoute();
 	private int nextIndex = -1;
-	/** Built-in routes (loaded once, on first use). */
-	private RouteLibrary library;
 	/** Mineshaft type you're in ("JADE_1"), or null. */
 	private String shaft;
 	private int shaftSidebarVersion = -1;
@@ -209,12 +204,6 @@ public final class MiningRoutesModule extends Module implements TickListener, Wo
 
 	/** Adds or removes a block (smoke test calls this directly). */
 	public void mark(int x, int y, int z, Minecraft mc) {
-		if (current.fromLibrary()) {
-			// Library routes stay as they are: edit your own copy
-			current = current.copy("");
-			current.libraryId = "";
-			shaftLoaded = false;
-		}
 		if (current.size() == 0) {
 			current.island = SkyblockContext.islandName();
 		}
@@ -244,23 +233,7 @@ public final class MiningRoutesModule extends Module implements TickListener, Wo
 		return current.island.isEmpty() || current.island.equals(SkyblockContext.islandName());
 	}
 
-	// ------------------------------------------------------------------ Mineshafts + library
-
-	/** The built-in route library (read from the mod jar the first time it's needed). */
-	public RouteLibrary library() {
-		if (library == null) {
-			String json = "";
-			try (InputStream in = MiningRoutesModule.class.getResourceAsStream("/assets/polychrome/routes/library.json")) {
-				if (in != null) {
-					json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-				}
-			} catch (Exception e) {
-				dev.senlxng.skyblockmod.QuietLog.warnOnce("route_library", "Couldn't read the route library", e);
-			}
-			library = json.isEmpty() ? RouteLibrary.empty() : RouteLibrary.parse(json);
-		}
-		return library;
-	}
+	// ------------------------------------------------------------------ Mineshafts
 
 	/** Mineshaft type you're in, or null. */
 	public String shaft() {
@@ -311,11 +284,10 @@ public final class MiningRoutesModule extends Module implements TickListener, Wo
 		current = pick;
 		shaftLoaded = true;
 		changed();
-		say(mc, Mineshafts.displayName(now) + " route loaded (" + pick.size() + " points)"
-				+ (pick.fromLibrary() ? " · by " + pick.by : ""));
+		say(mc, Mineshafts.displayName(now) + " route loaded (" + pick.size() + " points)");
 	}
 
-	/** Your own route for that shaft first, else the library's. */
+	/** Your route made for that shaft type (else one for any crystal shaft), or null. */
 	private MiningRoute routeForShaft(String code) {
 		MiningRoute best = null;
 		int bestScore = 0;
@@ -326,43 +298,7 @@ public final class MiningRoutesModule extends Module implements TickListener, Wo
 				best = r;
 			}
 		}
-		return best != null && bestScore == 2 ? best : java.util.Objects.requireNonNullElse(
-				library().forShaft(code), best);
-	}
-
-	/** Shows a library route now (Routes menu). */
-	public String showLibrary(String id) {
-		RouteLibrary.Entry e = library().byId(id);
-		if (e == null) {
-			return "That route isn't in the library.";
-		}
-		if (!shaftLoaded) {
-			beforeShaft = null;
-		}
-		current = e.route();
-		shaftLoaded = false;
-		changed();
-		return "Showing \"" + e.route().name + "\" (" + e.route().size() + " points)" + whereNote(e.route());
-	}
-
-	/** Saves a copy of a library route as one of yours (so you can change it). */
-	public String keepLibrary(String id) {
-		RouteLibrary.Entry e = library().byId(id);
-		if (e == null) {
-			return "That route isn't in the library.";
-		}
-		String name = e.route().name;
-		String base = name;
-		for (int n = 2; saved.containsKey(name); n++) {
-			name = base + " (" + n + ")";
-		}
-		MiningRoute copy = e.route().copy(name);
-		copy.libraryId = "";
-		saved.put(name, copy);
-		current = copy;
-		shaftLoaded = false;
-		changed();
-		return "Saved as your route \"" + name + "\". Mark/unmark points with " + keyName() + ".";
+		return best;
 	}
 
 	/** Shows one of your saved routes (Routes menu). */
@@ -666,7 +602,7 @@ public final class MiningRoutesModule extends Module implements TickListener, Wo
 		}
 	}
 
-	private String keyName() {
+	public String keyName() {
 		return markKey.isBound() ? InputConstants.Type.KEYBOARD.getOrCreate(markKey.get()).getDisplayName().getString() : "the mark key";
 	}
 
